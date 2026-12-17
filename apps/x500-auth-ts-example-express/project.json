@@ -16,6 +16,11 @@
                 "tsConfig": "apps/x500-auth-ts-example-express/tsconfig.app.json",
                 "platform": "node",
                 "format": ["esm"],
+                "esbuildOptions": {
+                    "banner": {
+                        "js": "import { createRequire } from 'node:module'; import { dirname } from 'node:path'; import { fileURLToPath } from 'node:url'; const require = createRequire(import.meta.url); const __filename = fileURLToPath(import.meta.url); const __dirname = dirname(__filename);"
+                    }
+                },
                 "assets": [
                     {
                         "glob": "**/*",
