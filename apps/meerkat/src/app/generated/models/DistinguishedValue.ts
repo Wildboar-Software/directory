@@ -236,7 +236,7 @@ export type DistinguishedValueGroupByOutputType = {
   _max: DistinguishedValueMaxAggregateOutputType | null
 }
 
-type GetDistinguishedValueGroupByPayload<T extends DistinguishedValueGroupByArgs> = Prisma.PrismaPromise<
+export type GetDistinguishedValueGroupByPayload<T extends DistinguishedValueGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<DistinguishedValueGroupByOutputType, T['by']> &
       {
@@ -1330,6 +1330,11 @@ export type DistinguishedValueFindManyArgs<ExtArgs extends runtime.Types.Extensi
    * Skip the first `n` DistinguishedValues.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of DistinguishedValues.
+   */
   distinct?: Prisma.DistinguishedValueScalarFieldEnum | Prisma.DistinguishedValueScalarFieldEnum[]
 }
 

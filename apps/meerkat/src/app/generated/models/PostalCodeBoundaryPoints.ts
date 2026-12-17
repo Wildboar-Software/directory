@@ -197,7 +197,7 @@ export type PostalCodeBoundaryPointsGroupByOutputType = {
   _max: PostalCodeBoundaryPointsMaxAggregateOutputType | null
 }
 
-type GetPostalCodeBoundaryPointsGroupByPayload<T extends PostalCodeBoundaryPointsGroupByArgs> = Prisma.PrismaPromise<
+export type GetPostalCodeBoundaryPointsGroupByPayload<T extends PostalCodeBoundaryPointsGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<PostalCodeBoundaryPointsGroupByOutputType, T['by']> &
       {
@@ -1143,6 +1143,11 @@ export type PostalCodeBoundaryPointsFindManyArgs<ExtArgs extends runtime.Types.E
    * Skip the first `n` PostalCodeBoundaryPoints.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of PostalCodeBoundaryPoints.
+   */
   distinct?: Prisma.PostalCodeBoundaryPointsScalarFieldEnum | Prisma.PostalCodeBoundaryPointsScalarFieldEnum[]
 }
 

@@ -238,7 +238,7 @@ export type ContextDescriptionGroupByOutputType = {
   _max: ContextDescriptionMaxAggregateOutputType | null
 }
 
-type GetContextDescriptionGroupByPayload<T extends ContextDescriptionGroupByArgs> = Prisma.PrismaPromise<
+export type GetContextDescriptionGroupByPayload<T extends ContextDescriptionGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<ContextDescriptionGroupByOutputType, T['by']> &
       {
@@ -1382,6 +1382,11 @@ export type ContextDescriptionFindManyArgs<ExtArgs extends runtime.Types.Extensi
    * Skip the first `n` ContextDescriptions.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of ContextDescriptions.
+   */
   distinct?: Prisma.ContextDescriptionScalarFieldEnum | Prisma.ContextDescriptionScalarFieldEnum[]
 }
 

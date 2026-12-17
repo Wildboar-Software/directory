@@ -182,7 +182,7 @@ export type EntryAttributeValuesIncompleteGroupByOutputType = {
   _max: EntryAttributeValuesIncompleteMaxAggregateOutputType | null
 }
 
-type GetEntryAttributeValuesIncompleteGroupByPayload<T extends EntryAttributeValuesIncompleteGroupByArgs> = Prisma.PrismaPromise<
+export type GetEntryAttributeValuesIncompleteGroupByPayload<T extends EntryAttributeValuesIncompleteGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<EntryAttributeValuesIncompleteGroupByOutputType, T['by']> &
       {
@@ -1102,6 +1102,11 @@ export type EntryAttributeValuesIncompleteFindManyArgs<ExtArgs extends runtime.T
    * Skip the first `n` EntryAttributeValuesIncompletes.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of EntryAttributeValuesIncompletes.
+   */
   distinct?: Prisma.EntryAttributeValuesIncompleteScalarFieldEnum | Prisma.EntryAttributeValuesIncompleteScalarFieldEnum[]
 }
 

@@ -207,7 +207,7 @@ export type EnqueuedSearchResultGroupByOutputType = {
   _max: EnqueuedSearchResultMaxAggregateOutputType | null
 }
 
-type GetEnqueuedSearchResultGroupByPayload<T extends EnqueuedSearchResultGroupByArgs> = Prisma.PrismaPromise<
+export type GetEnqueuedSearchResultGroupByPayload<T extends EnqueuedSearchResultGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<EnqueuedSearchResultGroupByOutputType, T['by']> &
       {
@@ -1214,6 +1214,11 @@ export type EnqueuedSearchResultFindManyArgs<ExtArgs extends runtime.Types.Exten
    * Skip the first `n` EnqueuedSearchResults.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of EnqueuedSearchResults.
+   */
   distinct?: Prisma.EnqueuedSearchResultScalarFieldEnum | Prisma.EnqueuedSearchResultScalarFieldEnum[]
 }
 

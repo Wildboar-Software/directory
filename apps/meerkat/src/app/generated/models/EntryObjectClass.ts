@@ -182,7 +182,7 @@ export type EntryObjectClassGroupByOutputType = {
   _max: EntryObjectClassMaxAggregateOutputType | null
 }
 
-type GetEntryObjectClassGroupByPayload<T extends EntryObjectClassGroupByArgs> = Prisma.PrismaPromise<
+export type GetEntryObjectClassGroupByPayload<T extends EntryObjectClassGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<EntryObjectClassGroupByOutputType, T['by']> &
       {
@@ -1102,6 +1102,11 @@ export type EntryObjectClassFindManyArgs<ExtArgs extends runtime.Types.Extension
    * Skip the first `n` EntryObjectClasses.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of EntryObjectClasses.
+   */
   distinct?: Prisma.EntryObjectClassScalarFieldEnum | Prisma.EntryObjectClassScalarFieldEnum[]
 }
 

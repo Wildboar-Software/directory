@@ -225,7 +225,7 @@ export type AttributeValueGroupByOutputType = {
   _max: AttributeValueMaxAggregateOutputType | null
 }
 
-type GetAttributeValueGroupByPayload<T extends AttributeValueGroupByArgs> = Prisma.PrismaPromise<
+export type GetAttributeValueGroupByPayload<T extends AttributeValueGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<AttributeValueGroupByOutputType, T['by']> &
       {
@@ -1406,6 +1406,11 @@ export type AttributeValueFindManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Skip the first `n` AttributeValues.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of AttributeValues.
+   */
   distinct?: Prisma.AttributeValueScalarFieldEnum | Prisma.AttributeValueScalarFieldEnum[]
 }
 

@@ -228,7 +228,7 @@ export type DITStructureRuleGroupByOutputType = {
   _max: DITStructureRuleMaxAggregateOutputType | null
 }
 
-type GetDITStructureRuleGroupByPayload<T extends DITStructureRuleGroupByArgs> = Prisma.PrismaPromise<
+export type GetDITStructureRuleGroupByPayload<T extends DITStructureRuleGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<DITStructureRuleGroupByOutputType, T['by']> &
       {
@@ -1318,6 +1318,11 @@ export type DITStructureRuleFindManyArgs<ExtArgs extends runtime.Types.Extension
    * Skip the first `n` DITStructureRules.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of DITStructureRules.
+   */
   distinct?: Prisma.DITStructureRuleScalarFieldEnum | Prisma.DITStructureRuleScalarFieldEnum[]
 }
 

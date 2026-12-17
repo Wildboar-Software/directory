@@ -252,7 +252,7 @@ export type ObjectClassDescriptionGroupByOutputType = {
   _max: ObjectClassDescriptionMaxAggregateOutputType | null
 }
 
-type GetObjectClassDescriptionGroupByPayload<T extends ObjectClassDescriptionGroupByArgs> = Prisma.PrismaPromise<
+export type GetObjectClassDescriptionGroupByPayload<T extends ObjectClassDescriptionGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<ObjectClassDescriptionGroupByOutputType, T['by']> &
       {
@@ -1456,6 +1456,11 @@ export type ObjectClassDescriptionFindManyArgs<ExtArgs extends runtime.Types.Ext
    * Skip the first `n` ObjectClassDescriptions.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of ObjectClassDescriptions.
+   */
   distinct?: Prisma.ObjectClassDescriptionScalarFieldEnum | Prisma.ObjectClassDescriptionScalarFieldEnum[]
 }
 

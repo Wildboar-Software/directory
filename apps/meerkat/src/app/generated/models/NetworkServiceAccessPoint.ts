@@ -207,7 +207,7 @@ export type NetworkServiceAccessPointGroupByOutputType = {
   _max: NetworkServiceAccessPointMaxAggregateOutputType | null
 }
 
-type GetNetworkServiceAccessPointGroupByPayload<T extends NetworkServiceAccessPointGroupByArgs> = Prisma.PrismaPromise<
+export type GetNetworkServiceAccessPointGroupByPayload<T extends NetworkServiceAccessPointGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<NetworkServiceAccessPointGroupByOutputType, T['by']> &
       {
@@ -1207,6 +1207,11 @@ export type NetworkServiceAccessPointFindManyArgs<ExtArgs extends runtime.Types.
    * Skip the first `n` NetworkServiceAccessPoints.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of NetworkServiceAccessPoints.
+   */
   distinct?: Prisma.NetworkServiceAccessPointScalarFieldEnum | Prisma.NetworkServiceAccessPointScalarFieldEnum[]
 }
 

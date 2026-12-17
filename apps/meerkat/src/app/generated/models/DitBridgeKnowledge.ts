@@ -178,7 +178,7 @@ export type DitBridgeKnowledgeGroupByOutputType = {
   _max: DitBridgeKnowledgeMaxAggregateOutputType | null
 }
 
-type GetDitBridgeKnowledgeGroupByPayload<T extends DitBridgeKnowledgeGroupByArgs> = Prisma.PrismaPromise<
+export type GetDitBridgeKnowledgeGroupByPayload<T extends DitBridgeKnowledgeGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<DitBridgeKnowledgeGroupByOutputType, T['by']> &
       {
@@ -939,6 +939,11 @@ export type DitBridgeKnowledgeFindManyArgs<ExtArgs extends runtime.Types.Extensi
    * Skip the first `n` DitBridgeKnowledges.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of DitBridgeKnowledges.
+   */
   distinct?: Prisma.DitBridgeKnowledgeScalarFieldEnum | Prisma.DitBridgeKnowledgeScalarFieldEnum[]
 }
 

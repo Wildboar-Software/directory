@@ -217,7 +217,7 @@ export type PendingShadowIncrementalStepRefreshGroupByOutputType = {
   _max: PendingShadowIncrementalStepRefreshMaxAggregateOutputType | null
 }
 
-type GetPendingShadowIncrementalStepRefreshGroupByPayload<T extends PendingShadowIncrementalStepRefreshGroupByArgs> = Prisma.PrismaPromise<
+export type GetPendingShadowIncrementalStepRefreshGroupByPayload<T extends PendingShadowIncrementalStepRefreshGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<PendingShadowIncrementalStepRefreshGroupByOutputType, T['by']> &
       {
@@ -1089,6 +1089,11 @@ export type PendingShadowIncrementalStepRefreshFindManyArgs<ExtArgs extends runt
    * Skip the first `n` PendingShadowIncrementalStepRefreshes.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of PendingShadowIncrementalStepRefreshes.
+   */
   distinct?: Prisma.PendingShadowIncrementalStepRefreshScalarFieldEnum | Prisma.PendingShadowIncrementalStepRefreshScalarFieldEnum[]
 }
 
