@@ -563,7 +563,7 @@ async function handleRequestAndErrors (
                 } else {
                     return null;
                 }
-            }).filter((ainfo): ainfo is string => !!ainfo);
+            }).filter((ainfo) => ainfo !== null);
         } else if (e instanceof errors.DuplicateInvokeIdError) {
             assn.rose.write_reject({
                 invoke_id: request.invoke_id,
