@@ -121,3 +121,17 @@ because the full suite hangs. Run specific Vitest files instead, for example:
 npx vitest run --config apps/meerkat/vite.config.ts src/app/matching/equality/uuidMatch.spec.ts
 ```
 
+Bulk-insert performance is measured with `scripts/benchmark-bulk-insert.sh`.
+From the repository root, the script selects the Node.js version in `.nvmrc`,
+builds Meerkat DSA and `create-test-dit` (unless `SKIP_BUILD=1`), applies
+migrations to a private SQLite database under `benchmark-results/work/`, and
+starts Meerkat in bulk-insert mode on plaintext IDM port 4632. It then runs
+`create-test-dit --single --profile=root` and appends one row to
+`benchmark-results/bulk-insert.csv`. `sqlite3` must be on `PATH`, and port
+4632 must be free. Set `SKIP_INSTALL=1` to skip `npm ci` when `node_modules`
+is already present. `BENCHMARK_NOTES` is copied into the notes column.
+
+```bash
+scripts/benchmark-bulk-insert.sh
+```
+
