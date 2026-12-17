@@ -17,7 +17,9 @@
                 "platform": "node",
                 "format": ["esm"],
                 "esbuildOptions": {
-                    "packages": "external"
+                    "banner": {
+                        "js": "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"
+                    }
                 },
                 "assets": [
                     {
