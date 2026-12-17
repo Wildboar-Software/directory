@@ -33,7 +33,7 @@ import {
     _encodePrintableString,
     _encodeUTF8String,
 } from "@wildboar/asn1/functional";
-import sleep, { idempotentAddEntry } from "./utils.js";
+import sleep, { bulkAddLogInterval, idempotentAddEntry, shouldLogPreparedEntry } from "./utils.js";
 import {
     createMockCertificate,
     createMockCRL,
@@ -910,6 +910,10 @@ async function seedUS (
     const gucciGang: DistinguishedName[] = [];
     const peepantsGang: DistinguishedName[] = [];
     const newEntryArgs: [cn: string, arg: AddEntryArgument][] = [];
+    // 9999 people: i = 1 .. 9999 under C=US,ST=FL,L=HIL,L=Tampa,L=Westchase.
+    if (bulkAddLogInterval() !== 1) {
+        ctx.log.info("Preparing 9999 entries under C=US,ST=FL,L=HIL,L=Tampa,L=Westchase.");
+    }
     // Create random people
     for (let i = 1; i < 10_000; i++) {
         // TODO: pgpKeyInfo
@@ -1300,6 +1304,9 @@ async function seedUS (
         }
         const arg = createAddEntryArgument(dn, attributes);
         newEntryArgs.push([cn, arg]);
+        if (shouldLogPreparedEntry(i)) {
+            ctx.log.info(`Prepared ${i} entries under C=US,ST=FL,L=HIL,L=Tampa,L=Westchase.`);
+        }
     }
 
     await map(
@@ -1463,6 +1470,10 @@ async function seedUS (
         ocala_rdn,
     ];
 
+    // 99 people: i = 1 .. 99 under C=US,ST=FL,L=MAR,L=Ocala.
+    if (bulkAddLogInterval() !== 1) {
+        ctx.log.info("Preparing 99 entries under C=US,ST=FL,L=MAR,L=Ocala.");
+    }
     // People within C=US,ST=FL,L=MAR,L=Ocala
     for (let i = 1; i < 100; i++) {
         const otherObjectClasses: OBJECT_IDENTIFIER[] = [];
@@ -1802,6 +1813,9 @@ async function seedUS (
         }
         const arg = createAddEntryArgument(dn, attributes);
         newEntryArgs.push([cn, arg]);
+        if (shouldLogPreparedEntry(i)) {
+            ctx.log.info(`Prepared ${i} entries under C=US,ST=FL,L=MAR,L=Ocala.`);
+        }
     }
 
     await map(

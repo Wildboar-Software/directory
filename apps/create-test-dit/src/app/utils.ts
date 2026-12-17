@@ -18,6 +18,46 @@ import {
 } from "@wildboar/x500/DirectoryAbstractService";
 import { getOptionallyProtectedValue } from "@wildboar/x500";
 
+/**
+ * How often a successful add is written to the console.
+ *
+ * Logging every entry dominates the runtime of the large seed loops (about
+ * ten thousand adds). `CREATE_TEST_DIT_LOG_EVERY=1` (the default) keeps the
+ * historical per-entry line. `100` logs every 100th success. `0` logs none.
+ * Errors and "already exists" warnings are always logged.
+ */
+const addLogEvery: number = (() => {
+    const raw = process.env.CREATE_TEST_DIT_LOG_EVERY;
+    if (raw === undefined || raw === "") {
+        return 1;
+    }
+    const n = Number.parseInt(raw, 10);
+    if (!Number.isInteger(n) || n < 0) {
+        return 1;
+    }
+    return n;
+})();
+
+let successfulAdds = 0;
+
+/**
+ * @summary Whether the bulk-seed loops should emit a progress line
+ * @description
+ *
+ * Interval `1` is the historical per-entry add log, so preparation loops stay
+ * quiet in that mode. A larger interval (the bulk-insert benchmark uses 100)
+ * reports preparation progress on that same cadence.
+ */
+export
+function shouldLogPreparedEntry (index: number): boolean {
+    return addLogEvery > 1 && index > 0 && (index % addLogEvery === 0);
+}
+
+export
+function bulkAddLogInterval (): number {
+    return addLogEvery;
+}
+
 export
 async function idempotentAddEntry (
     ctx: Context,
@@ -46,7 +86,12 @@ async function idempotentAddEntry (
             process.exit(23);
         }
     }
-    ctx.log.info(`Added entry ${dnStr}.`);
+    successfulAdds += 1;
+    if (addLogEvery === 1) {
+        ctx.log.info(`Added entry ${dnStr}.`);
+    } else if (addLogEvery > 0 && (successfulAdds % addLogEvery === 0)) {
+        ctx.log.info(`Added entry ${dnStr}. (${successfulAdds} entries added)`);
+    }
 }
 
 /**
