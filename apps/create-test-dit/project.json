@@ -16,6 +16,11 @@
                 "tsConfig": "apps/create-test-dit/tsconfig.app.json",
                 "platform": "node",
                 "format": ["esm"],
+                "esbuildOptions": {
+                    "banner": {
+                        "js": "import { createRequire as __seedCreateRequire } from \"node:module\";\nvar require = __seedCreateRequire(import.meta.url);"
+                    }
+                },
                 "assets": [
                     {
                         "glob": "**/*",

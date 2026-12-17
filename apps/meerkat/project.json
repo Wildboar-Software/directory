@@ -38,7 +38,7 @@
         "esbuildOptions": {
           "minify": false,
           "banner": {
-            "js": "#!/bin/env node"
+            "js": "#!/bin/env node\nimport { createRequire as __meerkatCreateRequire } from \"node:module\";\nvar require = __meerkatCreateRequire(import.meta.url);"
           },
           "footer": {
             "js": "// Minified Meerkat DSA Javascript Source - Copyright (c) Wildboar Software 2025 - MIT License"
