@@ -1,37 +1,13 @@
 #!/usr/bin/env bash
 # Bulk-insert benchmark for Meerkat DSA.
-#
-# Starts Meerkat on a brand-new SQLite database in bulk-insert mode, listening
-# only for plaintext IDM (idm://localhost:4632). Times
-# `create-test-dit --single --profile=root --accessPoint=idm://localhost:4632`
-# and appends one row to benchmark-results/bulk-insert.csv.
-#
-# `seconds` is the wall-clock time of that create-test-dit process, including
-# the tool's own 3 second pause after the administrator entry is created.
-# Database migration and DSA startup happen before the timer starts.
-#
-# `entries` is the number of rows in the SQLite `Entry` table after seeding
-# minus the number present once the DSA is up (the root DSE). That count is
-# the entries the seed actually stored. Generated RDNs can collide, so it can
-# sit a little under the number of add attempts.
-#
-# Loop bounds in apps/create-test-dit for --profile=root (seedUS):
-#   9999 people under c=US,st=FL,l=HIL,l=Tampa,l=Westchase
-#      (for i = 1; i < 10000)
-#     99 people under c=US,st=FL,l=MAR,l=Ocala
-#      (for i = 1; i < 100)
-#      4 organizations under c=US,st=FL,l=MAR,l=Ocala
-#      (for i = 1; i < 5)
-#
-# Successful adds are logged every CREATE_TEST_DIT_LOG_EVERY entries (100).
-# Meerkat's log level is warning so per-operation debug lines are not written.
+# Appends one row to benchmark-results/bulk-insert.csv.
 #
 # Usage:
 #   scripts/benchmark-bulk-insert.sh
 # Environment:
 #   SKIP_INSTALL=1   do not run npm ci when node_modules is missing
 #   SKIP_BUILD=1     reuse dist/apps/meerkat and dist/apps/create-test-dit
-#   BENCHMARK_NOTES  extra text appended to the notes column
+#   BENCHMARK_NOTES  text for the notes column
 
 set -euo pipefail
 
@@ -212,10 +188,8 @@ count_entries() {
 }
 
 STARTUP_ROWS="$(count_entries "$DB")"
-echo "Entry rows after startup: ${STARTUP_ROWS}"
 
-echo "Seeding with create-test-dit (progress every ${LOG_EVERY} prepared or added entries)."
-echo "The Westchase loop builds its arguments before the first add."
+echo "Seeding (progress every ${LOG_EVERY} entries)."
 SEED_START_NS="$(date +%s%N)"
 set +e
 node "$SEED_BIN" \
@@ -260,10 +234,9 @@ MEMORY="${MEM_KB} kB"
 RECORDED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 NODE_VERSION="$(node -v)"
 
-NOTES="recorded_at=${RECORDED_AT}; node=${NODE_VERSION}; plaintext IDM idm://localhost:${IDM_PORT}; MEERKAT_BULK_INSERT_MODE=1; only the IDM listener is enabled; MEERKAT_LOG_LEVEL=warning; CREATE_TEST_DIT_LOG_EVERY=${LOG_EVERY}; seconds is create-test-dit wall time for --single --profile=root; entries is SQLite Entry rows after seed (${FINAL_ROWS}) minus rows after startup (${STARTUP_ROWS}); Westchase people loop creates 9999 attempts under c=US,st=FL,l=HIL,l=Tampa,l=Westchase (i=1; i<10000); Ocala people loop creates 99 attempts under c=US,st=FL,l=MAR,l=Ocala (i=1; i<100); Ocala organization loop creates 4 attempts (i=1; i<5)"
-if [[ -n "${BENCHMARK_NOTES:-}" ]]; then
-    NOTES="${NOTES}; ${BENCHMARK_NOTES}"
-fi
+LOG_LEVEL="$MEERKAT_LOG_LEVEL"
+BULK_INSERT="MEERKAT_BULK_INSERT_MODE=${MEERKAT_BULK_INSERT_MODE}"
+NOTES="${BENCHMARK_NOTES:-}"
 
 csv_quote() {
     local s=$1
@@ -271,8 +244,12 @@ csv_quote() {
     printf '"%s"' "$s"
 }
 
+HEADER='seconds,entries,git_commit,uname,cpu,memory,node,timestamp,log_level,bulk_insert,notes'
 if [[ ! -s "$RESULTS" ]]; then
-    printf '%s\n' 'seconds,entries,git_commit,uname,cpu,memory,notes' >"$RESULTS"
+    printf '%s\n' "$HEADER" >"$RESULTS"
+elif [[ "$(head -n 1 "$RESULTS")" != "$HEADER" ]]; then
+    echo "Unexpected header in ${RESULTS}." >&2
+    exit 1
 fi
 
 {
@@ -287,6 +264,14 @@ fi
     csv_quote "$CPU"
     printf ','
     csv_quote "$MEMORY"
+    printf ','
+    csv_quote "$NODE_VERSION"
+    printf ','
+    csv_quote "$RECORDED_AT"
+    printf ','
+    csv_quote "$LOG_LEVEL"
+    printf ','
+    csv_quote "$BULK_INSERT"
     printf ','
     csv_quote "$NOTES"
     printf '\n'
