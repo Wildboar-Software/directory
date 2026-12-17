@@ -16,6 +16,9 @@
                 "tsConfig": "apps/x500-auth-ts-example-express/tsconfig.app.json",
                 "platform": "node",
                 "format": ["esm"],
+                "esbuildOptions": {
+                    "packages": "external"
+                },
                 "assets": [
                     {
                         "glob": "**/*",

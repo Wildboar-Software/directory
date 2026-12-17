@@ -1,11 +1,13 @@
 import { Buffer } from "node:buffer";
 import process from "node:process";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { default as express } from "express";
 import { default as serveStatic } from "serve-static";
 import { default as cookieParser } from "cookie-parser";
 import { default as bodyParser } from "body-parser";
 import { default as expressSession } from "express-session";
-import * as passport from "passport";
+import { default as passport } from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import { get_auth_function } from "@wildboar/x500-auth";
 import { BER } from "@wildboar/asn1/functional";
@@ -180,13 +182,16 @@ passport.deserializeUser(function(id, cb) {
 //   }
 // }
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 export
 async function main () {
     const app = express();
     app.engine("handlebars", engine());
     app.set("view engine", '.hbs');
-    app.set("views", __dirname + "/assets");
-    app.use(serveStatic(__dirname + "/assets"));
+    app.set("views", path.join(__dirname, "assets"));
+    app.use(serveStatic(path.join(__dirname, "assets")));
     app.use(cookieParser());
     app.use(bodyParser.urlencoded({ extended: true }));
     app.use(expressSession({

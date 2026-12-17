@@ -5,5 +5,29 @@
     "bin": {
         "x500": "./main.js"
     },
-    "license": "MIT"
+    "license": "MIT",
+    "dependencies": {
+        "@logtape/logtape": "npm:@jsr/logtape__logtape@^2.0.1",
+        "@std/yaml": "npm:@jsr/std__yaml@^1.0.11",
+        "@wildboar/acse": "npm:@jsr/wildboar__acse@^2.0.0",
+        "@wildboar/asn1": "npm:@jsr/wildboar__asn1@^11.5.5",
+        "@wildboar/cms": "npm:@jsr/wildboar__cms@^2.0.0",
+        "@wildboar/copp": "npm:@jsr/wildboar__copp@^2.0.0",
+        "@wildboar/ldap": "npm:@jsr/wildboar__ldap@^2.0.4",
+        "@wildboar/pem": "npm:@jsr/wildboar__pem@^4.0.2",
+        "@wildboar/pkcs": "npm:@jsr/wildboar__pkcs@^2.0.1",
+        "@wildboar/pki-stub": "npm:@jsr/wildboar__pki-stub@^2.0.2",
+        "@wildboar/platcert": "npm:@jsr/wildboar__platcert@^2.0.1",
+        "@wildboar/safecurves-pkix-18": "npm:@jsr/wildboar__safecurves-pkix-18@^2.0.0",
+        "@wildboar/x400": "npm:@jsr/wildboar__x400@^2.0.1",
+        "@wildboar/x500": "npm:@jsr/wildboar__x500@^2.0.9",
+        "@wildboar/x700": "npm:@jsr/wildboar__x700@^2.0.1",
+        "ajv": "^8.18.0",
+        "chalk": "5.6.2",
+        "date-fns": "4.1.0",
+        "i18n-iso-countries": "^7.5.0",
+        "lodash": "^4.17.21",
+        "tiny-typed-emitter": "2.1.0",
+        "yargs": "^18.2.0"
+    }
 }

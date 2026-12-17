@@ -16,6 +16,9 @@
                 "tsConfig": "apps/x500-cli/tsconfig.app.json",
                 "platform": "node",
                 "format": ["esm"],
+                "esbuildOptions": {
+                    "packages": "external"
+                },
                 "assets": [
                     {
                         "glob": "**/*",

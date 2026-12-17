@@ -35,17 +35,7 @@
           "esm"
         ],
         "generatePackageJson": true,
-        "esbuildOptions": {
-          "minify": false,
-          "banner": {
-            "js": "#!/bin/env node\nimport { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"
-          },
-          "footer": {
-            "js": "// Minified Meerkat DSA Javascript Source - Copyright (c) Wildboar Software 2025 - MIT License"
-          },
-          "keepNames": true,
-          "sourcemap": true
-        },
+        "esbuildConfig": "apps/meerkat/esbuild.config.cjs",
         "assets": [
           {
             "glob": "apps/meerkat/README.md",
