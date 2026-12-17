@@ -92,7 +92,19 @@ MEERKAT_LOG="$WORK/meerkat.log"
 SEED_LOG="$WORK/create-test-dit.log"
 mkdir -p "$WORK" "$(dirname "$RESULTS")"
 
-if timeout 1 bash -c "echo >/dev/tcp/127.0.0.1/${IDM_PORT}" >/dev/null 2>&1; then
+# Do not connect to the IDM port. A TCP client that writes anything (including
+# the newline from `echo >/dev/tcp/...`) is parsed as an IDM version byte.
+# /proc/net/tcp state 0A is LISTEN. `ss` is not required.
+port_listening() {
+    local hex
+    hex="$(printf '%04X' "$1")"
+    awk -v hex="$hex" '
+        NR > 1 && $4 == "0A" && $2 ~ ":" hex "$" { found = 1 }
+        END { exit !found }
+    ' /proc/net/tcp /proc/net/tcp6
+}
+
+if port_listening "$IDM_PORT"; then
     echo "Plaintext IDM port ${IDM_PORT} is already in use." >&2
     exit 1
 fi
@@ -152,7 +164,7 @@ for _ in $(seq 1 180); do
         cat "$MEERKAT_LOG" >&2
         exit 1
     fi
-    if timeout 1 bash -c "echo >/dev/tcp/127.0.0.1/${IDM_PORT}" >/dev/null 2>&1; then
+    if port_listening "$IDM_PORT"; then
         ready=1
         break
     fi
