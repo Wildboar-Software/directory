@@ -324,7 +324,7 @@ const mockCtx = {
     matchingRulesSuitableForNaming: {
         has: () => true,
     } as unknown as Set<string>,
-} as const as Context;
+} as unknown as Context;
 
 
 describe("isLocalScope()", () => {
