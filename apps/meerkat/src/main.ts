@@ -4,7 +4,7 @@ environment variables to be loaded before any other code is executed. */
 import 'dotenv/config';
 import i18n from "i18next";
 import I18FileSystemBackend from "i18next-fs-backend";
-import { osLocaleSync } from "os-locale";
+import osLocale from "os-locale";
 import process from "node:process";
 import * as path from "node:path";
 import main from "./app/main.js";
@@ -55,7 +55,7 @@ switch (cmd) {
             .use(I18FileSystemBackend)
             .init({
                 debug: false,
-                lng: osLocaleSync().slice(0, 2),
+                lng: osLocale().slice(0, 2),
                 ns: [
                     "main",
                     "err",

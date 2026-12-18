@@ -82,7 +82,7 @@
     "i18next": "^21.8.16",
     "i18next-fs-backend": "^1.1.4",
     "lodash": "^4.17.21",
-    "os-locale": "6.0.2",
+    "os-locale": "8.0.0",
     "passport": "0.7.0",
     "passport-local": "1.0.0",
     "passport-strategy": "1.0.0",
