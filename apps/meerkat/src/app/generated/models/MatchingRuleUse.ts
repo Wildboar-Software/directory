@@ -217,7 +217,7 @@ export type MatchingRuleUseGroupByOutputType = {
   _max: MatchingRuleUseMaxAggregateOutputType | null
 }
 
-type GetMatchingRuleUseGroupByPayload<T extends MatchingRuleUseGroupByArgs> = Prisma.PrismaPromise<
+export type GetMatchingRuleUseGroupByPayload<T extends MatchingRuleUseGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<MatchingRuleUseGroupByOutputType, T['by']> &
       {
@@ -1277,6 +1277,11 @@ export type MatchingRuleUseFindManyArgs<ExtArgs extends runtime.Types.Extensions
    * Skip the first `n` MatchingRuleUses.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of MatchingRuleUses.
+   */
   distinct?: Prisma.MatchingRuleUseScalarFieldEnum | Prisma.MatchingRuleUseScalarFieldEnum[]
 }
 

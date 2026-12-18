@@ -241,7 +241,7 @@ export type AccessPointCredentialsGroupByOutputType = {
   _max: AccessPointCredentialsMaxAggregateOutputType | null
 }
 
-type GetAccessPointCredentialsGroupByPayload<T extends AccessPointCredentialsGroupByArgs> = Prisma.PrismaPromise<
+export type GetAccessPointCredentialsGroupByPayload<T extends AccessPointCredentialsGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<AccessPointCredentialsGroupByOutputType, T['by']> &
       {
@@ -1405,6 +1405,11 @@ export type AccessPointCredentialsFindManyArgs<ExtArgs extends runtime.Types.Ext
    * Skip the first `n` AccessPointCredentials.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of AccessPointCredentials.
+   */
   distinct?: Prisma.AccessPointCredentialsScalarFieldEnum | Prisma.AccessPointCredentialsScalarFieldEnum[]
 }
 

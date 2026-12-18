@@ -289,7 +289,7 @@ export type AccessPointGroupByOutputType = {
   _max: AccessPointMaxAggregateOutputType | null
 }
 
-type GetAccessPointGroupByPayload<T extends AccessPointGroupByArgs> = Prisma.PrismaPromise<
+export type GetAccessPointGroupByPayload<T extends AccessPointGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<AccessPointGroupByOutputType, T['by']> &
       {
@@ -2929,6 +2929,11 @@ export type AccessPointFindManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Skip the first `n` AccessPoints.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of AccessPoints.
+   */
   distinct?: Prisma.AccessPointScalarFieldEnum | Prisma.AccessPointScalarFieldEnum[]
 }
 

@@ -574,7 +574,7 @@ export type OperationalBindingGroupByOutputType = {
   _max: OperationalBindingMaxAggregateOutputType | null
 }
 
-type GetOperationalBindingGroupByPayload<T extends OperationalBindingGroupByArgs> = Prisma.PrismaPromise<
+export type GetOperationalBindingGroupByPayload<T extends OperationalBindingGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<OperationalBindingGroupByOutputType, T['by']> &
       {
@@ -4546,6 +4546,11 @@ export type OperationalBindingFindManyArgs<ExtArgs extends runtime.Types.Extensi
    * Skip the first `n` OperationalBindings.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of OperationalBindings.
+   */
   distinct?: Prisma.OperationalBindingScalarFieldEnum | Prisma.OperationalBindingScalarFieldEnum[]
 }
 

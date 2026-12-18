@@ -178,7 +178,7 @@ export type NamedObjectIdentifierGroupByOutputType = {
   _max: NamedObjectIdentifierMaxAggregateOutputType | null
 }
 
-type GetNamedObjectIdentifierGroupByPayload<T extends NamedObjectIdentifierGroupByArgs> = Prisma.PrismaPromise<
+export type GetNamedObjectIdentifierGroupByPayload<T extends NamedObjectIdentifierGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<NamedObjectIdentifierGroupByOutputType, T['by']> &
       {
@@ -939,6 +939,11 @@ export type NamedObjectIdentifierFindManyArgs<ExtArgs extends runtime.Types.Exte
    * Skip the first `n` NamedObjectIdentifiers.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of NamedObjectIdentifiers.
+   */
   distinct?: Prisma.NamedObjectIdentifierScalarFieldEnum | Prisma.NamedObjectIdentifierScalarFieldEnum[]
 }
 

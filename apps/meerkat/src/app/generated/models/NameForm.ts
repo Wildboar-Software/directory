@@ -245,7 +245,7 @@ export type NameFormGroupByOutputType = {
   _max: NameFormMaxAggregateOutputType | null
 }
 
-type GetNameFormGroupByPayload<T extends NameFormGroupByArgs> = Prisma.PrismaPromise<
+export type GetNameFormGroupByPayload<T extends NameFormGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<NameFormGroupByOutputType, T['by']> &
       {
@@ -1417,6 +1417,11 @@ export type NameFormFindManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Skip the first `n` NameForms.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of NameForms.
+   */
   distinct?: Prisma.NameFormScalarFieldEnum | Prisma.NameFormScalarFieldEnum[]
 }
 

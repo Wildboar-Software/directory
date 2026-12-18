@@ -185,7 +185,7 @@ export type InstalledVersionsGroupByOutputType = {
   _max: InstalledVersionsMaxAggregateOutputType | null
 }
 
-type GetInstalledVersionsGroupByPayload<T extends InstalledVersionsGroupByArgs> = Prisma.PrismaPromise<
+export type GetInstalledVersionsGroupByPayload<T extends InstalledVersionsGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<InstalledVersionsGroupByOutputType, T['by']> &
       {
@@ -967,6 +967,11 @@ export type InstalledVersionsFindManyArgs<ExtArgs extends runtime.Types.Extensio
    * Skip the first `n` InstalledVersions.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of InstalledVersions.
+   */
   distinct?: Prisma.InstalledVersionsScalarFieldEnum | Prisma.InstalledVersionsScalarFieldEnum[]
 }
 

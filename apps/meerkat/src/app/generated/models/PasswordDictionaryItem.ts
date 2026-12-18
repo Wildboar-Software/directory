@@ -182,7 +182,7 @@ export type PasswordDictionaryItemGroupByOutputType = {
   _max: PasswordDictionaryItemMaxAggregateOutputType | null
 }
 
-type GetPasswordDictionaryItemGroupByPayload<T extends PasswordDictionaryItemGroupByArgs> = Prisma.PrismaPromise<
+export type GetPasswordDictionaryItemGroupByPayload<T extends PasswordDictionaryItemGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<PasswordDictionaryItemGroupByOutputType, T['by']> &
       {
@@ -951,6 +951,11 @@ export type PasswordDictionaryItemFindManyArgs<ExtArgs extends runtime.Types.Ext
    * Skip the first `n` PasswordDictionaryItems.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of PasswordDictionaryItems.
+   */
   distinct?: Prisma.PasswordDictionaryItemScalarFieldEnum | Prisma.PasswordDictionaryItemScalarFieldEnum[]
 }
 

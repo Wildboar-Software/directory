@@ -171,7 +171,7 @@ export type AltServerGroupByOutputType = {
   _max: AltServerMaxAggregateOutputType | null
 }
 
-type GetAltServerGroupByPayload<T extends AltServerGroupByArgs> = Prisma.PrismaPromise<
+export type GetAltServerGroupByPayload<T extends AltServerGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<AltServerGroupByOutputType, T['by']> &
       {
@@ -911,6 +911,11 @@ export type AltServerFindManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Skip the first `n` AltServers.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of AltServers.
+   */
   distinct?: Prisma.AltServerScalarFieldEnum | Prisma.AltServerScalarFieldEnum[]
 }
 

@@ -224,7 +224,7 @@ export type ContextUseRuleGroupByOutputType = {
   _max: ContextUseRuleMaxAggregateOutputType | null
 }
 
-type GetContextUseRuleGroupByPayload<T extends ContextUseRuleGroupByArgs> = Prisma.PrismaPromise<
+export type GetContextUseRuleGroupByPayload<T extends ContextUseRuleGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<ContextUseRuleGroupByOutputType, T['by']> &
       {
@@ -1312,6 +1312,11 @@ export type ContextUseRuleFindManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Skip the first `n` ContextUseRules.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of ContextUseRules.
+   */
   distinct?: Prisma.ContextUseRuleScalarFieldEnum | Prisma.ContextUseRuleScalarFieldEnum[]
 }
 

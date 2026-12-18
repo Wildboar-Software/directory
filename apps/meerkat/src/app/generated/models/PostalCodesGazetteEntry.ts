@@ -192,7 +192,7 @@ export type PostalCodesGazetteEntryGroupByOutputType = {
   _max: PostalCodesGazetteEntryMaxAggregateOutputType | null
 }
 
-type GetPostalCodesGazetteEntryGroupByPayload<T extends PostalCodesGazetteEntryGroupByArgs> = Prisma.PrismaPromise<
+export type GetPostalCodesGazetteEntryGroupByPayload<T extends PostalCodesGazetteEntryGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<PostalCodesGazetteEntryGroupByOutputType, T['by']> &
       {
@@ -1135,6 +1135,11 @@ export type PostalCodesGazetteEntryFindManyArgs<ExtArgs extends runtime.Types.Ex
    * Skip the first `n` PostalCodesGazetteEntries.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of PostalCodesGazetteEntries.
+   */
   distinct?: Prisma.PostalCodesGazetteEntryScalarFieldEnum | Prisma.PostalCodesGazetteEntryScalarFieldEnum[]
 }
 

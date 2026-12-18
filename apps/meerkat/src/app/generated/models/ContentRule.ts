@@ -238,7 +238,7 @@ export type ContentRuleGroupByOutputType = {
   _max: ContentRuleMaxAggregateOutputType | null
 }
 
-type GetContentRuleGroupByPayload<T extends ContentRuleGroupByArgs> = Prisma.PrismaPromise<
+export type GetContentRuleGroupByPayload<T extends ContentRuleGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<ContentRuleGroupByOutputType, T['by']> &
       {
@@ -1382,6 +1382,11 @@ export type ContentRuleFindManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Skip the first `n` ContentRules.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of ContentRules.
+   */
   distinct?: Prisma.ContentRuleScalarFieldEnum | Prisma.ContentRuleScalarFieldEnum[]
 }
 
