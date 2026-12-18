@@ -65,7 +65,7 @@ const TRUST_ANCHOR_NAME: string = "TrustAnchorRootCertificate.crt";
 const DEFAULT_TRUST_ANCHORS: TrustAnchorList = (() => {
     const der = fsync.readFileSync(path.join(PKITS_CERTS_PATH, TRUST_ANCHOR_NAME));
     const el = new DERElement();
-    el.fromBytes(der);
+    el.fromBytes(der, true);
     return [
         {
             certificate: _decode_Certificate(el),
@@ -132,7 +132,7 @@ async function loadCert (certName: string): Promise<Certificate> {
         : certName + ".crt";
     const der: Buffer = await fs.readFile(path.join(PKITS_CERTS_PATH, withExtension));
     const el = new DERElement();
-    el.fromBytes(der);
+    el.fromBytes(der, true);
     return _decode_Certificate(el);
 }
 const ctx: MeerkatContext = {

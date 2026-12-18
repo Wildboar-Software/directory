@@ -41,7 +41,7 @@ function general_name_matches_cert (
         const sanExt = cert.toBeSigned.extensions?.find((ext) => ext.extnId.isEqualTo(subjectAltName["&id"]!));
         if (sanExt) {
             const el = new DERElement();
-            el.fromBytes(sanExt.extnValue);
+            el.fromBytes(sanExt.extnValue, true);
             sans = subjectAltName.decoderFor["&ExtnType"]!(el);
         }
     }

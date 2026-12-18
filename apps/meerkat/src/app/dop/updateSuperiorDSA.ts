@@ -122,7 +122,7 @@ async function updateSuperiorDSA (
             return;
         }
         const argreementElement = new BERElement();
-        argreementElement.fromBytes(hob.agreement_ber);
+        argreementElement.fromBytes(hob.agreement_ber, true);
         const agreement: HierarchicalAgreement = _decode_HierarchicalAgreement(argreementElement);
         const agreementDN: DistinguishedName = [
             ...agreement.immediateSuperior,
@@ -141,7 +141,7 @@ async function updateSuperiorDSA (
         );
 
         const accessPointElement = new BERElement();
-        accessPointElement.fromBytes(hob.access_point!.ber);
+        accessPointElement.fromBytes(hob.access_point!.ber, true);
         const accessPoint: AccessPoint = _decode_AccessPoint(accessPointElement);
 
         const logInfo = {

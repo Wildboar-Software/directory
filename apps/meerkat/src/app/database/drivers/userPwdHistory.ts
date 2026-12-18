@@ -16,7 +16,7 @@ import {
     DERElement,
     BERElement,
 } from "@wildboar/asn1";
-import { DER, _encodeGeneralizedTime } from "@wildboar/asn1/functional";
+import { DER, _encodeGeneralizedTime, _decodeSequence } from "@wildboar/asn1/functional";
 import {
     userPwdHistory,
 } from "@wildboar/x500/PasswordPolicy";
@@ -55,7 +55,7 @@ const readValues: SpecialAttributeDatabaseReader = async (
     }))
         .map((row) => {
             const passwordElement = new BERElement();
-            passwordElement.fromBytes(row.password);
+            passwordElement.fromBytes(row.password, true);
             const pwd = _decode_UserPwd(passwordElement);
             const redacted: UserPwd = ("encrypted" in pwd)
                 ? {
@@ -164,7 +164,7 @@ const hasValue: SpecialAttributeValueDetector = async (
     vertex: Vertex,
     value: Value,
 ): Promise<boolean> => {
-    const seq = value.value.sequence;
+    const seq = _decodeSequence(value.value);
     if (seq.length < 2) {
         return false;
     }

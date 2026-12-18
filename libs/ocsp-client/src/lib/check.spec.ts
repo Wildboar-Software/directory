@@ -86,12 +86,12 @@ describe("check", () => {
     it("works", async () => {
         const issuerCertPem = PEMObject.parse(ISSUER_CERT_PEM)[0];
         const issuerCertEl = new BERElement();
-        issuerCertEl.fromBytes(issuerCertPem.data);
+        issuerCertEl.fromBytes(issuerCertPem.data, true);
         const issuerCert = _decode_Certificate(issuerCertEl);
 
         const certPem = PEMObject.parse(CERT_PEM)[0];
         const certEl = new BERElement();
-        certEl.fromBytes(certPem.data);
+        certEl.fromBytes(certPem.data, true);
         const cert = _decode_Certificate(certEl);
 
         const url = new URL(PUBLIC_OCSP_RESPONDER_URL);
@@ -110,7 +110,7 @@ describe("check", () => {
         assert(result.responseBytes.responseType.isEqualTo(id_pkix_ocsp_basic));
         const resBytes = result.responseBytes.response;
         const resEl = new BERElement();
-        resEl.fromBytes(resBytes);
+        resEl.fromBytes(resBytes, true);
         const basicRes = _decode_BasicOCSPResponse(resEl);
         const resData = basicRes.tbsResponseData;
         const now = new Date();
@@ -130,12 +130,12 @@ describe("check", () => {
     it("enforces size limits", async () => {
         const issuerCertPem = PEMObject.parse(ISSUER_CERT_PEM)[0];
         const issuerCertEl = new BERElement();
-        issuerCertEl.fromBytes(issuerCertPem.data);
+        issuerCertEl.fromBytes(issuerCertPem.data, true);
         const issuerCert = _decode_Certificate(issuerCertEl);
 
         const certPem = PEMObject.parse(CERT_PEM)[0];
         const certEl = new BERElement();
-        certEl.fromBytes(certPem.data);
+        certEl.fromBytes(certPem.data, true);
         const cert = _decode_Certificate(certEl);
     
         const url = new URL(PUBLIC_OCSP_RESPONDER_URL);

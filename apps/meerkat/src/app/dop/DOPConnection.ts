@@ -12,7 +12,7 @@ import {
 import * as errors from "../types/index.js";
 import type { MeerkatContext } from "../ctx.js";
 import { ASN1Element, ASN1TagClass, TRUE_BIT, OBJECT_IDENTIFIER } from "@wildboar/asn1";
-import { DER } from "@wildboar/asn1/functional";
+import { DER, _decodeSequence } from "@wildboar/asn1/functional";
 import {
     DSABindArgument,
     _decode_DSABindArgument,
@@ -343,13 +343,13 @@ async function handleRequestAndErrors (
             );
         }
         if (isArgumentSigned(request.code, request.parameter)) {
-            const signedArgElements = request.parameter.sequence;
+            const signedArgElements = _decodeSequence(request.parameter);
             const tbsElement = signedArgElements[0];
             const securityParametersTagNumber: number | undefined = securityParametersTagByOpCode.get(opcode);
             if (securityParametersTagNumber === undefined) {
                 throw new MistypedArgumentError("d9375ea1-43b1-498e-9a3f-ff8b2da033c2");
             }
-            const spElement = tbsElement.sequence.find((el) => (
+            const spElement = _decodeSequence(tbsElement).find((el) => (
                 (el.tagClass === ASN1TagClass.context)
                 && (el.tagNumber === securityParametersTagNumber)
             ));

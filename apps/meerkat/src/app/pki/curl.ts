@@ -166,7 +166,7 @@ function curlLDAP (
             while (bytesRead < receivedData.length) {
                 const el = new BERElement();
                 try {
-                    bytesRead += el.fromBytes(receivedData);
+                    bytesRead += el.fromBytes(receivedData, true);
                 } catch (e: any) {
                     if (e instanceof ASN1TruncationError) {
                         break;

@@ -585,7 +585,7 @@ function asn1_value_from_external (
     const bytes = (ext.encoding instanceof Uint8Array)
         ? ext.encoding
         : packBits(ext.encoding);
-    el.fromBytes(bytes);
+    el.fromBytes(bytes, true);
     return el;
 }
 
@@ -881,7 +881,7 @@ function rose_transport_from_itot_stack (itot: ISOTransportOverTCPStack): ROSETr
                 return;
             }
             const el = new (codec())();
-            el.fromBytes(ppdu.simply_encoded_data);
+            el.fromBytes(ppdu.simply_encoded_data, true);
             const op = _decode_OsiDirectoryOperation(el);
             handle_osi_operation(rose, op);
         } else if ("fully_encoded_data" in ppdu) {
@@ -911,7 +911,7 @@ function rose_transport_from_itot_stack (itot: ISOTransportOverTCPStack): ROSETr
                         return;
                     }
                     const el = new (codec())();
-                    el.fromBytes(pdv.presentation_data_values.octet_aligned);
+                    el.fromBytes(pdv.presentation_data_values.octet_aligned, true);
                     const op = _decode_OsiDirectoryOperation(el);
                     handle_osi_operation(rose, op);
                 }
@@ -928,7 +928,7 @@ function rose_transport_from_itot_stack (itot: ISOTransportOverTCPStack): ROSETr
                         return;
                     }
                     const el = new (codec())();
-                    el.fromBytes(bytes);
+                    el.fromBytes(bytes, true);
                     const op = _decode_OsiDirectoryOperation(el);
                     handle_osi_operation(rose, op);
                 }

@@ -128,7 +128,7 @@ const validCertPath: Certificate[] = [
     .flatMap(PEMObject.parse)
     .map((p) => {
         const el = new DERElement();
-        el.fromBytes(p.data);
+        el.fromBytes(p.data, true);
         return _decode_Certificate(el);
     });
 
@@ -139,7 +139,7 @@ const invalidCertPathAlteredSignature: Certificate[] = [
     .flatMap(PEMObject.parse)
     .map((p) => {
         const el = new DERElement();
-        el.fromBytes(p.data);
+        el.fromBytes(p.data, true);
         return _decode_Certificate(el);
     });
 

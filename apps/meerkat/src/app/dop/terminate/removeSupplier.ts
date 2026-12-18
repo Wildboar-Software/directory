@@ -36,7 +36,7 @@ async function removeSupplier (
     const relevant_supplier_ap_ids: number[] = all_supplier_aps
         .filter((ap) => {
             const el = new BERElement();
-            el.fromBytes(ap.ber);
+            el.fromBytes(ap.ber, true);
             try {
                 const decoded = _decode_SupplierInformation(el);
                 return (Number(decoded.agreementID.identifier) === obid);

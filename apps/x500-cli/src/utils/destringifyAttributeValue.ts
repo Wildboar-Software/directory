@@ -10,7 +10,7 @@ function destringifyAttributeValue (ctx: Context, type: LDAPString | OBJECT_IDEN
     if (value[0] === '#') {
         const bytes = Buffer.from(value.substring(1), "hex");
         const el = new BERElement();
-        el.fromBytes(bytes);
+        el.fromBytes(bytes, true);
         return el;
     }
     const type_id: OBJECT_IDENTIFIER | undefined = (type instanceof ObjectIdentifier)

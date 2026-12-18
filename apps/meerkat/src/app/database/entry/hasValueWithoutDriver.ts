@@ -49,7 +49,7 @@ async function hasValueWithoutDriver (
         // If no EMR is defined for the type, uniqueness is not checked.
         return false;
     }
-    const typestr = value.type.toBytes();
+    const typestr = value.type.toBytesUnsafe();
     if (
         emr.isEqualTo(caseIgnoreMatch["&id"])
         || emr.isEqualTo(caseIgnoreIA5Match["&id"])

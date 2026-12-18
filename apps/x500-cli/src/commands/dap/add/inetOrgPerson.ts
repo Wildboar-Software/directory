@@ -425,11 +425,11 @@ async function do_addEntry_inetOrgPerson (
                     }
                     const pem0 = pems[0];
                     const el = new BERElement();
-                    el.fromBytes(pem0.data);
+                    el.fromBytes(pem0.data, true);
                     return el;
                 } else {
                     const el = new BERElement();
-                    el.fromBytes(certFileData);
+                    el.fromBytes(certFileData, true);
                     return el;
                 }
             })),

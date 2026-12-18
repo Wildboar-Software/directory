@@ -37,7 +37,7 @@ import {
     attributeCertificateAttribute,
     delegationPath,
 } from "@wildboar/x500/AttributeCertificateDefinitions";
-import { DER } from "@wildboar/asn1/functional";
+import { DER, _decodeSequence } from "@wildboar/asn1/functional";
 import {
     temporalContext,
     TimeAssertion,
@@ -199,7 +199,7 @@ async function lookupAttrCertViaX500 (
                     return null; // Cannot choose one.
                 }
                 for (const value of values) {
-                    const seqof = value.sequenceOf;
+                    const seqof = _decodeSequence(value);
                     const lastCert = seqof[seqof.length - 1];
                     const cert = _decode_AttributeCertificate(lastCert);
                     matchingCertificates.push(cert);

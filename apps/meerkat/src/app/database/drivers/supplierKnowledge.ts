@@ -46,7 +46,7 @@ const readValues: SpecialAttributeDatabaseReader = async (
         return supplierRows
             .map((s) => {
                 const el = new BERElement();
-                el.fromBytes(s.ber);
+                el.fromBytes(s.ber, true);
                 return {
                     type: supplierKnowledge["&id"],
                     value: el,

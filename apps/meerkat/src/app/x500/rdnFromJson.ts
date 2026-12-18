@@ -35,7 +35,7 @@ function rdnFromJson (rdn: Record<string, string>): RDN {
         ObjectIdentifier.fromString(oidStr),
         ((): ASN1Element => {
             const el = new BERElement();
-            el.fromBytes(Buffer.from(value.slice(1), "hex"));
+            el.fromBytes(Buffer.from(value.slice(1), "hex"), true);
             return el;
         })(),
     ));

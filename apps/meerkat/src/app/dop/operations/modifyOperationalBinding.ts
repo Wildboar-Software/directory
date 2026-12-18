@@ -624,7 +624,7 @@ async function modifyOperationalBinding (
 
     const oldAgreementElement = (() => {
         const el = new BERElement();
-        el.fromBytes(opBinding.agreement_ber);
+        el.fromBytes(opBinding.agreement_ber, true);
         return el;
     })();
 
@@ -1635,7 +1635,7 @@ async function modifyOperationalBinding (
             : (opBinding.access_point?.ber
                 ? (() => {
                     const el = new BERElement();
-                    el.fromBytes(opBinding.access_point.ber);
+                    el.fromBytes(opBinding.access_point.ber, true);
                     return _decode_AccessPoint(el);
                 })()
                 : undefined);

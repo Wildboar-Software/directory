@@ -252,7 +252,7 @@ async function checkPasswordQualityAndHistory (
         },
     });
 
-    const subentry_attrs = groupByOID(subentry_value_rows, (r) => ObjectIdentifier.fromBytes(r.type_oid).toString());
+    const subentry_attrs = groupByOID(subentry_value_rows, (r) => ObjectIdentifier.fromBytesUnsafe(r.type_oid).toString());
     const slots: number | undefined = toint(subentry_attrs[ID_HISTORY_SLOTS]?.[0]);
     const max_tih: number | undefined = toint(subentry_attrs[ID_MAX_TIH]?.[0]);
     const min_tih: number | undefined = toint(subentry_attrs[ID_MIN_TIH]?.[0]);
@@ -310,7 +310,7 @@ async function checkPasswordQualityAndHistory (
     // Check if the password was reused.
     for (const pp of previousPasswords) {
         const ppEl = new BERElement();
-        ppEl.fromBytes(pp.password);
+        ppEl.fromBytes(pp.password, true);
         const oldPwd = _decode_UserPwd(ppEl);
         if (("clear" in oldPwd) && oldPwd.clear === password) {
             return CHECK_PWD_QUALITY_REUSE;

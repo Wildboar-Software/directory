@@ -1,3 +1,4 @@
+import { _decodeSequence } from "@wildboar/asn1/functional";
 import {
     ASN1UniversalType,
     ASN1Element,
@@ -116,7 +117,7 @@ function getDistinguishedValueKey (type_: AttributeType, value: ASN1Element): st
     }
     const typestr = type_.toString();
     if (POSTAL_OIDS.has(typestr)) {
-        const lines = value.sequence
+        const lines = _decodeSequence(value)
             .map((line) => {
                 const ds = _decode_UnboundedDirectoryString(line);
                 const s = directoryStringToString(ds);
@@ -129,11 +130,11 @@ function getDistinguishedValueKey (type_: AttributeType, value: ASN1Element): st
     }
 
     if (type_.isEqualTo(facsimileTelephoneNumber["&id"])) {
-        const tel = value.sequence[0].printableString;
+        const tel = _decodeSequence(value)[0].printableString;
         return tel?.replaceAll("-", "");
     }
     if (type_.isEqualTo(uUIDPair["&id"])) {
-        const seq = value.sequence;
+        const seq = _decodeSequence(value);
         const issuer = seq[0].octetString;
         const subject = seq[1].octetString;
         if ((issuer.length !== 16) || (subject.length !== 16)) {

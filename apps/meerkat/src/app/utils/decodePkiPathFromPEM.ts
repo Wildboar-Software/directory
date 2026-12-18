@@ -26,7 +26,7 @@ function decodePkiPathFromPEM (data: string): PkiPath {
     return pemObjects
         .map((obj) => {
             const el = new BERElement();
-            el.fromBytes(obj.data);
+            el.fromBytes(obj.data, true);
             return el;
         })
         .map(_decode_Certificate)

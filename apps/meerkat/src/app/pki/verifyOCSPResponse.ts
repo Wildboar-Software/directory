@@ -76,7 +76,7 @@ async function verifyOCSPResponse (
     }
     const resBytes = resp.responseBytes.response;
     const resEl = new BERElement();
-    resEl.fromBytes(resBytes);
+    resEl.fromBytes(resBytes, true);
     const basicRes = _decode_BasicOCSPResponse(resEl);
     if (!basicRes.certs?.length) {
         return VOR_RETURN_NO_CERTS;

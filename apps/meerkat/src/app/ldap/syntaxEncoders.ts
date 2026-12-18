@@ -1,3 +1,4 @@
+import { _decodeSequence } from "@wildboar/asn1/functional";
 import { Buffer } from "node:buffer";
 import type { Context } from "../types/index.js";
 import { type LDAPSyntaxEncoder } from "@wildboar/ldap";
@@ -514,7 +515,7 @@ function getRDNEncoder (ctx: Context): LDAPSyntaxEncoder {
 //     northing  NumericString }
 export
 const utmCoordinates: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
-    const components = value.sequence;
+    const components = _decodeSequence(value);
     if (components.length !== 3) {
         throw new Error("833b2654-2626-4599-b7c9-f8f073c86de3");
     }

@@ -81,7 +81,8 @@ class LDAPSocket extends EventEmitter {
             const el = new BERElement();
             let bytesRead = 0;
             try {
-                bytesRead = el.fromBytes(this.buffer);
+                // Safe to zero-copy: this.buffer is only ever replaced or sliced, never mutated in place.
+                bytesRead = el.fromBytes(this.buffer, true);
             } catch (e) {
                 this.asn1Errors++;
                 if (

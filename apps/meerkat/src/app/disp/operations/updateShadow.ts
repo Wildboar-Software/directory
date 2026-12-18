@@ -1733,7 +1733,7 @@ async function updateShadow (
         }));
     }
     const apElement = new BERElement();
-    apElement.fromBytes(ob.access_point.ber);
+    apElement.fromBytes(ob.access_point.ber, true);
     const remoteAccessPoint = _decode_AccessPoint(apElement);
     const namingMatcher = getNamingMatcherGetter(ctx);
     if (
@@ -1825,7 +1825,7 @@ async function updateShadow (
         ob.binding_version,
     );
     const agreementElement = new BERElement();
-    agreementElement.fromBytes(ob.agreement_ber);
+    agreementElement.fromBytes(ob.agreement_ber, true);
     const agreement = _decode_ShadowingAgreementInfo(agreementElement);
 
     const updateMode = agreement.updateMode ?? ShadowingAgreementInfo._default_value_for_updateMode;
@@ -2143,7 +2143,7 @@ async function updateShadow (
     const sobs_to_update: number[] = [];
     for (const sob of possibly_related_sobs) {
         const el = new BERElement();
-        el.fromBytes(sob.agreement_ber);
+        el.fromBytes(sob.agreement_ber, true);
         const agreement1 = agreement;
         const agreement2 = _decode_ShadowingAgreementInfo(el);
         const cp_dn_1 = cp_dn;

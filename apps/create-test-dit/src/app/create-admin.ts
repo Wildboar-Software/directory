@@ -123,7 +123,7 @@ function addAdminArgument (
     const certPems = PEMObject.parse(certFile);
     const certs = certPems.map((certPem) => {
         const el = new BERElement();
-        el.fromBytes(certPem.data);
+        el.fromBytes(certPem.data, true);
         return _decode_Certificate(el);
     });
     const attributes: Attribute[] = [

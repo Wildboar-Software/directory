@@ -13,7 +13,7 @@ import {
     _decode_BasicOCSPResponse,
     Signature,
 } from "@wildboar/ocsp";
-import { DER } from "@wildboar/asn1/functional";
+import { DER, _decodeSequence } from "@wildboar/asn1/functional";
 import {
     BERElement,
     unpackBits,
@@ -112,7 +112,7 @@ async function convertCertAndSerialToOCSPRequest (
     const dnBytes = _encode_DistinguishedName(issuerDN, DER).toBytes();
     const spkiElement = _encode_SubjectPublicKeyInfo(issuerSPKI, DER);
     const dnHash = await crypto.subtle.digest(HASH_STR, dnBytes);
-    const spkHash = await crypto.subtle.digest(HASH_STR, spkiElement.sequence[1].value.subarray(1));
+    const spkHash = await crypto.subtle.digest(HASH_STR, _decodeSequence(spkiElement)[1].value.subarray(1));
     const tbs = new TBSRequest(
         undefined,
         undefined,
@@ -273,7 +273,7 @@ async function getOCSPResponse (
     const sizeLimitedBytes = await new Response(sizeLimitedBody).arrayBuffer();
     const rawResponseBytes = new Uint8Array(sizeLimitedBytes);
     const el = new BERElement();
-    el.fromBytes(new Uint8Array(sizeLimitedBytes));
+    el.fromBytes(new Uint8Array(sizeLimitedBytes), true);
     const ocspResponse = _decode_OCSPResponse(el);
     const nonBasicResponse: CheckResponse = {
         httpResponse,
@@ -288,7 +288,7 @@ async function getOCSPResponse (
     }
     const resBytes = ocspResponse.responseBytes.response;
     const resEl = new BERElement();
-    resEl.fromBytes(resBytes);
+    resEl.fromBytes(resBytes, true);
     const basicRes = _decode_BasicOCSPResponse(resEl);
     return {
         ...nonBasicResponse,

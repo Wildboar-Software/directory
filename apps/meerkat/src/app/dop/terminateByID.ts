@@ -59,7 +59,7 @@ async function terminate (
     switch (ob.binding_type.toString()) {
         case (id_op_binding_hierarchical.toString()): {
             const el = new DERElement();
-            el.fromBytes(ob.agreement_ber);
+            el.fromBytes(ob.agreement_ber, true);
             const agreement = _decode_HierarchicalAgreement(el);
             const iAmSuperior: boolean = (
                 // The initiator was the superior and this DSA was the initiator...
@@ -91,7 +91,7 @@ async function terminate (
         }
         case (id_op_binding_non_specific_hierarchical.toString()): {
             const el = new DERElement();
-            el.fromBytes(ob.agreement_ber);
+            el.fromBytes(ob.agreement_ber, true);
             const agreement = _decode_NonSpecificHierarchicalAgreement(el);
             const nssr_dn = [ ...agreement.immediateSuperior ];
             const iAmSuperior: boolean = (

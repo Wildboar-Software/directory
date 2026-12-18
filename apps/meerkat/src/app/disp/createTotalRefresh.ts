@@ -269,7 +269,7 @@ async function createTotalRefresh (
         throw new Error("20d84d18-06c0-43a1-b0ed-047da92a5e98");
     }
     const agreementElement = new BERElement();
-    agreementElement.fromBytes(ob.agreement_ber);
+    agreementElement.fromBytes(ob.agreement_ber, true);
     const agreement = totalRefreshOverride ?? _decode_ShadowingAgreementInfo(agreementElement);
     const cp_dn = agreement.shadowSubject.area.contextPrefix;
     const base_dn = agreement.shadowSubject.area.replicationArea.base

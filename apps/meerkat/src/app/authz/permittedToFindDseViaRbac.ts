@@ -100,7 +100,7 @@ async function permittedToFindDseViaRbac (
 
     const dvs: typeof allValuesOfDistinguishedTypes = [];
     for (const v of allValuesOfDistinguishedTypes) {
-        const attr_type = ObjectIdentifier.fromBytes(v.type_oid);
+        const attr_type = ObjectIdentifier.fromBytesUnsafe(v.type_oid);
         const normalizer = getNormalizer(attr_type);
         if (!normalizer) {
             continue;
@@ -146,9 +146,9 @@ async function permittedToFindDseViaRbac (
 
         const v = attributeFromDatabaseAttribute(ctx, dv);
         const cval_el = new BERElement();
-        cval_el.fromBytes(sec_label_ctx.ber);
+        cval_el.fromBytes(sec_label_ctx.ber, true);
         const label = _decode_SignedSecurityLabel(cval_el);
-        const type = ObjectIdentifier.fromBytes(dv.type_oid);
+        const type = ObjectIdentifier.fromBytesUnsafe(dv.type_oid);
         const authorized = rbacACDF(
             ctx,
             assn,

@@ -203,7 +203,7 @@ async function setEntryPassword (
                     oldPassword.algorithm_parameters_der
                         ? ((): DERElement => {
                             const el = new DERElement();
-                            el.fromBytes(oldPassword.algorithm_parameters_der);
+                            el.fromBytes(oldPassword.algorithm_parameters_der, true);
                             return el;
                         })()
                         : undefined,

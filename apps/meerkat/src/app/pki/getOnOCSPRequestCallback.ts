@@ -68,7 +68,7 @@ function getOnOCSPRequestCallback (
     ): Promise<void> => {
         const serverCert: Certificate = (() => {
             const el = new BERElement();
-            el.fromBytes(certificate);
+            el.fromBytes(certificate, true);
             return _decode_Certificate(el);
         })();
         const aiaExt = serverCert.toBeSigned.extensions
@@ -114,7 +114,7 @@ function getOnOCSPRequestCallback (
             requestBudget--;
             try {
                 const issuerCertEl = new BERElement();
-                issuerCertEl.fromBytes(issuer);
+                issuerCertEl.fromBytes(issuer, true);
                 const issuerCert = _decode_Certificate(issuerCertEl);
                 const ocspResponse = await getOCSPResponse(
                     url,

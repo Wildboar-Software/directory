@@ -340,7 +340,7 @@ async function attemptPassword (
             content_octets: true,
         },
     });
-    const entry_attrs = groupByOID(entry_value_rows, (r) => ObjectIdentifier.fromBytes(r.type_oid).toString());
+    const entry_attrs = groupByOID(entry_value_rows, (r) => ObjectIdentifier.fromBytesUnsafe(r.type_oid).toString());
     const start_time = decodeGeneralizedTime(entry_attrs[START_TIME_OID]?.[0]);
     const expiry_time = decodeGeneralizedTime(entry_attrs[EXPIRY_TIME_OID]?.[0]);
     const locked_time = decodeGeneralizedTime(entry_attrs[LOCKED_TIME_OID]?.[0]);
@@ -382,7 +382,7 @@ async function attemptPassword (
         },
     });
 
-    const subentry_attrs = groupByOID(subentry_value_rows, (r) => ObjectIdentifier.fromBytes(r.type_oid).toString());
+    const subentry_attrs = groupByOID(subentry_value_rows, (r) => ObjectIdentifier.fromBytesUnsafe(r.type_oid).toString());
     const warning_time: number = subentry_attrs[ID_EXPIRE_WARNING]
         ?.map((row) => decodeInt(row)).sort().pop() // Highest warning time
         ?? 0;
@@ -444,7 +444,7 @@ async function attemptPassword (
                     password1.algorithm_parameters_der
                         ? ((): DERElement => {
                             const el = new DERElement();
-                            el.fromBytes(password1.algorithm_parameters_der);
+                            el.fromBytes(password1.algorithm_parameters_der, true);
                             return el;
                         })()
                         : undefined,

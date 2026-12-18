@@ -80,7 +80,7 @@ function getInfoForNextCertInPath(cert: Certificate): Partial<IssuerCertInfo> {
                     continue; // Error case: cannot have multiple AKIs
                 }
                 const el = new DERElement();
-                if (el.fromBytes(ext.extnValue) !== ext.extnValue.length) {
+                if (el.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
                     continue; // Error case: malformed AKI
                 }
                 const aki = authorityKeyIdentifier.decoderFor["&ExtnType"]!(el);
@@ -90,7 +90,7 @@ function getInfoForNextCertInPath(cert: Certificate): Partial<IssuerCertInfo> {
             }
             if (ext.extnId.isEqualTo(authorityInfoAccess["&id"]!)) {
                 const el = new DERElement();
-                if (el.fromBytes(ext.extnValue) !== ext.extnValue.length) {
+                if (el.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
                     continue; // Error case: malformed AIA
                 }
                 const aia = authorityInfoAccess.decoderFor["&ExtnType"]!(el);
@@ -152,7 +152,7 @@ function getInfoForNextCertInPath2(acert: AttributeCertificate): Partial<IssuerC
                     continue; // Error case: cannot have multiple AKIs
                 }
                 const el = new DERElement();
-                if (el.fromBytes(ext.extnValue) !== ext.extnValue.length) {
+                if (el.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
                     continue; // Error case: malformed AKI
                 }
                 const aki = authorityKeyIdentifier.decoderFor["&ExtnType"]!(el);

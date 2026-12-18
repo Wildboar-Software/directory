@@ -30,7 +30,7 @@ import {
     ObjectDigestInfo_digestedObjectType_publicKeyCert,
     ObjectDigestInfo_digestedObjectType_publicKey,
 } from "@wildboar/x500/AttributeCertificateDefinitions";
-import { DER } from "@wildboar/asn1/functional";
+import { DER, _decodeSequence } from "@wildboar/asn1/functional";
 import { SubjectPublicKeyInfo, _encode_SubjectPublicKeyInfo } from "@wildboar/pki-stub";
 import { noAssertion } from "@wildboar/x500/AttributeCertificateDefinitions";
 import { Holder } from "@wildboar/pki-stub";
@@ -484,7 +484,7 @@ function is_cert_holder (
                     continue;
                 }
                 const el = new DERElement();
-                el.fromBytes(ext.extnValue);
+                el.fromBytes(ext.extnValue, true);
                 const sans = subjectAltName.decoderFor["&ExtnType"]!(el);
                 for (const san of sans) {
                     if ("directoryName" in san) {
@@ -510,7 +510,7 @@ function is_cert_holder (
                 continue;
             }
             const el = new DERElement();
-            el.fromBytes(ext.extnValue);
+            el.fromBytes(ext.extnValue, true);
             const sans = subjectAltName.decoderFor["&ExtnType"]!(el);
             for (const san of sans) {
                 if ("directoryName" in san) {
@@ -665,7 +665,7 @@ function isAttrCertIssuerTrusted (
                     continue;
                 }
                 const el = new DERElement();
-                el.fromBytes(ext.extnValue);
+                el.fromBytes(ext.extnValue, true);
                 const sans = subjectAltName.decoderFor["&ExtnType"]!(el);
                 for (const san of sans) {
                     if ("directoryName" in san) {
@@ -1012,7 +1012,7 @@ async function verifyAttrCertPath (
             return VAC_INVALID_DELEGATION;
         }
         const iobo_el = new DERElement();
-        iobo_el.fromBytes(iobo_ext.extnValue);
+        iobo_el.fromBytes(iobo_ext.extnValue, true);
         const iobo = issuedOnBehalfOf.decoderFor["&ExtnType"]!(iobo_el);
         // TODO: Check that iobo
     }
@@ -1073,8 +1073,8 @@ async function verifyAttrCert (
     const acert_bytes = acert.originalDER
         ? (() => {
             const el = new DERElement();
-            el.fromBytes(acert.originalDER);
-            const tbs = el.sequence[0];
+            el.fromBytes(acert.originalDER, true);
+            const tbs = _decodeSequence(el)[0];
             return tbs.toBytes();
         })()
         : _encode_TBSAttributeCertificate(acert.toBeSigned).toBytes();
@@ -1128,7 +1128,7 @@ async function verifyAttrCert (
         }
         else if (ext.extnId.isEqualTo(timeSpecification["&id"]!)) {
             const el = new DERElement();
-            el.fromBytes(ext.extnValue);
+            el.fromBytes(ext.extnValue, true);
             if (!evaluateTemporalContext(_encode_TimeAssertion({ now: null }, DER), el)) {
                 return VAC_INVALID_TIME_SPEC;
             }
@@ -1233,7 +1233,7 @@ async function verifyAttrCert (
     let sans: GeneralName[] = [];
     if (sanExt) {
         const el = new DERElement();
-        el.fromBytes(sanExt.extnValue);
+        el.fromBytes(sanExt.extnValue, true);
         sans = subjectAltName.decoderFor["&ExtnType"]!(el);
     }
 
@@ -1243,7 +1243,7 @@ async function verifyAttrCert (
                 return VAC_INVALID_TARGET;
             }
             const el = new DERElement();
-            el.fromBytes(ext.extnValue);
+            el.fromBytes(ext.extnValue, true);
             const target_groups = targetingInformation.decoderFor["&ExtnType"]!(el);
             let matched_target: boolean = false;
             for (const group of target_groups) {
@@ -1338,7 +1338,7 @@ async function verifyAttrCert (
         if (crldpExt && crldpExt.critical) { // TODO: Make config options: ignore_critical or always_check.
             const readDispatcher = getReadDispatcher(ctx);
             const crlEl = new DERElement();
-            if (crlEl.fromBytes(crldpExt.extnValue) !== crldpExt.extnValue.length) {
+            if (crlEl.fromBytes(crldpExt.extnValue, true) !== crldpExt.extnValue.length) {
                 return VAC_MALFORMED_PUB_KEY_CERT;
             }
             const crldpValue = cRLDistributionPoints.decoderFor["&ExtnType"]!(crlEl);

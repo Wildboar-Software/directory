@@ -46,7 +46,7 @@ async function readEntryPassword (
                 password.algorithm_parameters_der
                     ? ((): DERElement => {
                         const el = new DERElement();
-                        el.fromBytes(password.algorithm_parameters_der);
+                        el.fromBytes(password.algorithm_parameters_der, true);
                         return el;
                     })()
                     : undefined,

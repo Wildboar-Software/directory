@@ -95,7 +95,7 @@ import { check_of_controls_and_hierarchy_selections } from "../service/check_of_
 import { check_of_matching_use } from "../service/check_of_matching_use.js";
 import { acdf } from "../authz/acdf.js";
 
-const SEARCH_RULE_BYTES = searchRules["&id"].toBytes() as Buffer<ArrayBuffer>;
+const SEARCH_RULE_BYTES = searchRules["&id"].toBytesUnsafe() as Uint8Array<ArrayBuffer>;
 
 export
 interface SearchRuleCheckResult {

@@ -12,7 +12,7 @@ import type {
     SpecialAttributeValueDetector,
 } from "../../types/index.js";
 import { Knowledge } from "../../generated/client.js";
-import { DER } from "@wildboar/asn1/functional";
+import { DER, _decodeSet } from "@wildboar/asn1/functional";
 import {
     specificKnowledge,
 } from "@wildboar/x500/DSAOperationalAttributeTypes";
@@ -101,7 +101,7 @@ const removeValue: SpecialAttributeDatabaseEditor = async (
     const sk = vertex.dse.subr?.specificKnowledge
         ?? vertex.dse.immSupr?.specificKnowledge
         ?? vertex.dse.xr?.specificKnowledge;
-    if (!sk || (sk.length !== value.value.set.length)) {
+    if (!sk || (sk.length !== _decodeSet(value.value).length)) {
         return;
     }
     pendingUpdates.otherWrites.push(ctx.db.accessPoint.deleteMany({

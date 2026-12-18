@@ -73,7 +73,7 @@ async function acertCurl(
         const sizeLimitedBytes = await new Response(sizeLimitedBody).arrayBuffer();
         const certBytes = new Uint8Array(sizeLimitedBytes);
         const certEl = new BERElement();
-        if (certEl.fromBytes(certBytes) !== certBytes.length) {
+        if (certEl.fromBytes(certBytes, true) !== certBytes.length) {
             return null;
         }
         return _decode_AttributeCertificate(certEl);
@@ -90,7 +90,7 @@ async function acertCurl(
             return null;
         }
         const certEl = new BERElement();
-        if (certEl.fromBytes(certBytes) !== certBytes.length) {
+        if (certEl.fromBytes(certBytes, true) !== certBytes.length) {
             return null;
         }
         return _decode_AttributeCertificate(certEl);
@@ -114,7 +114,7 @@ async function acertCurl(
             return null;
         }
         const certEl = new BERElement();
-        certEl.fromBytes(res[0]);
+        certEl.fromBytes(res[0], true);
         return _decode_AttributeCertificate(certEl);
     }
     if (options.ipfsBaseUrl && options.ipfsBaseUrl.length > 0 && protocol === "ipfs:") {
@@ -131,7 +131,7 @@ async function acertCurl(
         const sizeLimitedBytes = await new Response(sizeLimitedBody).arrayBuffer();
         const certBytes = new Uint8Array(sizeLimitedBytes);
         const certEl = new BERElement();
-        if (certEl.fromBytes(certBytes) !== certBytes.length) {
+        if (certEl.fromBytes(certBytes, true) !== certBytes.length) {
             return null;
         }
         return _decode_AttributeCertificate(certEl);

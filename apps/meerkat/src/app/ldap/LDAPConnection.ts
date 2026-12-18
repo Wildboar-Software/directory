@@ -704,7 +704,8 @@ class LDAPAssociation extends ClientAssociation {
             const el = new BERElement();
             let bytesRead = 0;
             try {
-                bytesRead = el.fromBytes(this.buffer);
+                // Safe to zero-copy: this.buffer is only ever replaced or sub-sliced, never mutated in place.
+                bytesRead = el.fromBytes(this.buffer, true);
             } catch (e: any) {
                 if (e instanceof ASN1TruncationError) {
                     return;

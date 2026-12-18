@@ -68,7 +68,7 @@ async function request_a_shadow_update (
     }
 
     const apElement = new BERElement();
-    apElement.fromBytes(ob.access_point.ber);
+    apElement.fromBytes(ob.access_point.ber, true);
     const accessPoint = _decode_AccessPoint(apElement);
 
     const disp_client = await bindForDISP(

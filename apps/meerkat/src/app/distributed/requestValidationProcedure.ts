@@ -1,3 +1,4 @@
+import { _decodeSequence } from "@wildboar/asn1/functional";
 import { Context, ClientAssociation, MistypedArgumentError, UnknownOperationError, MistypedPDUError } from "../types/index.js";
 import type { MeerkatContext } from "../ctx.js";
 import * as errors from "../types/index.js";
@@ -121,7 +122,7 @@ function getCommonArguments (
     const unsignedElement = signed
         ? (() => {
             const firstElement = new BERElement()
-            firstElement.fromBytes(arg.value);
+            firstElement.fromBytes(arg.value, true);
             return firstElement;
         })()
         : arg;
@@ -971,7 +972,7 @@ async function requestValidationProcedure (
     }
     let authLevelSigned: boolean = false;
     if (isArgumentSigned(req.opCode, dapArgument)) {
-        const signedArgElements = dapArgument.sequence;
+        const signedArgElements = _decodeSequence(dapArgument);
         const tbsElement = signedArgElements[0];
         const sigAlgElement = signedArgElements[1];
         const sigValueElement = signedArgElements[2];

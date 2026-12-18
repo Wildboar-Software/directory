@@ -16,8 +16,8 @@ import {
 import createSecurityParameters from "../x500/createSecurityParameters.js";
 import printInvokeId from "../utils/printInvokeId.js";
 
-const ID_AUTONOMOUS = id_ar_autonomousArea.toBytes() as Buffer<ArrayBuffer>;
-const ID_SERVICE = id_ar_serviceSpecificArea.toBytes() as Buffer<ArrayBuffer>;
+const ID_AUTONOMOUS = id_ar_autonomousArea.toBytesUnsafe() as Uint8Array<ArrayBuffer>;
+const ID_SERVICE = id_ar_serviceSpecificArea.toBytesUnsafe() as Uint8Array<ArrayBuffer>;
 
 /**
  * @summary The Search Rule Check Procedure (II) defined in ITU Recommendation X.518.

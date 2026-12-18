@@ -22,14 +22,14 @@ function attributeFromDatabaseAttribute (
     const value = attributeValueFromDB(attr);
     const contexts = groupByOID(attr.ContextValue ?? [], (cv) => cv.type);
     return {
-        type: ObjectIdentifier.fromBytes(attr.type_oid),
+        type: ObjectIdentifier.fromBytesUnsafe(attr.type_oid),
         value,
         contexts: Object.entries(contexts)
             .map(([ key, value ]) => new X500Context(
                 ObjectIdentifier.fromString(key),
                 value.map((v) => {
                     const el = new BERElement();
-                    el.fromBytes(v.ber);
+                    el.fromBytes(v.ber, true);
                     return el;
                 }),
                 // Yes this is fine. ITU-T X.501 requires there to be only one

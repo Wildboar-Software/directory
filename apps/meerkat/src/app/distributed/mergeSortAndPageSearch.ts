@@ -743,7 +743,7 @@ async function mergeSortAndPageSearch(
     const unsignedReturnValue: MergeSearchResultsReturn = {
         encodedSearchResult: (() => {
             const el = new DERElement();
-            el.fromBytes(searchInfoBuffer);
+            el.fromBytes(searchInfoBuffer, true);
             return el;
         })(),
         resultStats,
@@ -810,7 +810,7 @@ async function mergeSortAndPageSearch(
     return {
         encodedSearchResult: (() => {
             const el = new DERElement();
-            el.fromBytes(signedBuffer);
+            el.fromBytes(signedBuffer, true);
             return el;
         })(),
         resultStats,
