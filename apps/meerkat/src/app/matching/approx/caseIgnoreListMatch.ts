@@ -1,4 +1,3 @@
-import { _decodeSequence } from "@wildboar/asn1/functional";
 import { type EqualityMatcher } from "@wildboar/x500";
 import type { ASN1Element } from "@wildboar/asn1";
 import {
@@ -12,9 +11,9 @@ function getCaseIgnoreListMatch (tolerateDeviations: number): EqualityMatcher {
         assertion: ASN1Element,
         value: ASN1Element,
     ): boolean => {
-        const a: string[] = _decodeSequence(assertion)
+        const a: string[] = assertion.sequence
             .map((a) => directoryStringToString(_decode_UDS(a)).trim().toLowerCase());
-        const v: string[] = _decodeSequence(value)
+        const v: string[] = value.sequence
             .map((v) => directoryStringToString(_decode_UDS(v)).trim().toLowerCase());
         let failBudget: number = tolerateDeviations;
         const len = Math.min(a.length, v.length);

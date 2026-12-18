@@ -1,4 +1,3 @@
-import { _decodeSequence } from "@wildboar/asn1/functional";
 import { type EqualityMatcher } from "@wildboar/x500";
 import type { ASN1Element } from "@wildboar/asn1";
 import {
@@ -14,7 +13,7 @@ function getDirectoryStringFirstComponentMatch (tolerateDeviations: number): Equ
         value: ASN1Element,
     ): boolean => {
         const a: string = directoryStringToString(_decode_UDS(assertion));
-        const v: string = directoryStringToString(_decode_UDS(_decodeSequence(value)[0]));
+        const v: string = directoryStringToString(_decode_UDS(value.sequence[0]));
         const deviations = distance(a.trim().toLowerCase(), v.trim().toLowerCase());
         return (deviations <= tolerateDeviations);
     };

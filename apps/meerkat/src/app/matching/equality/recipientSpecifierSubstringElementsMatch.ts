@@ -1,4 +1,3 @@
-import { _decodeSet } from "@wildboar/asn1/functional";
 import { ASN1Element, ASN1TagClass } from "@wildboar/asn1";
 import type { EqualityMatcher } from "@wildboar/x500";
 import { Context } from "../../types/index.js";
@@ -28,11 +27,11 @@ function getRecipientSpecifierSubstringElementsMatcher (ctx: Context): EqualityM
         assertion: ASN1Element,
         value: ASN1Element,
     ): boolean => {
-        const assertionRecipientElement = _decodeSet(assertion).find((el) => (
+        const assertionRecipientElement = assertion.set.find((el) => (
             (el.tagClass === ASN1TagClass.context)
             && (el.tagNumber === 0)
         ));
-        const valueRecipientElement = _decodeSet(value).find((el) => (
+        const valueRecipientElement = value.set.find((el) => (
             (el.tagClass === ASN1TagClass.context)
             && (el.tagNumber === 0)
         ));

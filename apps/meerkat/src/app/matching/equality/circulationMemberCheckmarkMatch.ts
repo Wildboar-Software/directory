@@ -1,4 +1,3 @@
-import { _decodeSet } from "@wildboar/asn1/functional";
 import { ASN1Element, ASN1TagClass, ASN1UniversalType } from "@wildboar/asn1";
 import type { EqualityMatcher } from "@wildboar/x500";
 
@@ -8,7 +7,7 @@ const circulationMemberCheckmarkMatch: EqualityMatcher = (
     assertion: ASN1Element,
     value: ASN1Element,
 ): boolean => {
-    return _decodeSet(value).some((el) => (
+    return value.set.some((el) => (
         (el.tagClass === ASN1TagClass.universal)
         && (
             (el.tagNumber === ASN1UniversalType.nill) // simple

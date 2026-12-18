@@ -1,4 +1,3 @@
-import { _decodeSequence } from "@wildboar/asn1/functional";
 import type { Context } from "../../types/index.js";
 import { ASN1Element, BERElement } from "@wildboar/asn1";
 import type { EqualityMatcher } from "@wildboar/x500";
@@ -45,9 +44,9 @@ function getRedirectionOrDLExpansionSubstringElementsMatch (ctx: Context): Equal
         assertion: ASN1Element,
         value: ASN1Element,
     ): boolean => {
-        return _decodeSequence(value).some((el) => {
+        return value.sequenceOf.some((el) => {
             const v = new BERElement();
-            v.fromBytes(el.value, true);
+            v.fromBytes(el.value);
             return orNameMatcher(assertion, v);
         });
     };

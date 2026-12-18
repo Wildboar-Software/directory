@@ -1,4 +1,3 @@
-import { _decodeSet } from "@wildboar/asn1/functional";
 import type { Context } from "../../types/index.js";
 import { ASN1Element, ASN1TagClass, ASN1UniversalType } from "@wildboar/asn1";
 import type { EqualityMatcher } from "@wildboar/x500";
@@ -41,11 +40,11 @@ function getCirculationMemberMatcher (ctx: Context): EqualityMatcher {
         assertion: ASN1Element,
         value: ASN1Element,
     ): boolean => {
-        const assertionCirculationRecipientElement = _decodeSet(assertion).find((el) => (
+        const assertionCirculationRecipientElement = assertion.set.find((el) => (
             (el.tagClass === ASN1TagClass.universal)
             && (el.tagNumber === ASN1UniversalType.set)
         ));
-        const valueCirculationRecipientElement = _decodeSet(value).find((el) => (
+        const valueCirculationRecipientElement = value.set.find((el) => (
             (el.tagClass === ASN1TagClass.universal)
             && (el.tagNumber === ASN1UniversalType.set)
         ));
@@ -53,11 +52,11 @@ function getCirculationMemberMatcher (ctx: Context): EqualityMatcher {
         if (!assertionCirculationRecipientElement || !valueCirculationRecipientElement) {
             return false;
         }
-        const assertionRecipientElement = _decodeSet(assertionCirculationRecipientElement).find((el) => (
+        const assertionRecipientElement = assertionCirculationRecipientElement.set.find((el) => (
             (el.tagClass === ASN1TagClass.context)
             && (el.tagNumber === 0)
         ));
-        const valueRecipientElement = _decodeSet(valueCirculationRecipientElement).find((el) => (
+        const valueRecipientElement = valueCirculationRecipientElement.set.find((el) => (
             (el.tagClass === ASN1TagClass.context)
             && (el.tagNumber === 0)
         ));

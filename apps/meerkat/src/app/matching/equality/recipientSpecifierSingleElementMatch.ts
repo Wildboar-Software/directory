@@ -1,4 +1,3 @@
-import { _decodeSet } from "@wildboar/asn1/functional";
 import { ASN1Element, ASN1TagClass } from "@wildboar/asn1";
 import type { EqualityMatcher } from "@wildboar/x500";
 import { oRDescriptorSingleElementMatch } from "./oRDescriptorSingleElementMatch.js";
@@ -25,7 +24,7 @@ const recipientSpecifierSingleElementMatch: EqualityMatcher = (
     assertion: ASN1Element,
     value: ASN1Element,
 ): boolean => {
-    const valueRecipientElement = _decodeSet(value).find((el) => (
+    const valueRecipientElement = value.set.find((el) => (
         (el.tagClass === ASN1TagClass.context)
         && (el.tagNumber === 0)
     ));

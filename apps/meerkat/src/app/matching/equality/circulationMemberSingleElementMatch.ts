@@ -1,4 +1,3 @@
-import { _decodeSet } from "@wildboar/asn1/functional";
 import { ASN1Element, ASN1TagClass, ASN1UniversalType } from "@wildboar/asn1";
 import type { EqualityMatcher } from "@wildboar/x500";
 import { oRDescriptorSingleElementMatch } from "./oRDescriptorSingleElementMatch.js";
@@ -25,7 +24,7 @@ const circulationMemberSingleElementMatch: EqualityMatcher = (
     assertion: ASN1Element,
     value: ASN1Element,
 ): boolean => {
-    const valueCirculationRecipientElement = _decodeSet(value).find((el) => (
+    const valueCirculationRecipientElement = value.set.find((el) => (
         (el.tagClass === ASN1TagClass.universal)
         && (el.tagNumber === ASN1UniversalType.set)
     ));
@@ -33,7 +32,7 @@ const circulationMemberSingleElementMatch: EqualityMatcher = (
     if (!valueCirculationRecipientElement) {
         return false;
     }
-    const valueRecipientElement = _decodeSet(valueCirculationRecipientElement).find((el) => (
+    const valueRecipientElement = valueCirculationRecipientElement.set.find((el) => (
         (el.tagClass === ASN1TagClass.context)
         && (el.tagNumber === 0)
     ));
