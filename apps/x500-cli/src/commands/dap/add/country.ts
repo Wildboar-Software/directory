@@ -38,13 +38,15 @@ async function do_addEntry_country (
     ];
     if (argv.description?.length) {
         const values = [ argv.description ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.description["&id"]!,
             [
                 _encodeUTF8String(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     return do_addEntry(ctx, conn, argv, attributes);
 }

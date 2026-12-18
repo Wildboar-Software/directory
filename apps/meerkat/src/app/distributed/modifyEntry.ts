@@ -884,7 +884,9 @@ function addValuesToPatch (
     const TYPE_OID: IndexableOID = type_.toString();
     const addedValues = patch.addedValues.get(TYPE_OID);
     if (addedValues) {
-        addedValues.push(...toAdd);
+        for (let i = 0, toPush = toAdd; i < toPush.length; i++) {
+            addedValues.push(toPush[i]);
+        }
     } else {
         patch.addedValues.set(TYPE_OID, toAdd);
     }
@@ -933,7 +935,9 @@ function removeValuesFromPatch (
     const TYPE_OID: IndexableOID = type_.toString();
     const removedValues = patch.removedValues.get(TYPE_OID);
     if (removedValues) {
-        removedValues.push(...toRemove);
+        for (let i = 0, toPush = toRemove; i < toPush.length; i++) {
+            removedValues.push(toPush[i]);
+        }
     } else {
         patch.removedValues.set(TYPE_OID, toRemove);
     }
@@ -2794,8 +2798,7 @@ async function modifyEntry (
             );
         }
         checkTimeLimit();
-        pendingUpdates.push(
-            ...(await executeEntryModification(
+        for (let i = 0, toPush = (await executeEntryModification(
                 ctx,
                 state,
                 relevantSubentries,
@@ -2814,8 +2817,9 @@ async function modifyEntry (
                 index,
                 state.chainingArguments.aliasDereferenced,
                 signErrors,
-            )),
-        );
+            )); i < toPush.length; i++) {
+            pendingUpdates.push(toPush[i]);
+        }
     }
 
     /**

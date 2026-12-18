@@ -340,8 +340,7 @@ const removeAttribute: SpecialAttributeDatabaseRemover = async (
             // REVIEW: Should this be done outside of the transaction, just so
             // we don't hit some limit on the number of changes in a transaction?
             // Update their materialized paths.
-            pendingUpdates.otherWrites.push(
-                ...descendants.map((descendant) => ctx.db.entry.updateMany({
+            for (let i = 0, toPush = descendants.map((descendant) => ctx.db.entry.updateMany({
                     where: {
                         id: descendant.id,
                     },
@@ -353,8 +352,9 @@ const removeAttribute: SpecialAttributeDatabaseRemover = async (
                         hierarchyTopDN: DbNull,
                         hierarchyTopStr: null,
                     },
-                })),
-            );
+                })); i < toPush.length; i++) {
+                pendingUpdates.otherWrites.push(toPush[i]);
+            }
         }
     }
 };

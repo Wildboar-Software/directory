@@ -211,7 +211,9 @@ async function relatedEntryProcedure (
                 // ii) If the result is not signed, perform the join process as specified in Rec. ITU-T X.511 | ISO/IEC 9594-3.
                 if (("unsigned" in response.result) && ("searchInfo" in response.result.unsigned)) {
                     // This implementation does not actually check for duplicates.
-                    search.results.push(...response.result.unsigned.searchInfo.entries);
+                    for (let i = 0, toPush = response.result.unsigned.searchInfo.entries; i < toPush.length; i++) {
+                        search.results.push(toPush[i]);
+                    }
                 } else {
                     search.resultSets.push(response.result);
                 }

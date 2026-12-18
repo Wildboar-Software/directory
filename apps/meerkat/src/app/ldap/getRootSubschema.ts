@@ -69,7 +69,9 @@ function getRootSubschema (ctx: Context, permittedToSeeSchema: boolean): Partial
     ];
 
     if (permittedToSeeSchema) {
-        attributeTypesValues.push(...readAttributeTypes(ctx));
+        for (let i = 0, toPush = readAttributeTypes(ctx); i < toPush.length; i++) {
+            attributeTypesValues.push(toPush[i]);
+        }
         attributes.push(new PartialAttribute(
             Buffer.from("objectClasses", "utf-8"),
             readObjectClasses(ctx),

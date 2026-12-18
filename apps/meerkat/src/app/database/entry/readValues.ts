@@ -524,17 +524,17 @@ async function readValues (
         })).map((a) => attributeFromDatabaseAttribute(ctx, a)
     );
 
-    userValues.push(
-        ...(await Promise.all(userAttributeReaderToExecute
+    for (let i = 0, toPush = (await Promise.all(userAttributeReaderToExecute
             .map((reader) => reader(ctx, entry, options?.relevantSubentries).catch(() => []))))
-            .flat()
-    );
+            .flat(); i < toPush.length; i++) {
+        userValues.push(toPush[i]);
+    }
 
-    operationalValues.push(
-        ...(await Promise.all(operationalAttributeReadersToExecute
+    for (let i = 0, toPush = (await Promise.all(operationalAttributeReadersToExecute
             .map((reader) => reader(ctx, entry, options?.relevantSubentries).catch(() => []))))
-            .flat()
-    );
+            .flat(); i < toPush.length; i++) {
+        operationalValues.push(toPush[i]);
+    }
 
     /**
      * NOTE: Only an entry should have collective values. If collective values

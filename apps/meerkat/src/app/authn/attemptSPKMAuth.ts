@@ -142,7 +142,9 @@ async function success (
                 .filter((attr) => attr.type_.isEqualTo(clearance["&id"]))
                 .flatMap((attr) => attr.values)
                 .map((value) => clearance.decoderFor["&Type"]!(value));
-            clearances.push(...sdaClearances);
+            for (let i = 0, toPush = sdaClearances; i < toPush.length; i++) {
+                clearances.push(toPush[i]);
+            }
         }
     }
     const dn = vertex

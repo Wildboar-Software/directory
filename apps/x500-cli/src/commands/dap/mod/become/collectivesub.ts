@@ -58,16 +58,16 @@ async function do_modify_become_collectivesub (
             index.set(OID, [ value.value ]);
         }
     }
-    modifications.push(
-        ...Array.from(index.entries())
+    for (let i = 0, toPush = Array.from(index.entries())
             .map(([ oid, values ]): EntryModification => ({
                 addValues: new Attribute(
                     ObjectIdentifier.fromString(oid),
                     values,
                     undefined,
                 ),
-            })),
-    );
+            })); i < toPush.length; i++) {
+        modifications.push(toPush[i]);
+    }
     const reqData: ModifyEntryArgumentData = new ModifyEntryArgumentData(
         {
             rdnSequence: objectName,

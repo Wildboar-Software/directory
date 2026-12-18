@@ -472,7 +472,9 @@ async function attemptStrongAuth (
                             .filter((attr) => attr.type_.isEqualTo(clearance["&id"]))
                             .flatMap((attr) => attr.values)
                             .map((value) => clearance.decoderFor["&Type"]!(value));
-                        clearances.push(...sdaClearances);
+                        for (let i = 0, toPush = sdaClearances; i < toPush.length; i++) {
+                            clearances.push(toPush[i]);
+                        }
                     }
                 }
                 if (attributeCertificationPath) {
@@ -483,7 +485,9 @@ async function attemptStrongAuth (
                         source,
                         socket,
                     );
-                    clearances.push(...attrCertClearances);
+                    for (let i = 0, toPush = attrCertClearances; i < toPush.length; i++) {
+                        clearances.push(toPush[i]);
+                    }
                 }
                 const reverseCreds = !no_reply && createReverseAuth(ctx, name ?? effectiveName);
                 return {
@@ -584,7 +588,9 @@ async function attemptStrongAuth (
                             .filter((attr) => attr.type_.isEqualTo(clearance["&id"]))
                             .flatMap((attr) => attr.values)
                             .map((value) => clearance.decoderFor["&Type"]!(value));
-                        clearances.push(...sdaClearances);
+                        for (let i = 0, toPush = sdaClearances; i < toPush.length; i++) {
+                            clearances.push(toPush[i]);
+                        }
                     }
                 }
 
@@ -596,7 +602,9 @@ async function attemptStrongAuth (
                         source,
                         socket,
                     );
-                    clearances.push(...attrCertClearances);
+                    for (let i = 0, toPush = attrCertClearances; i < toPush.length; i++) {
+                        clearances.push(toPush[i]);
+                    }
                 }
                 const reverseCreds = !no_reply && createReverseAuth(ctx, name);
                 return {

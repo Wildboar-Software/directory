@@ -66,17 +66,19 @@ async function do_addEntry_person (
     ];
     if (argv.description?.length) {
         const values = [ argv.description ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.description["&id"]!,
             [
                 _encodeUTF8String(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.seeAlso?.length) {
         const values = [ argv.seeAlso ].flat();
-        attributes.push(...values.map((value: string) => {
+        for (let i = 0, toPush = values.map((value: string) => {
             const seeAlso = destringifyDN(ctx, value);
             return new Attribute(
                 selat.seeAlso["&id"]!,
@@ -85,7 +87,9 @@ async function do_addEntry_person (
                 ],
                 undefined,
             );
-        }));
+        }); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (typeof argv.userPassword === "string") {
         attributes.push(new Attribute(
@@ -98,13 +102,15 @@ async function do_addEntry_person (
     }
     if (argv.telephoneNumber?.length) {
         const values = [ argv.telephoneNumber ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.telephoneNumber["&id"]!,
             [
                 _encodePrintableString(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     return do_addEntry(ctx, conn, argv, attributes);
 }

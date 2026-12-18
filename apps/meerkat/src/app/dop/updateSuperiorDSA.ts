@@ -205,7 +205,9 @@ async function updateSuperiorDSA (
             const cpInfo: Attribute[] = [];
             const subentryInfos: SubentryInfo[] = [];
 
-            cpInfo.push(...await getEntryAttributesToShareInOpBinding(ctx, newCP));
+            for (let i = 0, toPush = await getEntryAttributesToShareInOpBinding(ctx, newCP); i < toPush.length; i++) {
+                cpInfo.push(toPush[i]);
+            }
             const subentries = await readSubordinates(ctx, newCP, undefined, undefined, undefined, {
                 subentry: true,
             });

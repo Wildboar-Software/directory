@@ -34,47 +34,55 @@ async function do_addEntry_locality (
     ];
     if (argv.stateOrProvinceName?.length) {
         const values = [ argv.stateOrProvinceName ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.stateOrProvinceName["&id"]!,
             [
                 _encodeUTF8String(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.localityName?.length) {
         const values = [ argv.localityName ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.localityName["&id"]!,
             [
                 _encodeUTF8String(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.streetAddress?.length) {
         const values = [ argv.streetAddress ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.streetAddress["&id"]!,
             [
                 _encodeUTF8String(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.description?.length) {
         const values = [ argv.description ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.description["&id"]!,
             [
                 _encodeUTF8String(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.seeAlso?.length) {
         const values = [ argv.seeAlso ].flat();
-        attributes.push(...values.map((value: string) => {
+        for (let i = 0, toPush = values.map((value: string) => {
             const seeAlso = destringifyDN(ctx, value);
             return new Attribute(
                 selat.seeAlso["&id"]!,
@@ -83,7 +91,9 @@ async function do_addEntry_locality (
                 ],
                 undefined,
             );
-        }));
+        }); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     return do_addEntry(ctx, conn, argv, attributes);
 }

@@ -77,7 +77,9 @@ const addValue: SpecialAttributeDatabaseEditor = async (
         const oidstr = decoded.encrypted.algorithmIdentifier.algorithm.toString();
         throw new MistypedArgumentError(ctx.i18n.t("err:bad_algorithm_parameters", { oid: oidstr }));
     }
-    pendingUpdates.otherWrites.push(...await setEntryPassword(ctx, undefined, vertex, decoded));
+    for (let i = 0, toPush = await setEntryPassword(ctx, undefined, vertex, decoded); i < toPush.length; i++) {
+        pendingUpdates.otherWrites.push(toPush[i]);
+    }
 };
 
 // Remove all values. Don't do it conditionally, because that would reveal a match.

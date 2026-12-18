@@ -46,9 +46,11 @@ const addValue: SpecialAttributeDatabaseEditor = async (
     pendingUpdates: PendingUpdates,
 ): Promise<void> => {
     const decoded = userPassword.decoderFor["&Type"]!(value.value);
-    pendingUpdates.otherWrites.push(...await setEntryPassword(ctx, undefined, vertex, {
+    for (let i = 0, toPush = await setEntryPassword(ctx, undefined, vertex, {
         clear: Buffer.from(decoded).toString("utf-8"),
-    }));
+    }); i < toPush.length; i++) {
+        pendingUpdates.otherWrites.push(toPush[i]);
+    }
 };
 
 // Remove all values. Don't do it conditionally, because that would reveal a match.

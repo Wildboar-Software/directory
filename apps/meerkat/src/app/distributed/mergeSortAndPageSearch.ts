@@ -138,7 +138,9 @@ function mergeResultSet (
 ): ISearchInfo {
     const data = getOptionallyProtectedValue(resultSet);
     if ("searchInfo" in data) {
-        acc.entries.push(...data.searchInfo.entries);
+        for (let i = 0, toPush = data.searchInfo.entries; i < toPush.length; i++) {
+            acc.entries.push(toPush[i]);
+        }
         acc.partialOutcomeQualifier = (
             acc.partialOutcomeQualifier
             && data.searchInfo.partialOutcomeQualifier
@@ -150,7 +152,9 @@ function mergeResultSet (
         if (!acc.notification) {
             acc.notification = [];
         }
-        acc.notification.push(...data.searchInfo.notification ?? []);
+        for (let i = 0, toPush = data.searchInfo.notification ?? []; i < toPush.length; i++) {
+            acc.notification.push(toPush[i]);
+        }
     } else if ("uncorrelatedSearchInfo" in data) {
         data.uncorrelatedSearchInfo
             .forEach((usi) => mergeResultSet(acc, usi));
@@ -499,13 +503,17 @@ async function mergeSortAndPageSearch(
                     prr.reverse,
                     (assn instanceof LDAPAssociation),
                 ));
-                mergedResult.entries.push(...entries);
+                for (let i = 0, toPush = entries; i < toPush.length; i++) {
+                    mergedResult.entries.push(toPush[i]);
+                }
                 mergedResult.altMatching ||= info.altMatching;
                 mergedResult.aliasDereferenced ||= info.aliasDereferenced;
                 if (!mergedResult.notification) {
                     mergedResult.notification = [];
                 }
-                mergedResult.notification.push(...info.notification ?? []);
+                for (let i = 0, toPush = info.notification ?? []; i < toPush.length; i++) {
+                    mergedResult.notification.push(toPush[i]);
+                }
             }
         } else {
             mergedResult = searchState.resultSets.reduce(mergeResultSet, mergedResult);

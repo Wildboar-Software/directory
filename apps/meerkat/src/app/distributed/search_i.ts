@@ -611,7 +611,9 @@ function convertFilterItemToPrismaSelect (
         }
         const typeAndFriends: AttributeType[] = [ type_ ];
         if (selectFriends) {
-            typeAndFriends.push(...addFriends(relevantSubentries, type_));
+            for (let i = 0, toPush = addFriends(relevantSubentries, type_); i < toPush.length; i++) {
+                typeAndFriends.push(toPush[i]);
+            }
         }
         const selected: AttributeType[] = typeAndFriends.flatMap((s) => Array.from(getAttributeParentTypes(ctx, s)));
         if (!canFilterAttributeValueTable(ctx, selected)) {
@@ -2037,9 +2039,11 @@ async function search_i_ex (
             ...operationalAttributes,
             ...collectiveAttributes,
         ];
-        infoItems.push(...attributes.map((attribute): EntryInformation_information_Item => ({
+        for (let i = 0, toPush = attributes.map((attribute): EntryInformation_information_Item => ({
             attribute,
-        })));
+        })); i < toPush.length; i++) {
+            infoItems.push(toPush[i]);
+        }
         /**
          * This is the entry information that is used for filtering, not necessarily
          * what is returned by the search (via `selection`).
@@ -2589,7 +2593,9 @@ async function search_i_ex (
                         searchState.excludedById.add(id);
                         searchState.paging?.[1].alreadyReturnedById.add(id);
                     }
-                    searchState.results.push(...separateResults.map(s => s[1]));
+                    for (let i = 0, toPush = separateResults.map(s => s[1]); i < toPush.length; i++) {
+                        searchState.results.push(toPush[i]);
+                    }
                 }
             } else {
                 const rootResult = resultsById.get(familySubsetToReturn.dse.id)!;
@@ -2910,7 +2916,9 @@ async function search_i_ex (
                         searchState.excludedById.add(id);
                         searchState.paging?.[1].alreadyReturnedById.add(id);
                     }
-                    searchState.results.push(...separateResults.map(s => s[1]));
+                    for (let i = 0, toPush = separateResults.map(s => s[1]); i < toPush.length; i++) {
+                        searchState.results.push(toPush[i]);
+                    }
                 }
             } else {
                 const rootResult = resultsById.get(familySubsetToReturn.dse.id)!;
