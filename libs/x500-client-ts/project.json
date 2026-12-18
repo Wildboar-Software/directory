@@ -10,6 +10,11 @@
       "outputs": [
         "{options.outputPath}"
       ],
+      "dependsOn": [
+        "idm:build",
+        "osi-net:build",
+        "rose-transport:build"
+      ],
       "options": {
         "outputPath": "dist/libs/x500-client-ts",
         "main": "libs/x500-client-ts/src/index.ts",
@@ -20,31 +25,26 @@
           "libs/x500-client-ts/package.json"
         ],
         "packageJson": "libs/x500-client-ts/package.json"
-      },
-      "dependsOn": [
-        "idm:build",
-        "osi-net:build",
-        "rose-transport:build"
-      ]
+      }
     },
     "publish": {
       "executor": "nx:run-commands",
-      "options": {
-        "command": "node tools/scripts/publish.mjs x500-client-ts {args.ver} {args.tag}"
-      },
       "dependsOn": [
         {
           "target": "build"
         }
-      ]
-    },
-    "test": {
-      "executor": "@nx/vitest:test",
-      "outputs": [
-        "{options.reportsDirectory}"
       ],
       "options": {
-        "reportsDirectory": "{projectRoot}/../../coverage/libs/x500-client-ts"
+        "command": "node tools/scripts/publish.mjs x500-client-ts {args.ver} {args.tag}"
+      }
+    },
+    "test": {
+      "outputs": [
+        "{projectRoot}/{options.coverage.reportsDirectory}",
+        "{workspaceRoot}/coverage/libs/x500-client-ts"
+      ],
+      "options": {
+        "coverage.reportsDirectory": "../../coverage/libs/x500-client-ts"
       }
     }
   }

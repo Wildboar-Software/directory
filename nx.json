@@ -41,14 +41,11 @@
       ],
       "inputs": [
         "production",
-        "^production"
-      ]
-    },
-    "@nx/vitest:test": {
-      "cache": true,
-      "inputs": [
-        "default",
-        "^production"
+        "^production",
+        {
+          "dependentTasksOutputFiles": "**/*",
+          "transitive": true
+        }
       ]
     }
   },
@@ -61,5 +58,26 @@
     }
   },
   "defaultBase": "master",
-  "analytics": false
+  "analytics": false,
+  "affected": {
+    "legacy": true
+  },
+  "plugins": [
+    {
+      "plugin": "@nx/vitest",
+      "options": {
+        "testMode": "run",
+        "cwd": "workspaceRoot",
+        "testTargetName": "test"
+      },
+      "include": [
+        "apps/meerkat/**/*",
+        "apps/x500-cli/**/*",
+        "libs/ocsp-client/**/*",
+        "libs/osi-net/**/*",
+        "libs/x500-client-ts/**/*",
+        "libs/x500-functional-tests/**/*"
+      ]
+    }
+  ]
 }

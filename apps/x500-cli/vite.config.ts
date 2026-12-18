@@ -1,11 +1,15 @@
 /// <reference types='vitest' />
-import { nxViteTsPaths } from "@nx/vite/plugins/nx-tsconfig-paths.plugin";
+
 import { defineConfig } from "vite";
+import { nxReadySignal } from '@nx/vite/plugins/nx-ready-signal.plugin';
 
 export default defineConfig(() => ({
+  resolve: {
+    tsconfigPaths: true,
+  },
     root: __dirname,
     cacheDir: "../../node_modules/.vite/apps/x500-cli",
-    plugins: [nxViteTsPaths()],
+    plugins: [nxReadySignal()],
     test: {
         name: "x500-cli",
         watch: false,

@@ -23,12 +23,12 @@
       }
     },
     "test": {
-      "executor": "@nx/vitest:test",
       "outputs": [
-        "{options.reportsDirectory}"
+        "{projectRoot}/{options.coverage.reportsDirectory}",
+        "{workspaceRoot}/coverage/libs/osi-net"
       ],
       "options": {
-        "reportsDirectory": "{projectRoot}/../../coverage/libs/osi-net"
+        "coverage.reportsDirectory": "../../coverage/libs/osi-net"
       }
     }
   }

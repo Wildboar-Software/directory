@@ -23,12 +23,12 @@
       }
     },
     "test": {
-      "executor": "@nx/vitest:test",
       "outputs": [
-        "{options.reportsDirectory}"
+        "{projectRoot}/{options.coverage.reportsDirectory}",
+        "{workspaceRoot}/coverage/libs/ocsp-client"
       ],
       "options": {
-        "reportsDirectory": "{projectRoot}/../../coverage/libs/ocsp-client"
+        "coverage.reportsDirectory": "../../coverage/libs/ocsp-client"
       }
     }
   }
