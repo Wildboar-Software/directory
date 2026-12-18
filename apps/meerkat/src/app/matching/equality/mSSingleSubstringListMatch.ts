@@ -1,3 +1,4 @@
+import { _decodeSequence } from "@wildboar/asn1/functional";
 import type { ASN1Element } from "@wildboar/asn1";
 import type { EqualityMatcher } from "@wildboar/x500";
 import {
@@ -10,8 +11,8 @@ const mSSingleSubstringListMatch: EqualityMatcher = (
     assertion: ASN1Element,
     value: ASN1Element,
 ): boolean => {
-    const aElements = assertion.sequenceOf;
-    const vElements = value.sequenceOf;
+    const aElements = _decodeSequence(assertion);
+    const vElements = _decodeSequence(value);
     if (aElements.length !== vElements.length) {
         return false;
     }

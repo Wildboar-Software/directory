@@ -232,7 +232,8 @@ class IDMConnection {
                 if (currentSegment.final) {
                     const pduBytes = Buffer.concat(this.currentSegments.map((s) => s.data));
                     const el = new BERElement();
-                    const readBytes = el.fromBytes(pduBytes);
+                    // Safe to zero-copy: pduBytes is freshly concatenated for this PDU and never mutated afterwards.
+                    const readBytes = el.fromBytes(pduBytes, true);
                     if (readBytes !== pduBytes.length) {
                         this.events.emit("warning", IDM_WARN_PADDING_AFTER_PDU);
                     }
@@ -266,7 +267,8 @@ class IDMConnection {
                 if (currentSegment.final) {
                     const pduBytes = Buffer.concat(this.currentSegments.map((s) => s.data));
                     const el = new BERElement();
-                    const readBytes = el.fromBytes(pduBytes);
+                    // Safe to zero-copy: pduBytes is freshly concatenated for this PDU and never mutated afterwards.
+                    const readBytes = el.fromBytes(pduBytes, true);
                     if (readBytes !== pduBytes.length) {
                         this.events.emit("warning", IDM_WARN_PADDING_AFTER_PDU);
                     }

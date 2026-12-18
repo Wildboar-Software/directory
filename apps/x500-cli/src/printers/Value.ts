@@ -1,3 +1,4 @@
+import { _decodeSequence, _decodeSet } from "@wildboar/asn1/functional";
 import {
     ASN1Element,
     ASN1TagClass,
@@ -35,10 +36,10 @@ function printValue (value: ASN1Element): string {
         case (ASN1UniversalType.utf8String): return `"${value.utf8String}"`;
         case (ASN1UniversalType.relativeOID): return value.relativeObjectIdentifier.join(".");
         case (ASN1UniversalType.time): return `"${value.time}"`;
-        case (ASN1UniversalType.sequence): return ("{ " + value.sequence
+        case (ASN1UniversalType.sequence): return ("{ " + _decodeSequence(value)
             .map((el) => (el.name.length ? `${el.name} ${el.toString()}` : el.toString()))
             .join(" , ") + " }");
-        case (ASN1UniversalType.set): return ("{ " + value.set
+        case (ASN1UniversalType.set): return ("{ " + _decodeSet(value)
             .map((el) => (el.name.length ? `${el.name} ${el.toString()}` : el.toString()))
             .join(" , ") + " }");
         case (ASN1UniversalType.numericString): return `"${value.numericString}"`;

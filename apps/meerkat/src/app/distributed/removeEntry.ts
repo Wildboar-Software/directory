@@ -457,7 +457,7 @@ async function removeEntry (
                 continue;
             }
             const argreementElement = new BERElement();
-            argreementElement.fromBytes(ob.agreement_ber);
+            argreementElement.fromBytes(ob.agreement_ber, true);
             const agreement: HierarchicalAgreement = _decode_HierarchicalAgreement(argreementElement);
             const agreementDN: DistinguishedName = [
                 ...agreement.immediateSuperior,
@@ -472,7 +472,7 @@ async function removeEntry (
                 ob.binding_version,
             );
             const accessPointElement = new BERElement();
-            accessPointElement.fromBytes(ob.access_point.ber);
+            accessPointElement.fromBytes(ob.access_point.ber, true);
             const accessPoint: AccessPoint = _decode_AccessPoint(accessPointElement);
             ctx.log.info(ctx.i18n.t("log:terminating_ob", {
                 context: "cp",

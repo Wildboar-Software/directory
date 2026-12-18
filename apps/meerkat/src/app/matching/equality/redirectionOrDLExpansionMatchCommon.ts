@@ -1,3 +1,4 @@
+import { _decodeSequence } from "@wildboar/asn1/functional";
 import type { Context } from "../../types/index.js";
 import { ASN1Element, BERElement } from "@wildboar/asn1";
 import type { EqualityMatcher } from "@wildboar/x500";
@@ -40,9 +41,9 @@ function getRedirectionOrDLExpansionMatchingGetter (
         assertion: ASN1Element,
         value: ASN1Element,
     ): boolean => {
-        return value.sequenceOf.some((el) => {
+        return _decodeSequence(value).some((el) => {
             const v = new BERElement();
-            v.fromBytes(el.value); // This decodes just the first element of the SEQUENCE.
+            v.fromBytes(el.value, true); // This decodes just the first element of the SEQUENCE.
 
             // First, assume that the evaluated value is of type
             // `DLExpansionHistory`. Therefore, `el`, as we have decoded it,
@@ -58,7 +59,7 @@ function getRedirectionOrDLExpansionMatchingGetter (
             // `Redirection` and `v` is of type `IntendedRecipientName`, so we
             // have to evaluate its first encoded component.
             try {
-                if (matcher(assertion, v.sequence[0])) {
+                if (matcher(assertion, _decodeSequence(v)[0])) {
                     return true;
                 }
             } catch {}

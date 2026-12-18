@@ -1,3 +1,4 @@
+import { _decodeSequence, _decodeSet } from "@wildboar/asn1/functional";
 import { Buffer } from "node:buffer";
 import type { Context, ValueNormalizer } from "../types/index.js";
 import { ASN1Element, ASN1TagClass, ASN1UniversalType, BERElement } from "@wildboar/asn1";
@@ -149,7 +150,7 @@ export const directoryStringFirstComponentMatch: ValueNormalizer = (
     ctx: Context,
     value: ASN1Element,
 ): string | undefined => {
-    const first_component = value.sequence[0];
+    const first_component = _decodeSequence(value)[0];
     if (!first_component) {
         return undefined;
     }
@@ -160,7 +161,7 @@ export const integerFirstComponentMatch: ValueNormalizer = (
     ctx: Context,
     value: ASN1Element,
 ): string | undefined => {
-    const first_component = value.sequence[0];
+    const first_component = _decodeSequence(value)[0];
     if (!first_component) {
         return undefined;
     }
@@ -171,7 +172,7 @@ export const objectIdentifierFirstComponentMatch: ValueNormalizer = (
     ctx: Context,
     value: ASN1Element,
 ): string | undefined => {
-    const first_component = value.sequence[0];
+    const first_component = _decodeSequence(value)[0];
     if (!first_component) {
         return undefined;
     }
@@ -183,7 +184,7 @@ export const caseIgnoreListMatch: ValueNormalizer = (
     value: ASN1Element,
 ): string | undefined => {
     const substrs: string[] = [];
-    for (const el of value.sequence) {
+    for (const el of _decodeSequence(value)) {
         substrs.push(el.utf8String.replace(/\r?\n/g, "\n"));
     }
     return substrs.join("\n");
@@ -207,7 +208,7 @@ export const rdnMatch: ValueNormalizer = (
     ctx: Context,
     value: ASN1Element,
 ): string | undefined => {
-    const atav_els = value.set;
+    const atav_els = _decodeSet(value);
     const atav_strs: string[] = [];
     for (const el of atav_els) {
         const atav = _decode_AttributeTypeAndValue(el);
@@ -227,7 +228,7 @@ export const distinguishedNameMatch: ValueNormalizer = (
     ctx: Context,
     value: ASN1Element,
 ): string | undefined => {
-    const dn = value.sequence;
+    const dn = _decodeSequence(value);
     const rdns: string[] = [];
     for (const rdn of dn) {
         const normalized_rdn = rdnMatch(ctx, rdn);
@@ -290,7 +291,7 @@ export const dualStringMatch: ValueNormalizer = (
     ctx: Context,
     value: ASN1Element,
 ): string | undefined => {
-    const els = value.sequence;
+    const els = _decodeSequence(value);
     if (els.length < 2) {
         return undefined;
     }
@@ -306,7 +307,7 @@ export const accessPointMatch: ValueNormalizer = (
     ctx: Context,
     value: ASN1Element,
 ): string | undefined => {
-    const name_el = value.sequence[0]?.inner;
+    const name_el = _decodeSequence(value)[0]?.inner;
     if (!name_el) {
         return undefined;
     }
@@ -317,10 +318,10 @@ export const masterAndShadowAccessPointsMatch: ValueNormalizer = (
     ctx: Context,
     value: ASN1Element,
 ): string | undefined => {
-    const mosap_els = value.set;
+    const mosap_els = _decodeSet(value);
     const dn_strs: string[] = [];
     for (const el of mosap_els) {
-        const name_el = el.sequence[0]?.inner;
+        const name_el = _decodeSequence(el)[0]?.inner;
         if (!name_el) {
             return undefined;
         }
@@ -369,7 +370,7 @@ export const protocolInformationMatch: ValueNormalizer = (
 ): string | undefined => {
     // const pinfo = _decode_ProtocolInformation(value);
     const el = new BERElement();
-    el.fromBytes(value.value);
+    el.fromBytes(value.value, true);
     const naddr = el.octetString;
     return Buffer.from(naddr.buffer, naddr.byteOffset, naddr.byteLength).toString("base64");
 };
@@ -378,7 +379,7 @@ export const uUIDPairMatch: ValueNormalizer = (
     ctx: Context,
     value: ASN1Element,
 ): string | undefined => {
-    const els = value.sequence;
+    const els = _decodeSequence(value);
     if (els.length < 2) {
         return undefined;
     }
@@ -394,7 +395,7 @@ export const facsimileNumberMatch: ValueNormalizer = (
     ctx: Context,
     value: ASN1Element,
 ): string | undefined => {
-    const tel_el = value.sequence[0];
+    const tel_el = _decodeSequence(value)[0];
     if (!tel_el) {
         return undefined;
     }
@@ -436,7 +437,7 @@ export const algorithmIdentifierMatch: ValueNormalizer = (
     ctx: Context,
     value: ASN1Element,
 ): string | undefined => {
-    const algid_el = value.sequence[0];
+    const algid_el = _decodeSequence(value)[0];
     if (!algid_el) {
         return undefined;
     }
@@ -474,5 +475,5 @@ export const policyMatch: ValueNormalizer = (
     ctx: Context,
     value: ASN1Element,
 ): string | undefined => {
-    return value.sequence[0]?.objectIdentifier.toString();
+    return _decodeSequence(value)[0]?.objectIdentifier.toString();
 };

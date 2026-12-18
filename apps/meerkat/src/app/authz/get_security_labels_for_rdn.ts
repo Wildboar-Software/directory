@@ -71,7 +71,7 @@ async function get_security_labels_for_rdn (
         if (secLabelContexts.length === 0) {
             continue;
         }
-        const type = ObjectIdentifier.fromBytes(dbval.type_oid);
+        const type = ObjectIdentifier.fromBytesUnsafe(dbval.type_oid);
         const type_str = type.toString();
         const value = attributeValueFromDB(dbval);
         const atavs = atavsByType.get(type_str)!;
@@ -84,7 +84,7 @@ async function get_security_labels_for_rdn (
             // its security labels.
             const labels = secLabelContexts.map((c) => {
                 const el = new BERElement();
-                el.fromBytes(c.ber);
+                el.fromBytes(c.ber, true);
                 return _decode_SignedSecurityLabel(el);
             });
             const groupedContexts = groupByOID(dbval.ContextValue, (c) => c.type);
@@ -94,7 +94,7 @@ async function get_security_labels_for_rdn (
                         ObjectIdentifier.fromString(type_str),
                         c.map((cv) => {
                             const el = new BERElement();
-                            el.fromBytes(cv.ber);
+                            el.fromBytes(cv.ber, true);
                             return el;
                         }),
                         c[0]?.fallback,

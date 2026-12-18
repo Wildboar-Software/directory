@@ -34,7 +34,7 @@ const readValues: SpecialAttributeDatabaseReader = async (
     return (await ctx.db.ditBridgeKnowledge.findMany())
         .map((dbk) => {
             const value = new BERElement();
-            value.fromBytes(dbk.ber);
+            value.fromBytes(dbk.ber, true);
             return {
                 type: ditBridgeKnowledge["&id"],
                 value,

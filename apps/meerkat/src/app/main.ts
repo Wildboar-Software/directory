@@ -1510,7 +1510,7 @@ async function main (): Promise<void> {
     });
     for (const sob of periodic_sobs_to_update) {
         const el = new BERElement();
-        el.fromBytes(sob.agreement_ber);
+        el.fromBytes(sob.agreement_ber, true);
         const agreement = _decode_ShadowingAgreementInfo(el);
         const ob_time: Date = sob.responded_time
             ? new Date(Math.max(sob.requested_time.valueOf(), sob.responded_time.valueOf()))

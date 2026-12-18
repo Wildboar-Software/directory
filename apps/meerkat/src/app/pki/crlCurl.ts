@@ -280,7 +280,7 @@ async function crlCurl (
                         const sizeLimitedBody = res.body.pipeThrough(limitBytes(sizeLimit));
                         const sizeLimitedBytes = await new Response(sizeLimitedBody).arrayBuffer();
                         const crlEl = new BERElement();
-                        crlEl.fromBytes(new Uint8Array(sizeLimitedBytes));
+                        crlEl.fromBytes(new Uint8Array(sizeLimitedBytes), true);
                         const ret = [ _decode_CertificateList(crlEl) ];
                         if (crlCache.size > CACHE_SIZE_LIMIT) {
                             crlCache.clear();
@@ -301,7 +301,7 @@ async function crlCurl (
                             return res;
                         }
                         const crlEl = new BERElement();
-                        crlEl.fromBytes(res);
+                        crlEl.fromBytes(res, true);
                         const ret = [ _decode_CertificateList(crlEl) ];
                         if (crlCache.size > CACHE_SIZE_LIMIT) {
                             crlCache.clear();
@@ -323,7 +323,7 @@ async function crlCurl (
                         }
                         const ret = res.map((r) => {
                             const crlEl = new BERElement();
-                            crlEl.fromBytes(r);
+                            crlEl.fromBytes(r, true);
                             return _decode_CertificateList(crlEl);
                         });
                         if (crlCache.size > CACHE_SIZE_LIMIT) {

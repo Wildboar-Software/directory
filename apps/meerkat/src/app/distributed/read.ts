@@ -68,7 +68,7 @@ import {
     securityError,
 } from "@wildboar/x500/DirectoryAbstractService";
 import type { OperationDispatcherState } from "./OperationDispatcher.js";
-import { DER, _encodeBitString } from "@wildboar/asn1/functional";
+import { DER, _encodeBitString, _decodeSequence } from "@wildboar/asn1/functional";
 import readPermittedEntryInformation from "../database/entry/readPermittedEntryInformation.js";
 import { codeToString } from "@wildboar/x500";
 import getStatisticsFromCommonArguments from "../telemetry/getStatisticsFromCommonArguments.js";
@@ -717,7 +717,7 @@ async function read (
         && Number.isSafeInteger(ctx.config.attributeCertificateDuration)
     );
     if (createAttrCertElement && assn?.authorizedForSignedResults && attrCertsEnabled) {
-        const ac_els = createAttrCertElement.inner.sequence
+        const ac_els = _decodeSequence(createAttrCertElement.inner)
             .filter((el) => el.tagClass === ASN1TagClass.context);
         const single_use: BOOLEAN = ac_els.find((el) => el.tagNumber === 0)?.inner.boolean ?? FALSE;
         const no_assertion: BOOLEAN = ac_els.find((el) => el.tagNumber === 1)?.inner.boolean ?? FALSE;

@@ -7,7 +7,7 @@ import {
     ASN1Construction,
     ASN1UniversalType,
 } from "@wildboar/asn1";
-import { DER } from "@wildboar/asn1/functional";
+import { DER, _decodeSequence } from "@wildboar/asn1/functional";
 import type { Result } from "@wildboar/x500";
 import { LDAPMessage } from "@wildboar/ldap";
 import { compareCode } from "@wildboar/x500";
@@ -407,8 +407,8 @@ function dapReplyToLDAPResult (
             throw new Error("d89730dc-49a4-4ced-9219-1a176d1c121b");
         }
         const el = new BERElement();
-        el.fromBytes(req.protocolOp.extendedReq.requestValue);
-        const components = el.sequence;
+        el.fromBytes(req.protocolOp.extendedReq.requestValue, true);
+        const components = _decodeSequence(el);
         if (components.length !== 2) {
             throw new Error("0bede648-7126-4c78-be8a-75b3e0e0ff93");
         }

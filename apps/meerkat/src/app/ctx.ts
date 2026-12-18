@@ -173,7 +173,7 @@ function unencapsulateContentInfo (
     if (!encap.eContent) {
         return null;
     }
-    innerContent.fromBytes(encap.eContent);
+    innerContent.fromBytes(encap.eContent, true);
     const innerCinfo = new ContentInfo(
         encap.eContentType,
         innerContent,
@@ -183,7 +183,7 @@ function unencapsulateContentInfo (
 
 function parseTrustAnchorListBlob (blob: Uint8Array): TrustAnchorList {
     const el = new BERElement();
-    el.fromBytes(blob);
+    el.fromBytes(blob, true);
     const cinfo = _decode_ContentInfo(el);
     if (cinfo.contentType.isEqualTo(id_ct_trustAnchorList)) {
         const tal = _decode_TrustAnchorList(cinfo.content);
@@ -247,7 +247,7 @@ function parseTrustAnchorListFile (data: Buffer): TrustAnchorList {
 function parseCerts (data: string): Certificate[] {
     return PEMObject.parse(data).map((p) => {
         const el = new BERElement();
-        el.fromBytes(p.data);
+        el.fromBytes(p.data, true);
         return _decode_Certificate(el);
     });
 }
@@ -255,7 +255,7 @@ function parseCerts (data: string): Certificate[] {
 function parseCRLs (data: string): CertificateList[] {
     return PEMObject.parse(data).map((p) => {
         const el = new BERElement();
-        el.fromBytes(p.data);
+        el.fromBytes(p.data, true);
         return _decode_CertificateList(el);
     });
 }
@@ -267,14 +267,14 @@ function parseAttrCertPath (data: string): AttributeCertificationPath {
     }
     const userCert = (() => {
         const el = new BERElement();
-        el.fromBytes(pems[0].data);
+        el.fromBytes(pems[0].data, true);
         return _decode_AttributeCertificate(el);
     })();
     const path: ACPathData[] = [];
     let pkc: Certificate | undefined;
     for (const pem of pems) {
         const el = new BERElement();
-        const bytes_read = el.fromBytes(pem.data);
+        const bytes_read = el.fromBytes(pem.data, true);
         if (bytes_read !== pem.data.length) {
             throw new Error("Malformed attribute certificate DER: trailing data.");
         }
@@ -428,7 +428,7 @@ if (trustAnchorList.length === 0) {
             const pem = pems[0];
             assert(pem);
             const el = new BERElement();
-            const bytes_read = el.fromBytes(pem.data);
+            const bytes_read = el.fromBytes(pem.data, true);
             if (bytes_read !== pem.data.length) {
                 throw new Error("Malformed certificate DER: trailing data.");
             }
@@ -441,7 +441,7 @@ const decodedCRLs: CertificateList[] = tlsCRLFileContents
     ? PEMObject.parse(tlsCRLFileContents)
         .map((p) => {
             const el = new DERElement();
-            el.fromBytes(p.data);
+            el.fromBytes(p.data, true);
             return _decode_CertificateList(el);
         })
     : [];
@@ -863,7 +863,7 @@ const config: Configuration = {
             ? PEMObject.parse(tlsCRLFileContents)
                 .map((p) => {
                     const el = new DERElement();
-                    el.fromBytes(p.data);
+                    el.fromBytes(p.data, true);
                     return _decode_CertificateList(el);
                 })
             : [],
@@ -877,7 +877,7 @@ const config: Configuration = {
                 const pems = PEMObject.parse(tlsCAFileContents);
                 return pems.map((p) => {
                     const el = new BERElement();
-                    el.fromBytes(p.data);
+                    el.fromBytes(p.data, true);
                     return {
                         certificate: _decode_Certificate(el),
                     };
@@ -1251,7 +1251,7 @@ for (const la of labellingAuthorities) {
             continue;
         }
         const ski_el = new DERElement();
-        ski_el.fromBytes(ski_ext.extnValue);
+        ski_el.fromBytes(ski_ext.extnValue, true);
         const ski = subjectKeyIdentifier.decoderFor["&ExtnType"]!(ski_el);
 
         const issuerNames: Name[] = [ tbs.issuer ];
@@ -1259,7 +1259,7 @@ for (const la of labellingAuthorities) {
             ?.find((ext) => ext.extnId.isEqualTo(subjectAltName["&id"]!));
         if (san_ext) {
             const san_el = new DERElement();
-            san_el.fromBytes(san_ext.extnValue);
+            san_el.fromBytes(san_ext.extnValue, true);
             const sans = subjectAltName.decoderFor["&ExtnType"]!(san_el);
             for (const san of sans) {
                 if ("directoryName" in san) {
@@ -1295,7 +1295,7 @@ for (const la of labellingAuthorities) {
             ?.find((ext) => ext.extnId.isEqualTo(subjectAltName["&id"]!));
         if (san_ext) {
             const san_el = new DERElement();
-            san_el.fromBytes(san_ext.extnValue);
+            san_el.fromBytes(san_ext.extnValue, true);
             const sans = subjectAltName.decoderFor["&ExtnType"]!(san_el);
             for (const san of sans) {
                 if ("directoryName" in san) {

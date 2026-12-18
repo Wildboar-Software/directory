@@ -671,7 +671,7 @@ async function mergeSortAndPageList(
     const unsignedReturnValue: MergeListResultsReturn = {
         encodedListResult: (() => {
             const el = new DERElement();
-            el.fromBytes(listInfoBuffer);
+            el.fromBytes(listInfoBuffer, true);
             return el;
         })(),
         resultStats,
@@ -738,7 +738,7 @@ async function mergeSortAndPageList(
     return {
         encodedListResult: (() => {
             const el = new DERElement();
-            el.fromBytes(signedBuffer);
+            el.fromBytes(signedBuffer, true);
             return el;
         })(),
         resultStats,

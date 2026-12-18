@@ -1,3 +1,4 @@
+import { _decodeSequence } from "@wildboar/asn1/functional";
 import limitBytes from "../utils/limitBytes.js";
 import { type Certificate, _decode_Certificate, _decode_CertificatePair } from "@wildboar/x500/AuthenticationFramework";
 import { ASN1Element, BERElement } from "@wildboar/asn1";
@@ -97,7 +98,7 @@ async function certsCurl(
         const sizeLimitedBytes = await new Response(sizeLimitedBody).arrayBuffer();
         const certBytes = new Uint8Array(sizeLimitedBytes);
         const certEl = new BERElement();
-        if (certEl.fromBytes(certBytes) !== certBytes.length) {
+        if (certEl.fromBytes(certBytes, true) !== certBytes.length) {
             return null;
         }
         const ct = res.headers.get("Content-Type")?.toLowerCase();
@@ -119,7 +120,7 @@ async function certsCurl(
             return null;
         }
         const certEl = new BERElement();
-        if (certEl.fromBytes(certBytes) !== certBytes.length) {
+        if (certEl.fromBytes(certBytes, true) !== certBytes.length) {
             return null;
         }
         /* In FTP (I think) we don't have a Content-Type header to know for
@@ -127,7 +128,7 @@ async function certsCurl(
         Fortunately, if it has only two components, it is either malformed
         certificate, or a certs-only CMS message. We assume the latter.
         The file extension, if present, also gives us a hint. */
-        if (certEl.sequence.length === 2 || isCMSFilePath(url.pathname)) {
+        if (_decodeSequence(certEl).length === 2 || isCMSFilePath(url.pathname)) {
             return decodeCertsOnlyCMS(certEl);
         }
         return [ _decode_Certificate(certEl) ];
@@ -153,8 +154,8 @@ async function certsCurl(
         return res
             .map((r) => {
                 const certEl = new BERElement();
-                certEl.fromBytes(r);
-                const firstComponent = certEl.sequence[0];
+                certEl.fromBytes(r, true);
+                const firstComponent = _decodeSequence(certEl)[0];
                 if (firstComponent.tagNumber <= 1) {
                     const pair = _decode_CertificatePair(certEl);
                     return pair.issuedToThisCA;
@@ -177,7 +178,7 @@ async function certsCurl(
         const sizeLimitedBytes = await new Response(sizeLimitedBody).arrayBuffer();
         const certBytes = new Uint8Array(sizeLimitedBytes);
         const certEl = new BERElement();
-        if (certEl.fromBytes(certBytes) !== certBytes.length) {
+        if (certEl.fromBytes(certBytes, true) !== certBytes.length) {
             return null;
         }
         /* In IPFS (I think) we don't have a Content-Type header to know for
@@ -185,7 +186,7 @@ async function certsCurl(
         Fortunately, if it has only two components, it is either malformed
         certificate, or a certs-only CMS message. We assume the latter.
         The file extension, if present, also gives us a hint. */
-        if (certEl.sequence.length === 2 || isCMSFilePath(url.pathname)) {
+        if (_decodeSequence(certEl).length === 2 || isCMSFilePath(url.pathname)) {
             return decodeCertsOnlyCMS(certEl);
         }
         return [ _decode_Certificate(certEl) ];

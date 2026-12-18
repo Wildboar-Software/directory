@@ -54,7 +54,7 @@ function decodePkiPathFromPEM (data: string): PkiPath {
     return pemObjects
         .map((obj) => {
             const el = new BERElement();
-            el.fromBytes(obj.data);
+            el.fromBytes(obj.data, true);
             return el;
         })
         .map(_decode_Certificate)
@@ -77,14 +77,14 @@ function parseAttrCertPath (data: string): AttributeCertificationPath {
     }
     const userCert = (() => {
         const el = new BERElement();
-        el.fromBytes(pems[0].data);
+        el.fromBytes(pems[0].data, true);
         return _decode_AttributeCertificate(el);
     })();
     const path: ACPathData[] = [];
     let pkc: Certificate | undefined;
     for (const pem of pems.slice(1)) {
         const el = new BERElement();
-        el.fromBytes(pem.data); // TODO: Check for extra bytes, just to make sure everything is valid.
+        el.fromBytes(pem.data, true); // TODO: Check for extra bytes, just to make sure everything is valid.
         if (pem.label === "ATTRIBUTE CERTIFICATE") {
             const acert = _decode_AttributeCertificate(el);
             path.push(new ACPathData(

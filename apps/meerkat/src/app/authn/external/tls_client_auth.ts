@@ -90,7 +90,7 @@ async function tls_client_auth (
         };
     }
     const certEl = new BERElement();
-    certEl.fromBytes(nodejs_cert.raw);
+    certEl.fromBytes(nodejs_cert.raw, true);
     const cert = _decode_Certificate(certEl);
     const boundVertex = await dnToVertex(ctx, ctx.dit.root, cert.toBeSigned.subject.rdnSequence);
     const clearances = boundVertex

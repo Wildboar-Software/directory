@@ -12,7 +12,7 @@ import {
     INTEGER,
     OBJECT_IDENTIFIER,
 } from "@wildboar/asn1";
-import { DER } from "@wildboar/asn1/functional";
+import { DER, _decodeSequence } from "@wildboar/asn1/functional";
 import type { Request } from "@wildboar/x500";
 import type {
     LDAPMessage,
@@ -870,12 +870,12 @@ function ldapRequestToDAPRequest (
         let pageSize: INTEGER | undefined;
         if (simplePagedResultsControl?.controlValue) {
             const el = new BERElement();
-            el.fromBytes(simplePagedResultsControl.controlValue);
+            el.fromBytes(simplePagedResultsControl.controlValue, true);
             // See: https://www.rfc-editor.org/rfc/rfc2696.html
             // realSearchControlValue ::= SEQUENCE {
             //     size            INTEGER (0..maxInt),
             //     cookie          OCTET STRING }
-            const [ sizeElement, cookieElement ] = el.sequence;
+            const [ sizeElement, cookieElement ] = _decodeSequence(el);
             pageSize = sizeElement.integer;
             queryReference = cookieElement.value.length
                 ? cookieElement.octetString
@@ -883,15 +883,15 @@ function ldapRequestToDAPRequest (
         }
         if (sortRequestControl?.controlValue) {
             const el = new BERElement();
-            el.fromBytes(sortRequestControl.controlValue);
-            const sortKeysInControl = el.sequence;
+            el.fromBytes(sortRequestControl.controlValue, true);
+            const sortKeysInControl = _decodeSequence(el);
             if (sortKeysInControl.length) {
                 // From https://www.rfc-editor.org/rfc/rfc2891.html
                 // SortKeyList ::= SEQUENCE OF SEQUENCE {
                 //     attributeType   AttributeDescription,
                 //     orderingRule    [0] MatchingRuleId OPTIONAL,
                 //     reverseOrder    [1] BOOLEAN DEFAULT FALSE }
-                const skElements = sortKeysInControl[0].sequence;
+                const skElements = _decodeSequence(sortKeysInControl[0]);
                 const attributeTypeDesc = Buffer.from(skElements[0].octetString).toString("utf-8");
                 const orderingRuleDesc: string | undefined = (skElements[1]?.tagNumber === 0)
                     ? Buffer.from(skElements[1].octetString).toString("utf-8")
@@ -1022,7 +1022,7 @@ function ldapRequestToDAPRequest (
         let eis: EntryInformationSelection | undefined;
         if (postreadControl?.controlValue) {
             const el = new BERElement();
-            el.fromBytes(postreadControl.controlValue);
+            el.fromBytes(postreadControl.controlValue, true);
             const selection: AttributeSelection = _decode_AttributeSelection(el);
             eis = convertAttributeSelectiontoEIS(ctx, selection, false);
         }
@@ -1385,8 +1385,8 @@ function ldapRequestToDAPRequest (
                 throw new Error("82470c06-7333-414a-b6d9-6d2616f0f4c5");
             }
             const passwdModifyRequestElement = new DERElement();
-            passwdModifyRequestElement.fromBytes(req.protocolOp.extendedReq.requestValue);
-            const elements = passwdModifyRequestElement.sequence;
+            passwdModifyRequestElement.fromBytes(req.protocolOp.extendedReq.requestValue, true);
+            const elements = _decodeSequence(passwdModifyRequestElement);
             const userIdentityElement = elements.find((el) => (el.tagNumber === 0));
             const oldPasswd = elements.find((el) => (el.tagNumber === 1))?.octetString;
             const newPasswd = elements.find((el) => (el.tagNumber === 2))?.octetString;
@@ -1439,8 +1439,8 @@ function ldapRequestToDAPRequest (
                 throw new Error("d89730dc-49a4-4ced-9219-1a176d1c121b");
             }
             const el = new BERElement();
-            el.fromBytes(req.protocolOp.extendedReq.requestValue);
-            const components = el.sequence;
+            el.fromBytes(req.protocolOp.extendedReq.requestValue, true);
+            const components = _decodeSequence(el);
             if (components.length !== 2) {
                 throw new Error("0bede648-7126-4c78-be8a-75b3e0e0ff93");
             }
@@ -1489,8 +1489,8 @@ function ldapRequestToDAPRequest (
                 throw new Error("57b99a29-31e7-4dca-a7e7-7280aef4f930");
             }
             const el = new BERElement();
-            el.fromBytes(req.protocolOp.extendedReq.requestValue);
-            const cancelIDElement = el.sequence[0];
+            el.fromBytes(req.protocolOp.extendedReq.requestValue, true);
+            const cancelIDElement = _decodeSequence(el)[0];
             if (!cancelIDElement) {
                 throw new Error("97c38fbf-f71b-4f7e-8cf1-fb83b2e46e03");
             }

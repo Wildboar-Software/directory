@@ -225,7 +225,7 @@ async function coordinateShadowUpdate (
     }
 
     const apElement = new BERElement();
-    apElement.fromBytes(ob.access_point.ber);
+    apElement.fromBytes(ob.access_point.ber, true);
     const remoteAccessPoint = _decode_AccessPoint(apElement);
     const namingMatcher = getNamingMatcherGetter(ctx);
     if (
@@ -281,7 +281,7 @@ async function coordinateShadowUpdate (
         }
     }
     const agreementElement = new BERElement();
-    agreementElement.fromBytes(ob.agreement_ber);
+    agreementElement.fromBytes(ob.agreement_ber, true);
     const agreement = _decode_ShadowingAgreementInfo(agreementElement);
     const updateMode = agreement.updateMode ?? ShadowingAgreementInfo._default_value_for_updateMode;
     if (!("supplierInitiated" in updateMode)) {

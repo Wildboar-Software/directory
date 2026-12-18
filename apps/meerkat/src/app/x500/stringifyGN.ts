@@ -1,3 +1,4 @@
+import { _decodeSequence } from "@wildboar/asn1/functional";
 import { Buffer } from "node:buffer";
 import {
     ASN1UniversalType,
@@ -51,7 +52,7 @@ function stringifyOtherName (othername: External): string {
     //     return `otherName:[Cannot display USER-GROUP]`;
     // }
     if (othername.directReference.isEqualTo(ID_PERMANENT_ID)) {
-        const [ el1, el2 ] = othername.encoding.sequence;
+        const [ el1, el2 ] = _decodeSequence(othername.encoding);
         if (!el1) {
             return `otherName:PermanentIdentifier:{}`;
         }
@@ -65,7 +66,7 @@ function stringifyOtherName (othername: External): string {
         }
     }
     if (othername.directReference.isEqualTo(ID_HW_MODULE_NAME)) {
-        const [ el1, el2 ] = othername.encoding.sequence;
+        const [ el1, el2 ] = _decodeSequence(othername.encoding);
         if (!el2) {
             return stringifyUnknownOrBadOtherName(othername.directReference, othername.encoding);
         }
@@ -75,7 +76,7 @@ function stringifyOtherName (othername: External): string {
         return `otherName:XMPPAddr:${othername.encoding.ia5String}`;
     }
     if (othername.directReference.isEqualTo(ID_SIM)) {
-        const [ el1, el2, el3 ] = othername.encoding.sequence;
+        const [ el1, el2, el3 ] = _decodeSequence(othername.encoding);
         if (!el3) {
             return stringifyUnknownOrBadOtherName(othername.directReference, othername.encoding);
         }

@@ -35,7 +35,7 @@ function getOnOCSPResponseCallback (
     }
     return async (response: Buffer): Promise<void> => {
         const el = new BERElement();
-        el.fromBytes(response);
+        el.fromBytes(response, true);
         const resp = _decode_OCSPResponse(el);
         const verifyResult = await verifyOCSPResponse(ctx, resp);
         resultCallback(verifyResult === VOR_RETURN_OK, verifyResult);

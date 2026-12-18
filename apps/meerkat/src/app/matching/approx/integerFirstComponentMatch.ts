@@ -1,3 +1,4 @@
+import { _decodeSequence } from "@wildboar/asn1/functional";
 import { type EqualityMatcher } from "@wildboar/x500";
 import type { ASN1Element, INTEGER } from "@wildboar/asn1";
 
@@ -8,7 +9,7 @@ function getIntegerFirstComponentMatch (percentToleration: number): EqualityMatc
         value: ASN1Element,
     ): boolean => {
         const a: INTEGER = assertion.integer;
-        const v: INTEGER = value.sequence[0].integer;
+        const v: INTEGER = _decodeSequence(value)[0].integer;
         const percentIncorrect = Math.abs(Number((BigInt(v) - BigInt(a)) / BigInt(v))) * 100;
         return (percentIncorrect <= percentToleration);
     };

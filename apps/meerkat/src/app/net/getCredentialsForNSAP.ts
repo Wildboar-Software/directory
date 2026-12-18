@@ -68,7 +68,7 @@ async function getCredentialsForNSAP (
                             c.simple_password_hash_algorithm_parameters
                                 ? (() => {
                                     const el = new BERElement();
-                                    el.fromBytes(c.simple_password_hash_algorithm_parameters);
+                                    el.fromBytes(c.simple_password_hash_algorithm_parameters, true);
                                     return el;
                                 })()
                                 : undefined,

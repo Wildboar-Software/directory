@@ -126,7 +126,7 @@ async function loadContextTypes (ctx: Context, useDB: boolean = true): Promise<v
             defaultValue: ct.defaultValue
                 ? () => {
                     const el = new BERElement();
-                    el.fromBytes(ct.defaultValue!);
+                    el.fromBytes(ct.defaultValue!, true);
                     return el;
                 }
                 : undefined,

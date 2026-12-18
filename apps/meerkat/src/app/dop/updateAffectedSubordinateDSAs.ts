@@ -63,10 +63,10 @@ async function updateAffectedSubordinateDSAs (
             continue;
         }
         const accessPointElement = new BERElement();
-        accessPointElement.fromBytes(hob.access_point.ber);
+        accessPointElement.fromBytes(hob.access_point.ber, true);
         const accessPoint: AccessPoint = _decode_AccessPoint(accessPointElement);
         const argreementElement = new BERElement();
-        argreementElement.fromBytes(hob.agreement_ber);
+        argreementElement.fromBytes(hob.agreement_ber, true);
         const bindingID = new OperationalBindingID(
             hob.binding_identifier,
             hob.binding_version,

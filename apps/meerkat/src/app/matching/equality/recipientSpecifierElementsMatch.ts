@@ -1,3 +1,4 @@
+import { _decodeSet } from "@wildboar/asn1/functional";
 import { ASN1Element, ASN1TagClass } from "@wildboar/asn1";
 import { orDescriptorElementsMatcher } from "./oRDescriptorElementsMatch.js";
 
@@ -23,11 +24,11 @@ function recipientSpecifierElementsMatcher(
     assertion: ASN1Element,
     value: ASN1Element,
 ): boolean {
-    const assertionRecipientElement = assertion.set.find((el) => (
+    const assertionRecipientElement = _decodeSet(assertion).find((el) => (
         (el.tagClass === ASN1TagClass.context)
         && (el.tagNumber === 0)
     ));
-    const valueRecipientElement = value.set.find((el) => (
+    const valueRecipientElement = _decodeSet(value).find((el) => (
         (el.tagClass === ASN1TagClass.context)
         && (el.tagNumber === 0)
     ));

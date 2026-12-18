@@ -28,7 +28,7 @@ import {
 } from "@wildboar/asn1";
 import { compareDistinguishedName, gnWithinGeneralSubtree } from "@wildboar/x500";
 import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
-import { DER } from "@wildboar/asn1/functional";
+import { DER, _decodeSequence } from "@wildboar/asn1/functional";
 import { getDateFromTime } from "@wildboar/x500";
 import { createVerify, createPublicKey, KeyObject } from "node:crypto";
 import {
@@ -857,7 +857,7 @@ async function checkOCSP (
         return VCP_RETURN_OCSP_OTHER;
     }
     const aiaEl = new DERElement();
-    aiaEl.fromBytes(ext.extnValue);
+    aiaEl.fromBytes(ext.extnValue, true);
     const aiaValue = authorityInfoAccess.decoderFor["&ExtnType"]!(aiaEl);
     const ocspEndpoints: GeneralName[] = aiaValue
         .filter((ad) => ad.accessMethod.isEqualTo(id_ad_ocsp))
@@ -980,8 +980,8 @@ async function checkRemoteCRLs (
             const bytes = crl.originalDER
                 ? (() => {
                     const el = new DERElement();
-                    el.fromBytes(crl.originalDER);
-                    const tbs = el.sequence[0];
+                    el.fromBytes(crl.originalDER, true);
+                    const tbs = _decodeSequence(el)[0];
                     return tbs.toBytes();
                 })()
                 : _encode_CertificateListContent(crl.toBeSigned, DER).toBytes();
@@ -1172,8 +1172,8 @@ function verifyNativeSignature (subjectCert: Certificate, issuerCert: Certificat
     const subjectDER = subjectCert.originalDER
         ? (() => {
             const el = new DERElement();
-            el.fromBytes(subjectCert.originalDER);
-            const tbs = el.sequence[0];
+            el.fromBytes(subjectCert.originalDER, true);
+            const tbs = _decodeSequence(el)[0];
             return tbs.toBytes();
         })()
         : _encode_TBSCertificate(subjectCert.toBeSigned).toBytes();
@@ -1633,7 +1633,7 @@ async function verifyBasicPublicKeyCertificateChecks (
     const crldpExt = extsGroupedByOID[cRLDistributionPoints["&id"]!.toString()]?.[0];
     if (crldpExt && crldpExt.critical) { // TODO: Make config options: ignore_critical or always_check.
         const crlEl = new DERElement();
-        if (crlEl.fromBytes(crldpExt.extnValue) !== crldpExt.extnValue.length) {
+        if (crlEl.fromBytes(crldpExt.extnValue, true) !== crldpExt.extnValue.length) {
             return VCP_RETURN_MALFORMED;
         }
         const crldpValue = cRLDistributionPoints.decoderFor["&ExtnType"]!(crlEl);
@@ -2283,7 +2283,7 @@ async function verifyCACertificate (
     const crldpExt = extsGroupedByOID[cRLDistributionPoints["&id"]!.toString()]?.[0];
     if (crldpExt && crldpExt.critical) { // TODO: Make config options: ignore_critical or always_check.
         const crlEl = new DERElement();
-        if (crlEl.fromBytes(crldpExt.extnValue) !== crldpExt.extnValue.length) {
+        if (crlEl.fromBytes(crldpExt.extnValue, true) !== crldpExt.extnValue.length) {
             return VCP_RETURN_MALFORMED;
         }
         const crldpValue = cRLDistributionPoints.decoderFor["&ExtnType"]!(crlEl);
@@ -2613,7 +2613,7 @@ function finalProcessing (
             if (!pq.qualifier) {
                 continue;
             }
-            const displayTextElement = pq.qualifier.sequence
+            const displayTextElement = _decodeSequence(pq.qualifier)
                 .find((el) => el.tagNumber !== ASN1UniversalType.sequence);
             if (!displayTextElement) {
                 continue;

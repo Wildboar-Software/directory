@@ -49,7 +49,7 @@ import util from "node:util";
 import { subjectKeyIdentifier, type SubjectKeyIdentifier } from "@wildboar/x500/CertificateExtensions";
 import type { GeneralName } from "@wildboar/pki-stub";
 import { temporalContext, TimeAssertion } from "@wildboar/x500/SelectedAttributeTypes";
-import { DER } from "@wildboar/asn1/functional";
+import { DER, _decodeSequence } from "@wildboar/asn1/functional";
 import type { LookupViaX500Options } from "../types/fetch.js";
 
 // TODO: Test this
@@ -85,8 +85,8 @@ function matchUndecodedCert(
             .filter((n): n is Name => !!n)
             .slice(0, 100); // 100 is a reasonable limit to prevent DoS attacks by large inputs.
 
-        const tbs = undecodedCert.sequence[0];
-        const tbsComponents = tbs.sequence;
+        const tbs = _decodeSequence(undecodedCert)[0];
+        const tbsComponents = _decodeSequence(tbs);
         const hasVersion = tbsComponents[0].tagNumber === 0;
         const valueSerialNumber = tbsComponents[hasVersion ? 1 : 0].octetString;
         if (serialNumber && Buffer.compare(valueSerialNumber, serialNumber)) {
@@ -107,16 +107,16 @@ function matchUndecodedCert(
         if (!extensionsEl) {
             return true; // Nothing more to check.
         }
-        const extensions = extensionsEl.sequenceOf;
+        const extensions = _decodeSequence(extensionsEl);
         for (const extension of extensions) {
-            const extnType = extension.sequence[0]?.objectIdentifier;
+            const extnType = _decodeSequence(extension)[0]?.objectIdentifier;
             if (!extnType) {
                 return false; // Malformed extension.
             }
             if (extnType.isEqualTo(subjectKeyIdentifier["&id"]!)) {
                 const ext = _decode_Extension(extension);
                 const extEl = new DERElement();
-                if (extEl.fromBytes(ext.extnValue) !== ext.extnValue.length) {
+                if (extEl.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
                     return false; // Malformed extension.
                 }
                 const ski = subjectKeyIdentifier.decoderFor["&ExtnType"]!(extEl);
@@ -301,7 +301,7 @@ async function lookupPkiPathViaX500 (
                     Instead, we just drill down into the certificate serial
                     number without decoding full data structures. If there's a
                     match, we then check the issuer name, then decode fully. */
-                    const seqof = value.sequenceOf;
+                    const seqof = _decodeSequence(value);
                     const lastCert = seqof[seqof.length - 1];
                     if (!matchUndecodedCert(
                         lastCert,
@@ -343,7 +343,7 @@ async function lookupPkiPathViaX500 (
                     Instead, we just drill down into the certificate serial
                     number without decoding full data structures. If there's a
                     match, we then check the issuer name, then decode fully. */
-                    const maybeIssuedToThisCA = value.sequence[0];
+                    const maybeIssuedToThisCA = _decodeSequence(value)[0];
                     if (
                         !maybeIssuedToThisCA
                         || maybeIssuedToThisCA.tagNumber !== 0

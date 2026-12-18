@@ -281,7 +281,7 @@ function compare_attr_cert_to_pk_cert (
                 continue;
             }
             const el = new DERElement();
-            if (el.fromBytes(ext.extnValue) !== ext.extnValue.length) {
+            if (el.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
                 return false; // Malformed extension.
             }
             const sans = subjectAltName.decoderFor["&ExtnType"]!(el).slice(0, 5);
@@ -414,7 +414,7 @@ function indexCerts(acPath: ACPathData[]): [Map<string, Certificate[]>, Map<stri
         if (skiExt) {
             try {
                 const skiEl = new DERElement();
-                if (skiEl.fromBytes(skiExt) !== skiExt.length) {
+                if (skiEl.fromBytes(skiExt, true) !== skiExt.length) {
                     continue; // Malformed extension.
                 }
                 const ski = subjectKeyIdentifier.decoderFor["&ExtnType"]!(skiEl);
@@ -982,7 +982,7 @@ async function* verifyAttrCertPath2 (
                 }
 
                 const extEl = new DERElement();
-                if (extEl.fromBytes(ext.extnValue) !== ext.extnValue.length) {
+                if (extEl.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
                     return VAC_MALFORMED_EXTENSION;
                 }
 
@@ -1187,7 +1187,7 @@ async function* verifyAttrCertPath2 (
                     .flatMap((ext) => {
                         const el = new DERElement();
                         try {
-                            if (el.fromBytes(ext.extnValue) !== ext.extnValue.length) {
+                            if (el.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
                                 return []; // Malformed extension.
                             }
                             return authorityInfoAccess.decoderFor["&ExtnType"]!(el);
@@ -1318,7 +1318,7 @@ async function* verifyAttrCertPath2 (
         for (const ext of current_ac_exts) {
             const extEl = new DERElement();
             try {
-                if (extEl.fromBytes(ext.extnValue) !== ext.extnValue.length) {
+                if (extEl.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
                     return VAC_MALFORMED_EXTENSION;
                 }
             } catch {
@@ -1421,7 +1421,7 @@ async function* verifyAttrCertPath2 (
         for (const ext of issuer_ac_exts) {
             const extEl = new DERElement();
             try {
-                if (extEl.fromBytes(ext.extnValue) !== ext.extnValue.length) {
+                if (extEl.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
                     return VAC_MALFORMED_EXTENSION;
                 }
             } catch {
@@ -1514,7 +1514,7 @@ async function* verifyAttrCertPath2 (
         for (const ext of issuer_pkc_exts) {
             const extEl = new DERElement();
             try {
-                if (extEl.fromBytes(ext.extnValue) !== ext.extnValue.length) {
+                if (extEl.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
                     return VAC_MALFORMED_EXTENSION;
                 }
             } catch {

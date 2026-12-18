@@ -167,7 +167,7 @@ async function dseFromDatabaseEntry (
         const superiorKnowledge = superiorKnowledgeRows
             .map((sk) => {
                 const el = new BERElement();
-                el.fromBytes(sk.ber);
+                el.fromBytes(sk.ber, true);
                 return _decode_AccessPoint(el);
             });
         if (superiorKnowledge.length) {
@@ -180,7 +180,7 @@ async function dseFromDatabaseEntry (
         const ditBridgeKnowledge = bridges
             .map((b) => {
                 const el = new BERElement();
-                el.fromBytes(b.ber);
+                el.fromBytes(b.ber, true);
                 return _decode_DitBridgeKnowledge(el);
             });
 
@@ -232,7 +232,7 @@ async function dseFromDatabaseEntry (
         const secondaryShadows: SupplierAndConsumers[] = [];
         for (const knowledge of knowledges) {
             const el = new BERElement();
-            el.fromBytes(knowledge.ber);
+            el.fromBytes(knowledge.ber, true);
             if (knowledge.knowledge_type === Knowledge.CONSUMER) {
                 consumerKnowledge.push(_decode_ConsumerInformation(el));
             }
@@ -272,7 +272,7 @@ async function dseFromDatabaseEntry (
         const specificKnowledge = subordinateKnowledgeRows
             .map((s) => {
                 const el = new BERElement();
-                el.fromBytes(s.ber);
+                el.fromBytes(s.ber, true);
                 return _decode_MasterOrShadowAccessPoint(el);
             });
         ret.subr = {
@@ -296,7 +296,7 @@ async function dseFromDatabaseEntry (
         const nonSpecificKnowledge = Object.values(nsk_groups)
             .map((masaps) => masaps.map((mosap) => {
                 const el = new BERElement();
-                el.fromBytes(mosap.ber);
+                el.fromBytes(mosap.ber, true);
                 return _decode_MasterOrShadowAccessPoint(el);
             }));
         ret.nssr = {
@@ -318,7 +318,7 @@ async function dseFromDatabaseEntry (
         const specificKnowledge = subordinateKnowledgeRows
             .map((s) => {
                 const el = new BERElement();
-                el.fromBytes(s.ber);
+                el.fromBytes(s.ber, true);
                 return _decode_MasterOrShadowAccessPoint(el);
             });
         ret.xr = {
@@ -331,7 +331,7 @@ async function dseFromDatabaseEntry (
         if (ret.objectClass.has(SUBENTRY_CA)) {
             if (collectiveAttributeTypes.length === 0) {
                 collectiveAttributeTypes = Array.from(ctx.collectiveAttributes)
-                    .map((oid) => ObjectIdentifier.fromString(oid).toBytes() as Uint8Array<ArrayBuffer>);
+                    .map((oid) => ObjectIdentifier.fromString(oid).toBytesUnsafe() as Uint8Array<ArrayBuffer>);
             }
             ret.subentry.collectiveAttributes = attributesFromValues(
                 (await ctx.db.attributeValue.findMany({
@@ -410,7 +410,7 @@ async function dseFromDatabaseEntry (
         const specificKnowledge = subordinateKnowledgeRows
             .map((s) => {
                 const el = new BERElement();
-                el.fromBytes(s.ber);
+                el.fromBytes(s.ber, true);
                 return _decode_MasterOrShadowAccessPoint(el);
             });
         ret.immSupr = {

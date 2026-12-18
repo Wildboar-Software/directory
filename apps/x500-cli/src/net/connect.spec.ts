@@ -42,7 +42,7 @@ const callingAETitle = [[
 
 function nullElement (): BERElement {
     const el = new BERElement();
-    el.fromBytes(new Uint8Array([ 0x05, 0x00 ]));
+    el.fromBytes(new Uint8Array([ 0x05, 0x00 ]), true);
     return el;
 }
 
