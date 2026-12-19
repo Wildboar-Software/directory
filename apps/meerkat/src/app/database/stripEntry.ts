@@ -18,7 +18,6 @@ async function stripEntry (ctx: Context, vertex: Vertex): Promise<void> {
         ctx.db.dITStructureRule.deleteMany({ where }),
         ctx.db.contentRule.deleteMany({ where }),
         ctx.db.contextUseRule.deleteMany({ where }),
-        ctx.db.friendship.deleteMany({ where }),
         ctx.db.entryAttributeValuesIncomplete.deleteMany({ where }),
         ctx.db.entry.update({
             where: {
