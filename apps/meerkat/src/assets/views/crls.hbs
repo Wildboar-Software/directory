@@ -20,10 +20,16 @@
             a:visited {
                 color: #7B1FA2;
             }
+            tr.odd {
+                background-color: #111111;
+            }
             @media screen and (prefers-color-scheme: light) {
                 body {
                     background-color: white;
                     color: black;
+                }
+                tr.odd {
+                    background-color: #EEEEEE;
                 }
             }
         </style>
@@ -61,7 +67,7 @@
                     <tbody>
                         {{#each values}}
                             {{#if odd}}
-                            <tr style="background-color: #111111">
+                            <tr class="odd">
                                 <td><pre>{{key}}</pre></td>
                                 <td><pre>{{value}}</pre></td>
                             </tr>
