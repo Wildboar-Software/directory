@@ -884,14 +884,15 @@ function ldapRequestToDAPRequest (
         if (sortRequestControl?.controlValue) {
             const el = new BERElement();
             el.fromBytes(sortRequestControl.controlValue, true);
-            const sortKeysInControl = _decodeSequence(el);
-            if (sortKeysInControl.length) {
+            if (el.value.length) {
                 // From https://www.rfc-editor.org/rfc/rfc2891.html
                 // SortKeyList ::= SEQUENCE OF SEQUENCE {
                 //     attributeType   AttributeDescription,
                 //     orderingRule    [0] MatchingRuleId OPTIONAL,
                 //     reverseOrder    [1] BOOLEAN DEFAULT FALSE }
-                const skElements = _decodeSequence(sortKeysInControl[0]);
+                const firstSortKey = new BERElement();
+                firstSortKey.fromBytes(el.value, true);
+                const skElements = _decodeSequence(firstSortKey);
                 const attributeTypeDesc = Buffer.from(skElements[0].octetString).toString("utf-8");
                 const orderingRuleDesc: string | undefined = (skElements[1]?.tagNumber === 0)
                     ? Buffer.from(skElements[1].octetString).toString("utf-8")
@@ -1490,10 +1491,11 @@ function ldapRequestToDAPRequest (
             }
             const el = new BERElement();
             el.fromBytes(req.protocolOp.extendedReq.requestValue, true);
-            const cancelIDElement = _decodeSequence(el)[0];
-            if (!cancelIDElement) {
+            if (!el.value.length) {
                 throw new Error("97c38fbf-f71b-4f7e-8cf1-fb83b2e46e03");
             }
+            const cancelIDElement = new BERElement();
+            cancelIDElement.fromBytes(el.value, true);
             const messageID: number = Number(cancelIDElement.integer);
             const abandonedOperationInvokeID: number | undefined = assn.messageIDToInvokeID.get(messageID);
             if (abandonedOperationInvokeID !== undefined) {

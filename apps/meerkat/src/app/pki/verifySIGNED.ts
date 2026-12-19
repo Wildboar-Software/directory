@@ -11,7 +11,7 @@ import {
     packBits,
     TRUE_BIT,
 } from "@wildboar/asn1";
-import { ASN1Encoder, DER, _decodeSequence } from "@wildboar/asn1/functional";
+import { ASN1Encoder, DER } from "@wildboar/asn1/functional";
 import type {
     CertificationPath,
 } from "@wildboar/x500/AuthenticationFramework";
@@ -242,7 +242,8 @@ async function verifySIGNED <T> (
         ? (() => {
             const el = new DERElement();
             el.fromBytes(param.originalDER, true);
-            const tbs = _decodeSequence(el)[0];
+            const tbs = new DERElement();
+            tbs.fromBytes(el.value, true);
             return tbs.toBytes();
         })()
         : paramDataEncoder(param.toBeSigned, DER).toBytes();

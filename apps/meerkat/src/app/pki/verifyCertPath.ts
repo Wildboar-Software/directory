@@ -981,7 +981,8 @@ async function checkRemoteCRLs (
                 ? (() => {
                     const el = new DERElement();
                     el.fromBytes(crl.originalDER, true);
-                    const tbs = _decodeSequence(el)[0];
+                    const tbs = new DERElement();
+                    tbs.fromBytes(el.value, true);
                     return tbs.toBytes();
                 })()
                 : _encode_CertificateListContent(crl.toBeSigned, DER).toBytes();
@@ -1173,7 +1174,8 @@ function verifyNativeSignature (subjectCert: Certificate, issuerCert: Certificat
         ? (() => {
             const el = new DERElement();
             el.fromBytes(subjectCert.originalDER, true);
-            const tbs = _decodeSequence(el)[0];
+            const tbs = new DERElement();
+            tbs.fromBytes(el.value, true);
             return tbs.toBytes();
         })()
         : _encode_TBSCertificate(subjectCert.toBeSigned).toBytes();

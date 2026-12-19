@@ -155,7 +155,8 @@ async function certsCurl(
             .map((r) => {
                 const certEl = new BERElement();
                 certEl.fromBytes(r, true);
-                const firstComponent = _decodeSequence(certEl)[0];
+                const firstComponent = new BERElement();
+                firstComponent.fromBytes(certEl.value, true);
                 if (firstComponent.tagNumber <= 1) {
                     const pair = _decode_CertificatePair(certEl);
                     return pair.issuedToThisCA;

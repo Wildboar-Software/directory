@@ -30,7 +30,7 @@ import {
     ObjectDigestInfo_digestedObjectType_publicKeyCert,
     ObjectDigestInfo_digestedObjectType_publicKey,
 } from "@wildboar/x500/AttributeCertificateDefinitions";
-import { DER, _decodeSequence } from "@wildboar/asn1/functional";
+import { DER } from "@wildboar/asn1/functional";
 import { SubjectPublicKeyInfo, _encode_SubjectPublicKeyInfo } from "@wildboar/pki-stub";
 import { noAssertion } from "@wildboar/x500/AttributeCertificateDefinitions";
 import { Holder } from "@wildboar/pki-stub";
@@ -1074,7 +1074,8 @@ async function verifyAttrCert (
         ? (() => {
             const el = new DERElement();
             el.fromBytes(acert.originalDER, true);
-            const tbs = _decodeSequence(el)[0];
+            const tbs = new DERElement();
+            tbs.fromBytes(el.value, true);
             return tbs.toBytes();
         })()
         : _encode_TBSAttributeCertificate(acert.toBeSigned).toBytes();

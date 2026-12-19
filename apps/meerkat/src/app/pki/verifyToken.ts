@@ -1,6 +1,6 @@
 import type { MeerkatContext } from "../ctx.js";
 import { DERElement, packBits, TRUE_BIT } from "@wildboar/asn1";
-import { DER, _decodeSequence } from "@wildboar/asn1/functional";
+import { DER } from "@wildboar/asn1/functional";
 import type {
     CertificationPath,
 } from "@wildboar/x500/AuthenticationFramework";
@@ -100,7 +100,8 @@ async function verifyToken (
         ? (() => {
             const el = new DERElement();
             el.fromBytes(token.originalDER, true);
-            const tbs = _decodeSequence(el)[0];
+            const tbs = new DERElement();
+            tbs.fromBytes(el.value, true);
             return tbs.toBytes();
         })()
         : _encode_TokenContent(token.toBeSigned, DER).toBytes();

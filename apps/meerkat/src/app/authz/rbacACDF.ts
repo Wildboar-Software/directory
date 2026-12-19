@@ -20,7 +20,7 @@ import {
     AttributeTypeAndValue,
     _encode_AttributeTypeAndValue,
 } from "@wildboar/pki-stub";
-import { DER, _decodeSequence } from "@wildboar/asn1/functional";
+import { DER } from "@wildboar/asn1/functional";
 import { verifySignature } from "../pki/verifyCertPath.js";
 import {
     ClassList_confidential,
@@ -340,7 +340,8 @@ export function rbacACDF (
         ? (() => {
             const el = new DERElement();
             el.fromBytes(label.originalDER, true);
-            const tbs = _decodeSequence(el)[0];
+            const tbs = new DERElement();
+            tbs.fromBytes(el.value, true);
             return tbs.toBytes();
         })()
         : _encode_SignedSecurityLabelContent(label.toBeSigned, DER).toBytes();
