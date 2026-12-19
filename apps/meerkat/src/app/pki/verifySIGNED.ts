@@ -245,8 +245,8 @@ async function verifySIGNED <T> (
                 throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             const tbs = new DERElement();
-            tbs.fromBytes(el.value, true);
-            return tbs.toBytes();
+            const tbsLength = tbs.fromBytes(el.value, true);
+            return el.value.subarray(0, tbsLength);
         })()
         : paramDataEncoder(param.toBeSigned, DER).toBytes();
     const signatureAlg = param.algorithmIdentifier;

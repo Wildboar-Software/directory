@@ -986,8 +986,8 @@ async function checkRemoteCRLs (
                         throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
                     }
                     const tbs = new DERElement();
-                    tbs.fromBytes(el.value, true);
-                    return tbs.toBytes();
+                    const tbsLength = tbs.fromBytes(el.value, true);
+                    return el.value.subarray(0, tbsLength);
                 })()
                 : _encode_CertificateListContent(crl.toBeSigned, DER).toBytes();
             const sigValue = packBits(crl.signature);
@@ -1181,8 +1181,8 @@ function verifyNativeSignature (subjectCert: Certificate, issuerCert: Certificat
                 throw new Error("Trailing data after ASN.1 element.");
             }
             const tbs = new DERElement();
-            tbs.fromBytes(el.value, true);
-            return tbs.toBytes();
+            const tbsLength = tbs.fromBytes(el.value, true);
+            return el.value.subarray(0, tbsLength);
         })()
         : _encode_TBSCertificate(subjectCert.toBeSigned).toBytes();
     if (!subjectCert.algorithmIdentifier.algorithm.isEqualTo(subjectCert.toBeSigned.signature.algorithm)) {
