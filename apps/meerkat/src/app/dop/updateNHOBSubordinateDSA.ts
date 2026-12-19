@@ -103,7 +103,7 @@ async function updateNHOBSubordinateDSA (
     let cpEncountered: boolean = false;
     let current: Vertex | undefined = immediateSuperior;
     while (current && current.immediateSuperior) {
-        const admPointAttributes: Attribute[] = [];
+        let admPointAttributes: Attribute[] = [];
         const subentryInfos: SubentryInfo[] = [];
         const accessPoints: MasterAndShadowAccessPoints = [];
         if (!cpEncountered && current.dse.cp) {
@@ -117,12 +117,7 @@ async function updateNHOBSubordinateDSA (
             } = await readAttributes(ctx, current, {
                 selection: admPointEIS,
             });
-            for (let i = 0, toPush = userAttributes; i < toPush.length; i++) {
-                admPointAttributes.push(toPush[i]);
-            }
-            for (let i = 0, toPush = operationalAttributes; i < toPush.length; i++) {
-                admPointAttributes.push(toPush[i]);
-            }
+            admPointAttributes = admPointAttributes.concat(userAttributes, operationalAttributes);
 
             const subordinates = await readSubordinates(ctx, current, undefined, undefined, undefined, {
                 subentry: true,
