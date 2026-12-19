@@ -46,7 +46,7 @@ function getRedirectionOrDLExpansionSubstringElementsMatch (ctx: Context): Equal
     ): boolean => {
         return value.sequenceOf.some((el) => {
             const v = new BERElement();
-            v.fromBytes(el.value);
+            v.fromBytes(el.value); // This decodes just the first element of the SEQUENCE.
             return orNameMatcher(assertion, v);
         });
     };

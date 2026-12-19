@@ -556,7 +556,9 @@ export function create_itot_stack(
         const user_data = cn.extendedUserData ?? cn.userData;
         if (user_data) {
             const el = new BERElement();
-            el.fromBytes(user_data, true);
+            if (el.fromBytes(user_data, true) !== (user_data).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             const ppdu = _decode_CP_type(el);
             dispatch_CP(stack.presentation, ppdu);
         } else {
@@ -587,7 +589,9 @@ export function create_itot_stack(
     });
     stack.session.outgoingEvents.on('SDTind', (ssdu: Buffer) => {
         const el = new BERElement();
-        el.fromBytes(ssdu, true);
+        if (el.fromBytes(ssdu, true) !== (ssdu).length) {
+            throw new Error("Trailing data after ASN.1 element.");
+        }
         const ppdu = _decode_User_data(el);
         dispatch_TD(stack.presentation, ppdu);
     });
@@ -598,7 +602,9 @@ export function create_itot_stack(
     stack.session.outgoingEvents.on('SCONcnf_accept', (spdu) => {
         if (spdu.userData) {
             const el = new BERElement();
-            el.fromBytes(spdu.userData, true);
+            if (el.fromBytes(spdu.userData, true) !== (spdu.userData).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             const ppdu = _decode_CPA_PPDU(el);
             dispatch_CPA(stack.presentation, ppdu);
         } else {
@@ -623,7 +629,9 @@ export function create_itot_stack(
         spdu.userData;
         if (spdu.userData) {
             const el = new BERElement();
-            el.fromBytes(spdu.userData, true);
+            if (el.fromBytes(spdu.userData, true) !== (spdu.userData).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             const user_data = _decode_User_data(el);
             dispatch_S_RELcnf_accept(stack.presentation, user_data);
         } else {
@@ -636,7 +644,9 @@ export function create_itot_stack(
     stack.session.outgoingEvents.on('SRELcnf_reject', (spdu) => {
         if (spdu.userData) {
             const el = new BERElement();
-            el.fromBytes(spdu.userData, true);
+            if (el.fromBytes(spdu.userData, true) !== (spdu.userData).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             const user_data = _decode_User_data(el);
             dispatch_S_RELcnf_reject(stack.presentation, user_data);
         } else {
@@ -649,7 +659,9 @@ export function create_itot_stack(
     stack.session.outgoingEvents.on('SRELind', (spdu) => {
         if (spdu.userData) {
             const el = new BERElement();
-            el.fromBytes(spdu.userData, true);
+            if (el.fromBytes(spdu.userData, true) !== (spdu.userData).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             const user_data = _decode_User_data(el);
             dispatch_S_RELind(stack.presentation, user_data);
         } else {
@@ -662,7 +674,9 @@ export function create_itot_stack(
     stack.session.outgoingEvents.on('SUABind', (spdu) => {
         if (spdu.userData) {
             const el = new BERElement();
-            el.fromBytes(spdu.userData, true);
+            if (el.fromBytes(spdu.userData, true) !== (spdu.userData).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             const ppdu = _decode_Abort_type(el);
             if ('aru_ppdu' in ppdu) {
                 dispatch_ARU(stack.presentation, ppdu.aru_ppdu);

@@ -46,7 +46,9 @@ const readValues: SpecialAttributeDatabaseReader = async (
         return supplierRows
             .map((s) => {
                 const el = new BERElement();
-                el.fromBytes(s.ber, true);
+                if (el.fromBytes(s.ber, true) !== (s.ber).length) {
+                    throw new Error("Trailing data after ASN.1 element.");
+                }
                 return {
                     type: supplierKnowledge["&id"],
                     value: el,

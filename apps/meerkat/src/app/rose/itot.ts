@@ -635,7 +635,9 @@ function asn1_value_from_external (
     const bytes = (ext.encoding instanceof Uint8Array)
         ? ext.encoding
         : packBits(ext.encoding);
-    el.fromBytes(bytes, true);
+    if (el.fromBytes(bytes, true) !== (bytes).length) {
+        throw new Error("Trailing data after ASN.1 element.");
+    }
     return el;
 }
 
@@ -979,7 +981,9 @@ function rose_transport_from_itot_stack (
                 return;
             }
             const el = new (codec())();
-            el.fromBytes(ppdu.simply_encoded_data, true);
+            if (el.fromBytes(ppdu.simply_encoded_data, true) !== (ppdu.simply_encoded_data).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             const op = _decode_OsiDirectoryOperation(el);
             handle_osi_operation(rose, op);
         } else if ("fully_encoded_data" in ppdu) {
@@ -1021,7 +1025,9 @@ function rose_transport_from_itot_stack (
                         return;
                     }
                     const el = new (codec())();
-                    el.fromBytes(pdv.presentation_data_values.octet_aligned, true);
+                    if (el.fromBytes(pdv.presentation_data_values.octet_aligned, true) !== (pdv.presentation_data_values.octet_aligned).length) {
+                        throw new Error("Trailing data after ASN.1 element.");
+                    }
                     const op = _decode_OsiDirectoryOperation(el);
                     handle_osi_operation(rose, op);
                 }
@@ -1047,7 +1053,9 @@ function rose_transport_from_itot_stack (
                         return;
                     }
                     const el = new (codec())();
-                    el.fromBytes(bytes, true);
+                    if (el.fromBytes(bytes, true) !== (bytes).length) {
+                        throw new Error("Trailing data after ASN.1 element.");
+                    }
                     const op = _decode_OsiDirectoryOperation(el);
                     handle_osi_operation(rose, op);
                 }

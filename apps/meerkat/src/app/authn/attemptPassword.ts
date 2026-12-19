@@ -444,7 +444,9 @@ async function attemptPassword (
                     password1.algorithm_parameters_der
                         ? ((): DERElement => {
                             const el = new DERElement();
-                            el.fromBytes(password1.algorithm_parameters_der, true);
+                            if (el.fromBytes(password1.algorithm_parameters_der, true) !== (password1.algorithm_parameters_der).length) {
+                                throw new Error("Trailing data after ASN.1 element.");
+                            }
                             return el;
                         })()
                         : undefined,

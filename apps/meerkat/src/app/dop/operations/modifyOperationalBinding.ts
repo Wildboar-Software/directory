@@ -624,7 +624,9 @@ async function modifyOperationalBinding (
 
     const oldAgreementElement = (() => {
         const el = new BERElement();
-        el.fromBytes(opBinding.agreement_ber, true);
+        if (el.fromBytes(opBinding.agreement_ber, true) !== (opBinding.agreement_ber).length) {
+            throw new Error("Trailing data after ASN.1 element.");
+        }
         return el;
     })();
 
@@ -1635,7 +1637,9 @@ async function modifyOperationalBinding (
             : (opBinding.access_point?.ber
                 ? (() => {
                     const el = new BERElement();
-                    el.fromBytes(opBinding.access_point.ber, true);
+                    if (el.fromBytes(opBinding.access_point.ber, true) !== (opBinding.access_point.ber).length) {
+                        throw new Error("Trailing data after ASN.1 element.");
+                    }
                     return _decode_AccessPoint(el);
                 })()
                 : undefined);

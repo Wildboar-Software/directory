@@ -34,7 +34,9 @@ const readValues: SpecialAttributeDatabaseReader = async (
     return (await ctx.db.ditBridgeKnowledge.findMany())
         .map((dbk) => {
             const value = new BERElement();
-            value.fromBytes(dbk.ber, true);
+            if (value.fromBytes(dbk.ber, true) !== (dbk.ber).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             return {
                 type: ditBridgeKnowledge["&id"],
                 value,

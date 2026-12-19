@@ -46,7 +46,9 @@ async function readEntryPassword (
                 password.algorithm_parameters_der
                     ? ((): DERElement => {
                         const el = new DERElement();
-                        el.fromBytes(password.algorithm_parameters_der, true);
+                        if (el.fromBytes(password.algorithm_parameters_der, true) !== (password.algorithm_parameters_der).length) {
+                            throw new Error("Trailing data after ASN.1 element.");
+                        }
                         return el;
                     })()
                     : undefined,

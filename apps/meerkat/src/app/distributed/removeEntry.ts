@@ -457,7 +457,9 @@ async function removeEntry (
                 continue;
             }
             const argreementElement = new BERElement();
-            argreementElement.fromBytes(ob.agreement_ber, true);
+            if (argreementElement.fromBytes(ob.agreement_ber, true) !== (ob.agreement_ber).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             const agreement: HierarchicalAgreement = _decode_HierarchicalAgreement(argreementElement);
             const agreementDN: DistinguishedName = [
                 ...agreement.immediateSuperior,
@@ -472,7 +474,9 @@ async function removeEntry (
                 ob.binding_version,
             );
             const accessPointElement = new BERElement();
-            accessPointElement.fromBytes(ob.access_point.ber, true);
+            if (accessPointElement.fromBytes(ob.access_point.ber, true) !== (ob.access_point.ber).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             const accessPoint: AccessPoint = _decode_AccessPoint(accessPointElement);
             ctx.log.info(ctx.i18n.t("log:terminating_ob", {
                 context: "cp",

@@ -310,7 +310,9 @@ async function checkPasswordQualityAndHistory (
     // Check if the password was reused.
     for (const pp of previousPasswords) {
         const ppEl = new BERElement();
-        ppEl.fromBytes(pp.password, true);
+        if (ppEl.fromBytes(pp.password, true) !== (pp.password).length) {
+            throw new Error("Trailing data after ASN.1 element.");
+        }
         const oldPwd = _decode_UserPwd(ppEl);
         if (("clear" in oldPwd) && oldPwd.clear === password) {
             return CHECK_PWD_QUALITY_REUSE;

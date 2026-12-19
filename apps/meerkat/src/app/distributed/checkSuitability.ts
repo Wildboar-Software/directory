@@ -152,7 +152,9 @@ async function getRelevantShadowingAgreement (
     const ret: ShadowingAgreementInfo[] = [];
     for (const sob of sobs) {
         const el = new BERElement();
-        el.fromBytes(sob.agreement_ber, true);
+        if (el.fromBytes(sob.agreement_ber, true) !== (sob.agreement_ber).length) {
+            throw new Error("Trailing data after ASN.1 element.");
+        }
         const agreement = _decode_ShadowingAgreementInfo(el);
         const cp_dn = agreement.shadowSubject.area.contextPrefix;
         const dn = getDistinguishedName(vertex);

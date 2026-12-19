@@ -55,7 +55,9 @@ const readValues: SpecialAttributeDatabaseReader = async (
     }))
         .map((row) => {
             const passwordElement = new BERElement();
-            passwordElement.fromBytes(row.password, true);
+            if (passwordElement.fromBytes(row.password, true) !== (row.password).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             const pwd = _decode_UserPwd(passwordElement);
             const redacted: UserPwd = ("encrypted" in pwd)
                 ? {

@@ -11,13 +11,17 @@ Here is an example usage, with some code omitted for clarity:
 // Decode the subject's immediate issuer certificate (not the root CA / trust anchor)
 const issuerCertPem = PEMObject.parse(ISSUER_CERT_PEM)[0];
 const issuerCertEl = new BERElement();
-issuerCertEl.fromBytes(issuerCertPem.data);
+if (issuerCertEl.fromBytes(issuerCertPem.data) !== issuerCertPem.data.length) {
+    throw new Error("Trailing data after ASN.1 element.");
+}
 const issuerCert = _decode_Certificate(issuerCertEl);
 
 // Decode the subject's certificate (the one whose status we want to query)
 const certPem = PEMObject.parse(CERT_PEM)[0];
 const certEl = new BERElement();
-certEl.fromBytes(certPem.data);
+if (certEl.fromBytes(certPem.data) !== certPem.data.length) {
+    throw new Error("Trailing data after ASN.1 element.");
+}
 const cert = _decode_Certificate(certEl);
 
 // Create the URL
@@ -43,7 +47,9 @@ assert(result.responseBytes);
 assert(result.responseBytes.responseType.isEqualTo(id_pkix_ocsp_basic));
 const resBytes = result.responseBytes.response;
 const resEl = new BERElement();
-resEl.fromBytes(resBytes);
+if (resEl.fromBytes(resBytes) !== resBytes.length) {
+    throw new Error("Trailing data after ASN.1 element.");
+}
 const basicRes = _decode_BasicOCSPResponse(resEl);
 const resData = basicRes.tbsResponseData;
 const now = new Date();

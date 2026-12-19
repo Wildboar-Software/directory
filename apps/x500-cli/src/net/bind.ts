@@ -54,7 +54,9 @@ function decodePkiPathFromPEM (data: string): PkiPath {
     return pemObjects
         .map((obj) => {
             const el = new BERElement();
-            el.fromBytes(obj.data, true);
+            if (el.fromBytes(obj.data, true) !== obj.data.length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             return el;
         })
         .map(_decode_Certificate)
@@ -77,14 +79,18 @@ function parseAttrCertPath (data: string): AttributeCertificationPath {
     }
     const userCert = (() => {
         const el = new BERElement();
-        el.fromBytes(pems[0].data, true);
+        if (el.fromBytes(pems[0].data, true) !== pems[0].data.length) {
+            throw new Error("Trailing data after ASN.1 element.");
+        }
         return _decode_AttributeCertificate(el);
     })();
     const path: ACPathData[] = [];
     let pkc: Certificate | undefined;
     for (const pem of pems.slice(1)) {
         const el = new BERElement();
-        el.fromBytes(pem.data, true); // TODO: Check for extra bytes, just to make sure everything is valid.
+        if (el.fromBytes(pem.data, true) !== pem.data.length) {
+            throw new Error("Trailing data after ASN.1 element.");
+        }
         if (pem.label === "ATTRIBUTE CERTIFICATE") {
             const acert = _decode_AttributeCertificate(el);
             path.push(new ACPathData(

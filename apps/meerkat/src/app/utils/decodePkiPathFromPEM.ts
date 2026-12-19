@@ -26,7 +26,9 @@ function decodePkiPathFromPEM (data: string): PkiPath {
     return pemObjects
         .map((obj) => {
             const el = new BERElement();
-            el.fromBytes(obj.data, true);
+            if (el.fromBytes(obj.data, true) !== (obj.data).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             return el;
         })
         .map(_decode_Certificate)

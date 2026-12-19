@@ -99,7 +99,9 @@ async function verifyToken (
     const signedData = token.originalDER
         ? (() => {
             const el = new DERElement();
-            el.fromBytes(token.originalDER, true);
+            if (el.fromBytes(token.originalDER, true) !== (token.originalDER).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             const tbs = _decodeSequence(el)[0];
             return tbs.toBytes();
         })()

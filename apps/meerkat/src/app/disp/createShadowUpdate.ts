@@ -92,7 +92,9 @@ async function _updateShadowConsumer (
         return;
     }
     const agreementElement = new BERElement();
-    agreementElement.fromBytes(ob.agreement_ber, true);
+    if (agreementElement.fromBytes(ob.agreement_ber, true) !== (ob.agreement_ber).length) {
+        throw new Error("Trailing data after ASN.1 element.");
+    }
     const agreement = _decode_ShadowingAgreementInfo(agreementElement);
     const updateMode = agreement.updateMode ?? ShadowingAgreementInfo._default_value_for_updateMode;
 
@@ -131,7 +133,9 @@ async function _updateShadowConsumer (
     }
 
     const apElement = new BERElement();
-    apElement.fromBytes(ob.access_point.ber, true);
+    if (apElement.fromBytes(ob.access_point.ber, true) !== (ob.access_point.ber).length) {
+        throw new Error("Trailing data after ASN.1 element.");
+    }
     const accessPoint = _decode_AccessPoint(apElement);
 
     const cp_dn = agreement.shadowSubject.area.contextPrefix;
@@ -308,7 +312,9 @@ async function _updateShadowConsumer (
                 updatedInfo = {
                     incremental: steps.map(({ ber }) => {
                         const el = new BERElement();
-                        el.fromBytes(ber, true);
+                        if (el.fromBytes(ber, true) !== (ber).length) {
+                            throw new Error("Trailing data after ASN.1 element.");
+                        }
                         return _decode_IncrementalStepRefresh(el);
                     }),
                 };

@@ -43,6 +43,7 @@ export const VOR_RETURN_REPLAY_ATTACK: number = -8;
 export const VOR_RETURN_INVALID_SIG: number = -9;
 export const VOR_RETURN_INVALID_CERT_PATH: number = -10;
 export const VOR_RETURN_INVALID_KEY_USAGE: number = -11;
+export const VOR_RETURN_MALFORMED: number = -12;
 
 /**
  * @summary Verify an OCSP response
@@ -76,7 +77,9 @@ async function verifyOCSPResponse (
     }
     const resBytes = resp.responseBytes.response;
     const resEl = new BERElement();
-    resEl.fromBytes(resBytes, true);
+    if (resEl.fromBytes(resBytes, true) !== resBytes.length) {
+        return VOR_RETURN_MALFORMED; // Trailing data after the BasicOCSPResponse.
+    }
     const basicRes = _decode_BasicOCSPResponse(resEl);
     if (!basicRes.certs?.length) {
         return VOR_RETURN_NO_CERTS;

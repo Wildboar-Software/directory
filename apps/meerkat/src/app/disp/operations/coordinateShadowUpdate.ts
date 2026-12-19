@@ -225,7 +225,9 @@ async function coordinateShadowUpdate (
     }
 
     const apElement = new BERElement();
-    apElement.fromBytes(ob.access_point.ber, true);
+    if (apElement.fromBytes(ob.access_point.ber, true) !== (ob.access_point.ber).length) {
+        throw new Error("Trailing data after ASN.1 element.");
+    }
     const remoteAccessPoint = _decode_AccessPoint(apElement);
     const namingMatcher = getNamingMatcherGetter(ctx);
     if (
@@ -281,7 +283,9 @@ async function coordinateShadowUpdate (
         }
     }
     const agreementElement = new BERElement();
-    agreementElement.fromBytes(ob.agreement_ber, true);
+    if (agreementElement.fromBytes(ob.agreement_ber, true) !== (ob.agreement_ber).length) {
+        throw new Error("Trailing data after ASN.1 element.");
+    }
     const agreement = _decode_ShadowingAgreementInfo(agreementElement);
     const updateMode = agreement.updateMode ?? ShadowingAgreementInfo._default_value_for_updateMode;
     if (!("supplierInitiated" in updateMode)) {

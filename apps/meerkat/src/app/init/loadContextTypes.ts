@@ -126,7 +126,9 @@ async function loadContextTypes (ctx: Context, useDB: boolean = true): Promise<v
             defaultValue: ct.defaultValue
                 ? () => {
                     const el = new BERElement();
-                    el.fromBytes(ct.defaultValue!, true);
+                    if (el.fromBytes(ct.defaultValue!, true) !== (ct.defaultValue!).length) {
+                        throw new Error("Trailing data after ASN.1 element.");
+                    }
                     return el;
                 }
                 : undefined,
