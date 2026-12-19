@@ -65,7 +65,6 @@ export const ModelName = {
   ContentRule: 'ContentRule',
   ContextUseRule: 'ContextUseRule',
   Friendship: 'Friendship',
-  MatchingRuleUse: 'MatchingRuleUse',
   AttributeTypeDescription: 'AttributeTypeDescription',
   ObjectClassDescription: 'ObjectClassDescription',
   ContextDescription: 'ContextDescription',
@@ -326,20 +325,6 @@ export const FriendshipScalarFieldEnum = {
 } as const
 
 export type FriendshipScalarFieldEnum = (typeof FriendshipScalarFieldEnum)[keyof typeof FriendshipScalarFieldEnum]
-
-
-export const MatchingRuleUseScalarFieldEnum = {
-  id: 'id',
-  identifier: 'identifier',
-  name: 'name',
-  description: 'description',
-  obsolete: 'obsolete',
-  information: 'information',
-  entry_id: 'entry_id',
-  created_at: 'created_at'
-} as const
-
-export type MatchingRuleUseScalarFieldEnum = (typeof MatchingRuleUseScalarFieldEnum)[keyof typeof MatchingRuleUseScalarFieldEnum]
 
 
 export const AttributeTypeDescriptionScalarFieldEnum = {

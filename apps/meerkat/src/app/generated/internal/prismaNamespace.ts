@@ -411,7 +411,6 @@ export const ModelName = {
   ContentRule: 'ContentRule',
   ContextUseRule: 'ContextUseRule',
   Friendship: 'Friendship',
-  MatchingRuleUse: 'MatchingRuleUse',
   AttributeTypeDescription: 'AttributeTypeDescription',
   ObjectClassDescription: 'ObjectClassDescription',
   ContextDescription: 'ContextDescription',
@@ -443,7 +442,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "entry" | "password" | "passwordHistory" | "passwordDictionaryItem" | "attributeValue" | "contextValue" | "accessPoint" | "networkServiceAccessPoint" | "ditBridgeKnowledge" | "nameForm" | "dITStructureRule" | "contentRule" | "contextUseRule" | "friendship" | "matchingRuleUse" | "attributeTypeDescription" | "objectClassDescription" | "contextDescription" | "operationalBinding" | "namedObjectIdentifier" | "distinguishedValue" | "entryObjectClass" | "entryAttributeValuesIncomplete" | "altServer" | "installedVersions" | "enqueuedSearchResult" | "enqueuedListResult" | "accessPointCredentials" | "postalCodesGazetteEntry" | "postalCodeBoundaryPoints" | "pendingShadowIncrementalStepRefresh"
+    modelProps: "entry" | "password" | "passwordHistory" | "passwordDictionaryItem" | "attributeValue" | "contextValue" | "accessPoint" | "networkServiceAccessPoint" | "ditBridgeKnowledge" | "nameForm" | "dITStructureRule" | "contentRule" | "contextUseRule" | "friendship" | "attributeTypeDescription" | "objectClassDescription" | "contextDescription" | "operationalBinding" | "namedObjectIdentifier" | "distinguishedValue" | "entryObjectClass" | "entryAttributeValuesIncomplete" | "altServer" | "installedVersions" | "enqueuedSearchResult" | "enqueuedListResult" | "accessPointCredentials" | "postalCodesGazetteEntry" | "postalCodeBoundaryPoints" | "pendingShadowIncrementalStepRefresh"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1480,80 +1479,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.FriendshipCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.FriendshipCountAggregateOutputType> | number
-        }
-      }
-    }
-    MatchingRuleUse: {
-      payload: Prisma.$MatchingRuleUsePayload<ExtArgs>
-      fields: Prisma.MatchingRuleUseFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.MatchingRuleUseFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatchingRuleUsePayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.MatchingRuleUseFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatchingRuleUsePayload>
-        }
-        findFirst: {
-          args: Prisma.MatchingRuleUseFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatchingRuleUsePayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.MatchingRuleUseFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatchingRuleUsePayload>
-        }
-        findMany: {
-          args: Prisma.MatchingRuleUseFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatchingRuleUsePayload>[]
-        }
-        create: {
-          args: Prisma.MatchingRuleUseCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatchingRuleUsePayload>
-        }
-        createMany: {
-          args: Prisma.MatchingRuleUseCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.MatchingRuleUseCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatchingRuleUsePayload>[]
-        }
-        delete: {
-          args: Prisma.MatchingRuleUseDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatchingRuleUsePayload>
-        }
-        update: {
-          args: Prisma.MatchingRuleUseUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatchingRuleUsePayload>
-        }
-        deleteMany: {
-          args: Prisma.MatchingRuleUseDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.MatchingRuleUseUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.MatchingRuleUseUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatchingRuleUsePayload>[]
-        }
-        upsert: {
-          args: Prisma.MatchingRuleUseUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatchingRuleUsePayload>
-        }
-        aggregate: {
-          args: Prisma.MatchingRuleUseAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateMatchingRuleUse>
-        }
-        groupBy: {
-          args: Prisma.MatchingRuleUseGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.MatchingRuleUseGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.MatchingRuleUseCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.MatchingRuleUseCountAggregateOutputType> | number
         }
       }
     }
@@ -3008,20 +2933,6 @@ export const FriendshipScalarFieldEnum = {
 export type FriendshipScalarFieldEnum = (typeof FriendshipScalarFieldEnum)[keyof typeof FriendshipScalarFieldEnum]
 
 
-export const MatchingRuleUseScalarFieldEnum = {
-  id: 'id',
-  identifier: 'identifier',
-  name: 'name',
-  description: 'description',
-  obsolete: 'obsolete',
-  information: 'information',
-  entry_id: 'entry_id',
-  created_at: 'created_at'
-} as const
-
-export type MatchingRuleUseScalarFieldEnum = (typeof MatchingRuleUseScalarFieldEnum)[keyof typeof MatchingRuleUseScalarFieldEnum]
-
-
 export const AttributeTypeDescriptionScalarFieldEnum = {
   id: 'id',
   identifier: 'identifier',
@@ -3612,7 +3523,6 @@ export type GlobalOmitConfig = {
   contentRule?: Prisma.ContentRuleOmit
   contextUseRule?: Prisma.ContextUseRuleOmit
   friendship?: Prisma.FriendshipOmit
-  matchingRuleUse?: Prisma.MatchingRuleUseOmit
   attributeTypeDescription?: Prisma.AttributeTypeDescriptionOmit
   objectClassDescription?: Prisma.ObjectClassDescriptionOmit
   contextDescription?: Prisma.ContextDescriptionOmit
