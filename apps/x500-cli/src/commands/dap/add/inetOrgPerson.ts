@@ -425,11 +425,15 @@ async function do_addEntry_inetOrgPerson (
                     }
                     const pem0 = pems[0];
                     const el = new BERElement();
-                    el.fromBytes(pem0.data, true);
+                    if (el.fromBytes(pem0.data, true) !== (pem0.data).length) {
+                        throw new Error("Trailing data after ASN.1 element.");
+                    }
                     return el;
                 } else {
                     const el = new BERElement();
-                    el.fromBytes(certFileData, true);
+                    if (el.fromBytes(certFileData, true) !== (certFileData).length) {
+                        throw new Error("Trailing data after ASN.1 element.");
+                    }
                     return el;
                 }
             })),

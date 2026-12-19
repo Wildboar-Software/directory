@@ -857,7 +857,9 @@ async function checkOCSP (
         return VCP_RETURN_OCSP_OTHER;
     }
     const aiaEl = new DERElement();
-    aiaEl.fromBytes(ext.extnValue, true);
+    if (aiaEl.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
+        return VCP_RETURN_MALFORMED; // Malformed extension: trailing data.
+    }
     const aiaValue = authorityInfoAccess.decoderFor["&ExtnType"]!(aiaEl);
     const ocspEndpoints: GeneralName[] = aiaValue
         .filter((ad) => ad.accessMethod.isEqualTo(id_ad_ocsp))
@@ -980,7 +982,9 @@ async function checkRemoteCRLs (
             const bytes = crl.originalDER
                 ? (() => {
                     const el = new DERElement();
-                    el.fromBytes(crl.originalDER, true);
+                    if (el.fromBytes(crl.originalDER, true) !== crl.originalDER.length) {
+                        throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+                    }
                     const tbs = _decodeSequence(el)[0];
                     return tbs.toBytes();
                 })()
@@ -1172,7 +1176,9 @@ function verifyNativeSignature (subjectCert: Certificate, issuerCert: Certificat
     const subjectDER = subjectCert.originalDER
         ? (() => {
             const el = new DERElement();
-            el.fromBytes(subjectCert.originalDER, true);
+            if (el.fromBytes(subjectCert.originalDER, true) !== subjectCert.originalDER.length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             const tbs = _decodeSequence(el)[0];
             return tbs.toBytes();
         })()

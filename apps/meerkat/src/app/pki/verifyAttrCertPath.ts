@@ -90,7 +90,7 @@ import { TBSAttributeCertificate, _encode_TBSAttributeCertificate } from "@wildb
 import { checkOCSP } from "./verifyCertPath.js";
 import { general_name_matches_cert } from "./general_name_matches_cert.js";
 import util from "node:util";
-import { VAC_MALFORMED_PUB_KEY_CERT } from "./verifyAttrCertPath2.js";
+import { VAC_MALFORMED_EXTENSION, VAC_MALFORMED_PUB_KEY_CERT } from "./verifyAttrCertPath2.js";
 
 export const VAC_OK: number = 0;
 export const VAC_NOT_BEFORE: number = -1;
@@ -484,7 +484,9 @@ function is_cert_holder (
                     continue;
                 }
                 const el = new DERElement();
-                el.fromBytes(ext.extnValue, true);
+                if (el.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
+                    return VAC_MALFORMED_EXTENSION; // Malformed extension: trailing data.
+                }
                 const sans = subjectAltName.decoderFor["&ExtnType"]!(el);
                 for (const san of sans) {
                     if ("directoryName" in san) {
@@ -510,7 +512,9 @@ function is_cert_holder (
                 continue;
             }
             const el = new DERElement();
-            el.fromBytes(ext.extnValue, true);
+            if (el.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
+                return VAC_MALFORMED_EXTENSION; // Malformed extension: trailing data.
+            }
             const sans = subjectAltName.decoderFor["&ExtnType"]!(el);
             for (const san of sans) {
                 if ("directoryName" in san) {
@@ -665,7 +669,9 @@ function isAttrCertIssuerTrusted (
                     continue;
                 }
                 const el = new DERElement();
-                el.fromBytes(ext.extnValue, true);
+                if (el.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
+                    return false; // Malformed extension: trailing data.
+                }
                 const sans = subjectAltName.decoderFor["&ExtnType"]!(el);
                 for (const san of sans) {
                     if ("directoryName" in san) {
@@ -1012,7 +1018,9 @@ async function verifyAttrCertPath (
             return VAC_INVALID_DELEGATION;
         }
         const iobo_el = new DERElement();
-        iobo_el.fromBytes(iobo_ext.extnValue, true);
+        if (iobo_el.fromBytes(iobo_ext.extnValue, true) !== iobo_ext.extnValue.length) {
+            return VAC_MALFORMED_EXTENSION;
+        }
         const iobo = issuedOnBehalfOf.decoderFor["&ExtnType"]!(iobo_el);
         // TODO: Check that iobo
     }
@@ -1073,7 +1081,9 @@ async function verifyAttrCert (
     const acert_bytes = acert.originalDER
         ? (() => {
             const el = new DERElement();
-            el.fromBytes(acert.originalDER, true);
+            if (el.fromBytes(acert.originalDER, true) !== acert.originalDER.length) {
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+            }
             const tbs = _decodeSequence(el)[0];
             return tbs.toBytes();
         })()
@@ -1128,7 +1138,9 @@ async function verifyAttrCert (
         }
         else if (ext.extnId.isEqualTo(timeSpecification["&id"]!)) {
             const el = new DERElement();
-            el.fromBytes(ext.extnValue, true);
+            if (el.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
+                return VAC_MALFORMED_EXTENSION;
+            }
             if (!evaluateTemporalContext(_encode_TimeAssertion({ now: null }, DER), el)) {
                 return VAC_INVALID_TIME_SPEC;
             }
@@ -1233,8 +1245,9 @@ async function verifyAttrCert (
     let sans: GeneralName[] = [];
     if (sanExt) {
         const el = new DERElement();
-        el.fromBytes(sanExt.extnValue, true);
-        sans = subjectAltName.decoderFor["&ExtnType"]!(el);
+        if (el.fromBytes(sanExt.extnValue, true) === sanExt.extnValue.length) {
+            sans = subjectAltName.decoderFor["&ExtnType"]!(el);
+        }
     }
 
     for (const ext of acert.toBeSigned.extensions ?? []) {
@@ -1243,7 +1256,9 @@ async function verifyAttrCert (
                 return VAC_INVALID_TARGET;
             }
             const el = new DERElement();
-            el.fromBytes(ext.extnValue, true);
+            if (el.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
+                return VAC_MALFORMED_EXTENSION;
+            }
             const target_groups = targetingInformation.decoderFor["&ExtnType"]!(el);
             let matched_target: boolean = false;
             for (const group of target_groups) {

@@ -68,7 +68,9 @@ async function request_a_shadow_update (
     }
 
     const apElement = new BERElement();
-    apElement.fromBytes(ob.access_point.ber, true);
+    if (apElement.fromBytes(ob.access_point.ber, true) !== (ob.access_point.ber).length) {
+        throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+    }
     const accessPoint = _decode_AccessPoint(apElement);
 
     const disp_client = await bindForDISP(

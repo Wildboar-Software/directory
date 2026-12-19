@@ -726,7 +726,9 @@ function cert_path_from_option (cp?: CertPathOption): CertificationPath | undefi
         const certPems = PEMObject.parse(certFile);
         const certs = certPems.map((certPem) => {
             const el = new BERElement();
-            el.fromBytes(certPem.data, true);
+            if (el.fromBytes(certPem.data, true) !== (certPem.data).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             return _decode_Certificate(el);
         });
         return cert_path_from_option(certs.reverse());

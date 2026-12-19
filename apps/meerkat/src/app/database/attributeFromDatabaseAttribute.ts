@@ -29,7 +29,9 @@ function attributeFromDatabaseAttribute (
                 ObjectIdentifier.fromString(key),
                 value.map((v) => {
                     const el = new BERElement();
-                    el.fromBytes(v.ber, true);
+                    if (el.fromBytes(v.ber, true) !== (v.ber).length) {
+                        throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+                    }
                     return el;
                 }),
                 // Yes this is fine. ITU-T X.501 requires there to be only one

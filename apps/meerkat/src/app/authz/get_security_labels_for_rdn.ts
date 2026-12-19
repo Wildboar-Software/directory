@@ -84,7 +84,9 @@ async function get_security_labels_for_rdn (
             // its security labels.
             const labels = secLabelContexts.map((c) => {
                 const el = new BERElement();
-                el.fromBytes(c.ber, true);
+                if (el.fromBytes(c.ber, true) !== (c.ber).length) {
+                    throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+                }
                 return _decode_SignedSecurityLabel(el);
             });
             const groupedContexts = groupByOID(dbval.ContextValue, (c) => c.type);
@@ -94,7 +96,9 @@ async function get_security_labels_for_rdn (
                         ObjectIdentifier.fromString(type_str),
                         c.map((cv) => {
                             const el = new BERElement();
-                            el.fromBytes(cv.ber, true);
+                            if (el.fromBytes(cv.ber, true) !== (cv.ber).length) {
+                                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+                            }
                             return el;
                         }),
                         c[0]?.fallback,

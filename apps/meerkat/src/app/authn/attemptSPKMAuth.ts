@@ -136,14 +136,15 @@ async function success (
             ?.find((ext) => ext.extnId.isEqualTo(subjectDirectoryAttributes["&id"]!));
         if (sdaExt) {
             const sdaEl = new DERElement();
-            sdaEl.fromBytes(sdaExt.extnValue, true);
-            const sda = subjectDirectoryAttributes.decoderFor["&ExtnType"]!(sdaEl);
-            const sdaClearances = sda
-                .filter((attr) => attr.type_.isEqualTo(clearance["&id"]))
-                .flatMap((attr) => attr.values)
-                .map((value) => clearance.decoderFor["&Type"]!(value));
-            for (let i = 0, toPush = sdaClearances; i < toPush.length; i++) {
-                clearances.push(toPush[i]);
+            if (sdaEl.fromBytes(sdaExt.extnValue, true) === sdaExt.extnValue.length) {
+                const sda = subjectDirectoryAttributes.decoderFor["&ExtnType"]!(sdaEl);
+                const sdaClearances = sda
+                    .filter((attr) => attr.type_.isEqualTo(clearance["&id"]))
+                    .flatMap((attr) => attr.values)
+                    .map((value) => clearance.decoderFor["&Type"]!(value));
+                for (let i = 0, toPush = sdaClearances; i < toPush.length; i++) {
+                    clearances.push(toPush[i]);
+                }
             }
         }
     }

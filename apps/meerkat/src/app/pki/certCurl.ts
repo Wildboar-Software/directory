@@ -154,7 +154,9 @@ async function certsCurl(
         return res
             .map((r) => {
                 const certEl = new BERElement();
-                certEl.fromBytes(r, true);
+                if (certEl.fromBytes(r, true) !== (r).length) {
+                    throw new Error("Trailing data after ASN.1 element.");
+                }
                 const firstComponent = _decodeSequence(certEl)[0];
                 if (firstComponent.tagNumber <= 1) {
                     const pair = _decode_CertificatePair(certEl);

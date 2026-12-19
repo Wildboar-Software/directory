@@ -679,7 +679,9 @@ async function mergeSortAndPageList(
     const unsignedReturnValue: MergeListResultsReturn = {
         encodedListResult: (() => {
             const el = new DERElement();
-            el.fromBytes(listInfoBuffer, true);
+            if (el.fromBytes(listInfoBuffer, true) !== (listInfoBuffer).length) {
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+            }
             return el;
         })(),
         resultStats,
@@ -746,7 +748,9 @@ async function mergeSortAndPageList(
     return {
         encodedListResult: (() => {
             const el = new DERElement();
-            el.fromBytes(signedBuffer, true);
+            if (el.fromBytes(signedBuffer, true) !== (signedBuffer).length) {
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+            }
             return el;
         })(),
         resultStats,

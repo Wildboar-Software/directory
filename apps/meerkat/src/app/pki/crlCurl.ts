@@ -279,8 +279,11 @@ async function crlCurl (
                         // fetch() response bodies don't have any innate size limit.
                         const sizeLimitedBody = res.body.pipeThrough(limitBytes(sizeLimit));
                         const sizeLimitedBytes = await new Response(sizeLimitedBody).arrayBuffer();
+                        const crlBytes = new Uint8Array(sizeLimitedBytes);
                         const crlEl = new BERElement();
-                        crlEl.fromBytes(new Uint8Array(sizeLimitedBytes), true);
+                        if (crlEl.fromBytes(crlBytes, true) !== crlBytes.length) {
+                            return null; // Malformed CRL: trailing data.
+                        }
                         const ret = [ _decode_CertificateList(crlEl) ];
                         if (crlCache.size > CACHE_SIZE_LIMIT) {
                             crlCache.clear();
@@ -301,7 +304,9 @@ async function crlCurl (
                             return res;
                         }
                         const crlEl = new BERElement();
-                        crlEl.fromBytes(res, true);
+                        if (crlEl.fromBytes(res, true) !== res.length) {
+                            throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+                        }
                         const ret = [ _decode_CertificateList(crlEl) ];
                         if (crlCache.size > CACHE_SIZE_LIMIT) {
                             crlCache.clear();
@@ -323,7 +328,9 @@ async function crlCurl (
                         }
                         const ret = res.map((r) => {
                             const crlEl = new BERElement();
-                            crlEl.fromBytes(r, true);
+                            if (crlEl.fromBytes(r, true) !== r.length) {
+                                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+                            }
                             return _decode_CertificateList(crlEl);
                         });
                         if (crlCache.size > CACHE_SIZE_LIMIT) {

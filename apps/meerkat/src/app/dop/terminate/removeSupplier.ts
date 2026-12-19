@@ -36,7 +36,9 @@ async function removeSupplier (
     const relevant_supplier_ap_ids: number[] = all_supplier_aps
         .filter((ap) => {
             const el = new BERElement();
-            el.fromBytes(ap.ber, true);
+            if (el.fromBytes(ap.ber, true) !== ap.ber.length) {
+                return false; // Malformed stored value: trailing data.
+            }
             try {
                 const decoded = _decode_SupplierInformation(el);
                 return (Number(decoded.agreementID.identifier) === obid);

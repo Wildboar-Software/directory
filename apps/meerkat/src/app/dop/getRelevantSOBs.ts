@@ -305,7 +305,9 @@ async function getShadowIncrementalSteps (
     const ret: [ number, number, IncrementalStepRefresh, Vertex? ][] = [];
     for (const sob of sobs) {
         const el = new BERElement();
-        el.fromBytes(sob.agreement_ber, true);
+        if (el.fromBytes(sob.agreement_ber, true) !== (sob.agreement_ber).length) {
+            throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+        }
         const agreement = _decode_ShadowingAgreementInfo(el);
         const cp_dn = agreement.shadowSubject.area.contextPrefix;
         /**

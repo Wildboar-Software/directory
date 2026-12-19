@@ -167,7 +167,9 @@ async function dseFromDatabaseEntry (
         const superiorKnowledge = superiorKnowledgeRows
             .map((sk) => {
                 const el = new BERElement();
-                el.fromBytes(sk.ber, true);
+                if (el.fromBytes(sk.ber, true) !== (sk.ber).length) {
+                    throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+                }
                 return _decode_AccessPoint(el);
             });
         if (superiorKnowledge.length) {
@@ -180,7 +182,9 @@ async function dseFromDatabaseEntry (
         const ditBridgeKnowledge = bridges
             .map((b) => {
                 const el = new BERElement();
-                el.fromBytes(b.ber, true);
+                if (el.fromBytes(b.ber, true) !== (b.ber).length) {
+                    throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+                }
                 return _decode_DitBridgeKnowledge(el);
             });
 
@@ -234,7 +238,9 @@ async function dseFromDatabaseEntry (
         const secondaryShadows: SupplierAndConsumers[] = [];
         for (const knowledge of knowledges) {
             const el = new BERElement();
-            el.fromBytes(knowledge.ber, true);
+            if (el.fromBytes(knowledge.ber, true) !== (knowledge.ber).length) {
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+            }
             if (knowledge.knowledge_type === Knowledge.CONSUMER) {
                 consumerKnowledge.push(_decode_ConsumerInformation(el));
             }
@@ -274,7 +280,9 @@ async function dseFromDatabaseEntry (
         const specificKnowledge = subordinateKnowledgeRows
             .map((s) => {
                 const el = new BERElement();
-                el.fromBytes(s.ber, true);
+                if (el.fromBytes(s.ber, true) !== (s.ber).length) {
+                    throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+                }
                 return _decode_MasterOrShadowAccessPoint(el);
             });
         ret.subr = {
@@ -298,7 +306,9 @@ async function dseFromDatabaseEntry (
         const nonSpecificKnowledge = Object.values(nsk_groups)
             .map((masaps) => masaps.map((mosap) => {
                 const el = new BERElement();
-                el.fromBytes(mosap.ber, true);
+                if (el.fromBytes(mosap.ber, true) !== (mosap.ber).length) {
+                    throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+                }
                 return _decode_MasterOrShadowAccessPoint(el);
             }));
         ret.nssr = {
@@ -320,7 +330,9 @@ async function dseFromDatabaseEntry (
         const specificKnowledge = subordinateKnowledgeRows
             .map((s) => {
                 const el = new BERElement();
-                el.fromBytes(s.ber, true);
+                if (el.fromBytes(s.ber, true) !== (s.ber).length) {
+                    throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+                }
                 return _decode_MasterOrShadowAccessPoint(el);
             });
         ret.xr = {
@@ -412,7 +424,9 @@ async function dseFromDatabaseEntry (
         const specificKnowledge = subordinateKnowledgeRows
             .map((s) => {
                 const el = new BERElement();
-                el.fromBytes(s.ber, true);
+                if (el.fromBytes(s.ber, true) !== (s.ber).length) {
+                    throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+                }
                 return _decode_MasterOrShadowAccessPoint(el);
             });
         ret.immSupr = {
