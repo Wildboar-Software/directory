@@ -20,6 +20,7 @@ import {
     Attribute,
 } from "@wildboar/x500/InformationFramework";
 import { groupByOID } from "@wildboar/x500";
+import { friends, subschema } from "@wildboar/x500/SchemaAdministration";
 import {
     ID_OC,
     ID_AEN,
@@ -35,6 +36,9 @@ import {
 import getEqualityNormalizer from "../x500/getEqualityNormalizer.js";
 import type { EntryCreateInput } from "../generated/models/Entry.js";
 import type { DistinguishedValueCreateWithoutEntryInput } from "../generated/models/DistinguishedValue.js";
+
+const ID_FRIENDS: IndexableOID = friends["&id"].toString();
+const ID_SUBSCHEMA: IndexableOID = subschema["&id"].toString();
 
 /**
  * @summary Create a DSE more efficiently than with `createVertex`, but with a catch
@@ -224,7 +228,15 @@ async function createDse (
                     subordinateCompleteness: entryInit.subordinate_completeness ?? false,
                 }
                 : undefined,
-            subentry: (entryInit.subentry ?? isSubentry) ? {} : undefined,
+            subentry: (entryInit.subentry ?? isSubentry)
+                ? {
+                    friendships: objectClassIndex.has(ID_SUBSCHEMA)
+                        ? (groupedAttrs.get(ID_FRIENDS) ?? [])
+                            .flatMap((attr) => attr.values)
+                            .map((value) => friends.decoderFor["&Type"]!(value))
+                        : undefined,
+                }
+                : undefined,
             subr: entryInit.subr
                 ? {
                     specificKnowledge: [],

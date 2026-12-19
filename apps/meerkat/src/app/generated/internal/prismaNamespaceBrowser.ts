@@ -64,7 +64,6 @@ export const ModelName = {
   DITStructureRule: 'DITStructureRule',
   ContentRule: 'ContentRule',
   ContextUseRule: 'ContextUseRule',
-  Friendship: 'Friendship',
   AttributeTypeDescription: 'AttributeTypeDescription',
   ObjectClassDescription: 'ObjectClassDescription',
   ContextDescription: 'ContextDescription',
@@ -310,20 +309,6 @@ export const ContextUseRuleScalarFieldEnum = {
 } as const
 
 export type ContextUseRuleScalarFieldEnum = (typeof ContextUseRuleScalarFieldEnum)[keyof typeof ContextUseRuleScalarFieldEnum]
-
-
-export const FriendshipScalarFieldEnum = {
-  id: 'id',
-  anchor: 'anchor',
-  friends: 'friends',
-  name: 'name',
-  description: 'description',
-  obsolete: 'obsolete',
-  entry_id: 'entry_id',
-  created_at: 'created_at'
-} as const
-
-export type FriendshipScalarFieldEnum = (typeof FriendshipScalarFieldEnum)[keyof typeof FriendshipScalarFieldEnum]
 
 
 export const AttributeTypeDescriptionScalarFieldEnum = {

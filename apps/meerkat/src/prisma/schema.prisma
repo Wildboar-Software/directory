@@ -130,7 +130,6 @@ model Entry {
   DITStructureRule     DITStructureRule[]
   ContentRule          ContentRule[]
   ContextUseRule       ContextUseRule[]
-  Friendship           Friendship[]
   OperationalBinding   OperationalBinding[]
   PasswordHistory      PasswordHistory[]
   Entry                Entry[]                @relation("top")
@@ -416,27 +415,6 @@ model ContextUseRule {
   created_at    DateTime @default(now())
 
   @@unique([entry_id, attributeType])
-}
-
-// FRIENDS ::= CLASS {
-//   &anchor   ATTRIBUTE.&id UNIQUE,
-//   &Friends  ATTRIBUTE }
-// WITH SYNTAX {
-//   ANCHOR    &anchor
-//   FRIENDS   &Friends }
-// Also satisfies FriendsDescription
-model Friendship {
-  id          Int      @id @default(autoincrement())
-  anchor      String // OID
-  friends     String // OIDs
-  name        String?
-  description String?
-  obsolete    Boolean  @default(false)
-  entry_id    Int
-  entry       Entry    @relation(fields: [entry_id], references: [id], onDelete: Cascade)
-  created_at  DateTime @default(now())
-
-  @@unique([entry_id, anchor])
 }
 
 enum AttributeUsage {

@@ -206,19 +206,6 @@ CREATE TABLE "ContextUseRule" (
 );
 
 -- CreateTable
-CREATE TABLE "Friendship" (
-    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "anchor" TEXT NOT NULL,
-    "friends" TEXT NOT NULL,
-    "name" TEXT,
-    "description" TEXT,
-    "obsolete" BOOLEAN NOT NULL DEFAULT false,
-    "entry_id" INTEGER NOT NULL,
-    "created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "Friendship_entry_id_fkey" FOREIGN KEY ("entry_id") REFERENCES "Entry" ("id") ON DELETE CASCADE ON UPDATE CASCADE
-);
-
--- CreateTable
 CREATE TABLE "AttributeTypeDescription" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     "identifier" TEXT NOT NULL,
@@ -525,9 +512,6 @@ CREATE UNIQUE INDEX "ContentRule_entry_id_structural_class_key" ON "ContentRule"
 
 -- CreateIndex
 CREATE UNIQUE INDEX "ContextUseRule_entry_id_attributeType_key" ON "ContextUseRule"("entry_id", "attributeType");
-
--- CreateIndex
-CREATE UNIQUE INDEX "Friendship_entry_id_anchor_key" ON "Friendship"("entry_id", "anchor");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "AttributeTypeDescription_entry_id_identifier_key" ON "AttributeTypeDescription"("entry_id", "identifier");

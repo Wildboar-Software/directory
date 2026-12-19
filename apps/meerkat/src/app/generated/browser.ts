@@ -83,11 +83,6 @@ export type ContentRule = Prisma.ContentRuleModel
  */
 export type ContextUseRule = Prisma.ContextUseRuleModel
 /**
- * Model Friendship
- * 
- */
-export type Friendship = Prisma.FriendshipModel
-/**
  * Model AttributeTypeDescription
  * 
  */

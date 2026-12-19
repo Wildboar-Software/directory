@@ -410,7 +410,6 @@ export const ModelName = {
   DITStructureRule: 'DITStructureRule',
   ContentRule: 'ContentRule',
   ContextUseRule: 'ContextUseRule',
-  Friendship: 'Friendship',
   AttributeTypeDescription: 'AttributeTypeDescription',
   ObjectClassDescription: 'ObjectClassDescription',
   ContextDescription: 'ContextDescription',
@@ -441,7 +440,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "entry" | "password" | "passwordHistory" | "passwordDictionaryItem" | "attributeValue" | "contextValue" | "accessPoint" | "networkServiceAccessPoint" | "ditBridgeKnowledge" | "nameForm" | "dITStructureRule" | "contentRule" | "contextUseRule" | "friendship" | "attributeTypeDescription" | "objectClassDescription" | "contextDescription" | "operationalBinding" | "namedObjectIdentifier" | "distinguishedValue" | "entryObjectClass" | "entryAttributeValuesIncomplete" | "installedVersions" | "enqueuedSearchResult" | "enqueuedListResult" | "accessPointCredentials" | "postalCodesGazetteEntry" | "postalCodeBoundaryPoints" | "pendingShadowIncrementalStepRefresh"
+    modelProps: "entry" | "password" | "passwordHistory" | "passwordDictionaryItem" | "attributeValue" | "contextValue" | "accessPoint" | "networkServiceAccessPoint" | "ditBridgeKnowledge" | "nameForm" | "dITStructureRule" | "contentRule" | "contextUseRule" | "attributeTypeDescription" | "objectClassDescription" | "contextDescription" | "operationalBinding" | "namedObjectIdentifier" | "distinguishedValue" | "entryObjectClass" | "entryAttributeValuesIncomplete" | "installedVersions" | "enqueuedSearchResult" | "enqueuedListResult" | "accessPointCredentials" | "postalCodesGazetteEntry" | "postalCodeBoundaryPoints" | "pendingShadowIncrementalStepRefresh"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1404,80 +1403,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ContextUseRuleCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ContextUseRuleCountAggregateOutputType> | number
-        }
-      }
-    }
-    Friendship: {
-      payload: Prisma.$FriendshipPayload<ExtArgs>
-      fields: Prisma.FriendshipFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.FriendshipFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FriendshipPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.FriendshipFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FriendshipPayload>
-        }
-        findFirst: {
-          args: Prisma.FriendshipFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FriendshipPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.FriendshipFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FriendshipPayload>
-        }
-        findMany: {
-          args: Prisma.FriendshipFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FriendshipPayload>[]
-        }
-        create: {
-          args: Prisma.FriendshipCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FriendshipPayload>
-        }
-        createMany: {
-          args: Prisma.FriendshipCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.FriendshipCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FriendshipPayload>[]
-        }
-        delete: {
-          args: Prisma.FriendshipDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FriendshipPayload>
-        }
-        update: {
-          args: Prisma.FriendshipUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FriendshipPayload>
-        }
-        deleteMany: {
-          args: Prisma.FriendshipDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.FriendshipUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.FriendshipUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FriendshipPayload>[]
-        }
-        upsert: {
-          args: Prisma.FriendshipUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FriendshipPayload>
-        }
-        aggregate: {
-          args: Prisma.FriendshipAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateFriendship>
-        }
-        groupBy: {
-          args: Prisma.FriendshipGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.FriendshipGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.FriendshipCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.FriendshipCountAggregateOutputType> | number
         }
       }
     }
@@ -2844,20 +2769,6 @@ export const ContextUseRuleScalarFieldEnum = {
 export type ContextUseRuleScalarFieldEnum = (typeof ContextUseRuleScalarFieldEnum)[keyof typeof ContextUseRuleScalarFieldEnum]
 
 
-export const FriendshipScalarFieldEnum = {
-  id: 'id',
-  anchor: 'anchor',
-  friends: 'friends',
-  name: 'name',
-  description: 'description',
-  obsolete: 'obsolete',
-  entry_id: 'entry_id',
-  created_at: 'created_at'
-} as const
-
-export type FriendshipScalarFieldEnum = (typeof FriendshipScalarFieldEnum)[keyof typeof FriendshipScalarFieldEnum]
-
-
 export const AttributeTypeDescriptionScalarFieldEnum = {
   id: 'id',
   identifier: 'identifier',
@@ -3439,7 +3350,6 @@ export type GlobalOmitConfig = {
   dITStructureRule?: Prisma.DITStructureRuleOmit
   contentRule?: Prisma.ContentRuleOmit
   contextUseRule?: Prisma.ContextUseRuleOmit
-  friendship?: Prisma.FriendshipOmit
   attributeTypeDescription?: Prisma.AttributeTypeDescriptionOmit
   objectClassDescription?: Prisma.ObjectClassDescriptionOmit
   contextDescription?: Prisma.ContextDescriptionOmit
