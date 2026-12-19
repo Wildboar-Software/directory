@@ -419,7 +419,6 @@ export const ModelName = {
   DistinguishedValue: 'DistinguishedValue',
   EntryObjectClass: 'EntryObjectClass',
   EntryAttributeValuesIncomplete: 'EntryAttributeValuesIncomplete',
-  AltServer: 'AltServer',
   InstalledVersions: 'InstalledVersions',
   EnqueuedSearchResult: 'EnqueuedSearchResult',
   EnqueuedListResult: 'EnqueuedListResult',
@@ -442,7 +441,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "entry" | "password" | "passwordHistory" | "passwordDictionaryItem" | "attributeValue" | "contextValue" | "accessPoint" | "networkServiceAccessPoint" | "ditBridgeKnowledge" | "nameForm" | "dITStructureRule" | "contentRule" | "contextUseRule" | "friendship" | "attributeTypeDescription" | "objectClassDescription" | "contextDescription" | "operationalBinding" | "namedObjectIdentifier" | "distinguishedValue" | "entryObjectClass" | "entryAttributeValuesIncomplete" | "altServer" | "installedVersions" | "enqueuedSearchResult" | "enqueuedListResult" | "accessPointCredentials" | "postalCodesGazetteEntry" | "postalCodeBoundaryPoints" | "pendingShadowIncrementalStepRefresh"
+    modelProps: "entry" | "password" | "passwordHistory" | "passwordDictionaryItem" | "attributeValue" | "contextValue" | "accessPoint" | "networkServiceAccessPoint" | "ditBridgeKnowledge" | "nameForm" | "dITStructureRule" | "contentRule" | "contextUseRule" | "friendship" | "attributeTypeDescription" | "objectClassDescription" | "contextDescription" | "operationalBinding" | "namedObjectIdentifier" | "distinguishedValue" | "entryObjectClass" | "entryAttributeValuesIncomplete" | "installedVersions" | "enqueuedSearchResult" | "enqueuedListResult" | "accessPointCredentials" | "postalCodesGazetteEntry" | "postalCodeBoundaryPoints" | "pendingShadowIncrementalStepRefresh"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2074,80 +2073,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    AltServer: {
-      payload: Prisma.$AltServerPayload<ExtArgs>
-      fields: Prisma.AltServerFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.AltServerFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AltServerPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.AltServerFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AltServerPayload>
-        }
-        findFirst: {
-          args: Prisma.AltServerFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AltServerPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.AltServerFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AltServerPayload>
-        }
-        findMany: {
-          args: Prisma.AltServerFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AltServerPayload>[]
-        }
-        create: {
-          args: Prisma.AltServerCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AltServerPayload>
-        }
-        createMany: {
-          args: Prisma.AltServerCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.AltServerCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AltServerPayload>[]
-        }
-        delete: {
-          args: Prisma.AltServerDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AltServerPayload>
-        }
-        update: {
-          args: Prisma.AltServerUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AltServerPayload>
-        }
-        deleteMany: {
-          args: Prisma.AltServerDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.AltServerUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.AltServerUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AltServerPayload>[]
-        }
-        upsert: {
-          args: Prisma.AltServerUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AltServerPayload>
-        }
-        aggregate: {
-          args: Prisma.AltServerAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateAltServer>
-        }
-        groupBy: {
-          args: Prisma.AltServerGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AltServerGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.AltServerCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AltServerCountAggregateOutputType> | number
-        }
-      }
-    }
     InstalledVersions: {
       payload: Prisma.$InstalledVersionsPayload<ExtArgs>
       fields: Prisma.InstalledVersionsFieldRefs
@@ -3098,14 +3023,6 @@ export const EntryAttributeValuesIncompleteScalarFieldEnum = {
 export type EntryAttributeValuesIncompleteScalarFieldEnum = (typeof EntryAttributeValuesIncompleteScalarFieldEnum)[keyof typeof EntryAttributeValuesIncompleteScalarFieldEnum]
 
 
-export const AltServerScalarFieldEnum = {
-  id: 'id',
-  uri: 'uri'
-} as const
-
-export type AltServerScalarFieldEnum = (typeof AltServerScalarFieldEnum)[keyof typeof AltServerScalarFieldEnum]
-
-
 export const InstalledVersionsScalarFieldEnum = {
   id: 'id',
   installedTimestamp: 'installedTimestamp',
@@ -3531,7 +3448,6 @@ export type GlobalOmitConfig = {
   distinguishedValue?: Prisma.DistinguishedValueOmit
   entryObjectClass?: Prisma.EntryObjectClassOmit
   entryAttributeValuesIncomplete?: Prisma.EntryAttributeValuesIncompleteOmit
-  altServer?: Prisma.AltServerOmit
   installedVersions?: Prisma.InstalledVersionsOmit
   enqueuedSearchResult?: Prisma.EnqueuedSearchResultOmit
   enqueuedListResult?: Prisma.EnqueuedListResultOmit

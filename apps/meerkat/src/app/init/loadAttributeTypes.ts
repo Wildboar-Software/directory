@@ -16,7 +16,6 @@ import { ObjectIdentifier } from "@wildboar/asn1";
 import accessControlSubentryListDriver from "../database/drivers/accessControlSubentryList.js";
 import administratorsAddressDriver from "../database/drivers/administratorsAddress.js";
 import aliasedEntryNameDriver from "../database/drivers/aliasedEntryName.js";
-import altServerDriver from "../database/drivers/altServer.js";
 import attributeTypesDriver from "../database/drivers/attributeTypes.js";
 import collectiveAttributeSubentryListDriver from "../database/drivers/collectiveAttributeSubentryList.js";
 import consumerKnowledgeDriver from "../database/drivers/consumerKnowledge.js";
@@ -5083,7 +5082,6 @@ async function loadAttributeTypes (ctx: Context): Promise<void> {
     ctx.attributeTypes.get(x500at.accessControlSubentryList["&id"].toString())!.driver = accessControlSubentryListDriver;
     ctx.attributeTypes.get(x500at.aliasedEntryName["&id"].toString())!.driver = aliasedEntryNameDriver;
     ctx.attributeTypes.get(administratorsAddress["&id"].toString())!.driver = administratorsAddressDriver;
-    ctx.attributeTypes.get(x500at.altServer["&id"].toString())!.driver = altServerDriver;
     ctx.attributeTypes.get(x500at.attributeTypes["&id"].toString())!.driver = attributeTypesDriver;
     ctx.attributeTypes.get(x500at.collectiveAttributeSubentryList["&id"].toString())!.driver = collectiveAttributeSubentryListDriver;
     ctx.attributeTypes.get(x500at.consumerKnowledge["&id"].toString())!.driver = consumerKnowledgeDriver;

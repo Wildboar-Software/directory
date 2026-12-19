@@ -390,12 +390,6 @@ CREATE TABLE "EntryAttributeValuesIncomplete" (
 );
 
 -- CreateTable
-CREATE TABLE "AltServer" (
-    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "uri" TEXT NOT NULL
-);
-
--- CreateTable
 CREATE TABLE "InstalledVersions" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     "installedTimestamp" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

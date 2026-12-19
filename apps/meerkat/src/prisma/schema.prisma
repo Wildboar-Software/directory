@@ -668,11 +668,6 @@ model EntryAttributeValuesIncomplete {
   @@unique([entry_id, attribute_type])
 }
 
-model AltServer {
-  id  Int    @id @default(autoincrement())
-  uri String
-}
-
 // To help with future migrations. This is so Meerkat DSA can do migrations
 // without Prisma (such as by refreshing sort keys, materialized paths, etc.)
 model InstalledVersions {
