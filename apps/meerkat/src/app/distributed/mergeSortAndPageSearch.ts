@@ -752,7 +752,7 @@ async function mergeSortAndPageSearch(
         encodedSearchResult: (() => {
             const el = new DERElement();
             if (el.fromBytes(searchInfoBuffer, true) !== (searchInfoBuffer).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             return el;
         })(),
@@ -821,7 +821,7 @@ async function mergeSortAndPageSearch(
         encodedSearchResult: (() => {
             const el = new DERElement();
             if (el.fromBytes(signedBuffer, true) !== (signedBuffer).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             return el;
         })(),

@@ -35,7 +35,7 @@ const readValues: SpecialAttributeDatabaseReader = async (
         .map((dbk) => {
             const value = new BERElement();
             if (value.fromBytes(dbk.ber, true) !== (dbk.ber).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             return {
                 type: ditBridgeKnowledge["&id"],

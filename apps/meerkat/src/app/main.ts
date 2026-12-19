@@ -1511,7 +1511,7 @@ async function main (): Promise<void> {
     for (const sob of periodic_sobs_to_update) {
         const el = new BERElement();
         if (el.fromBytes(sob.agreement_ber, true) !== (sob.agreement_ber).length) {
-            throw new Error("Trailing data after ASN.1 element.");
+            throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
         }
         const agreement = _decode_ShadowingAgreementInfo(el);
         const ob_time: Date = sob.responded_time

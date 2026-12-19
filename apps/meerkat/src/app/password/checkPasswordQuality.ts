@@ -311,7 +311,7 @@ async function checkPasswordQualityAndHistory (
     for (const pp of previousPasswords) {
         const ppEl = new BERElement();
         if (ppEl.fromBytes(pp.password, true) !== (pp.password).length) {
-            throw new Error("Trailing data after ASN.1 element.");
+            throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
         }
         const oldPwd = _decode_UserPwd(ppEl);
         if (("clear" in oldPwd) && oldPwd.clear === password) {

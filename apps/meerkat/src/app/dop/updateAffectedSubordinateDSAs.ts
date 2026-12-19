@@ -64,12 +64,12 @@ async function updateAffectedSubordinateDSAs (
         }
         const accessPointElement = new BERElement();
         if (accessPointElement.fromBytes(hob.access_point.ber, true) !== (hob.access_point.ber).length) {
-            throw new Error("Trailing data after ASN.1 element.");
+            throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
         }
         const accessPoint: AccessPoint = _decode_AccessPoint(accessPointElement);
         const argreementElement = new BERElement();
         if (argreementElement.fromBytes(hob.agreement_ber, true) !== (hob.agreement_ber).length) {
-            throw new Error("Trailing data after ASN.1 element.");
+            throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
         }
         const bindingID = new OperationalBindingID(
             hob.binding_identifier,

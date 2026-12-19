@@ -168,7 +168,7 @@ async function dseFromDatabaseEntry (
             .map((sk) => {
                 const el = new BERElement();
                 if (el.fromBytes(sk.ber, true) !== (sk.ber).length) {
-                    throw new Error("Trailing data after ASN.1 element.");
+                    throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
                 }
                 return _decode_AccessPoint(el);
             });
@@ -183,7 +183,7 @@ async function dseFromDatabaseEntry (
             .map((b) => {
                 const el = new BERElement();
                 if (el.fromBytes(b.ber, true) !== (b.ber).length) {
-                    throw new Error("Trailing data after ASN.1 element.");
+                    throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
                 }
                 return _decode_DitBridgeKnowledge(el);
             });
@@ -239,7 +239,7 @@ async function dseFromDatabaseEntry (
         for (const knowledge of knowledges) {
             const el = new BERElement();
             if (el.fromBytes(knowledge.ber, true) !== (knowledge.ber).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             if (knowledge.knowledge_type === Knowledge.CONSUMER) {
                 consumerKnowledge.push(_decode_ConsumerInformation(el));
@@ -281,7 +281,7 @@ async function dseFromDatabaseEntry (
             .map((s) => {
                 const el = new BERElement();
                 if (el.fromBytes(s.ber, true) !== (s.ber).length) {
-                    throw new Error("Trailing data after ASN.1 element.");
+                    throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
                 }
                 return _decode_MasterOrShadowAccessPoint(el);
             });
@@ -307,7 +307,7 @@ async function dseFromDatabaseEntry (
             .map((masaps) => masaps.map((mosap) => {
                 const el = new BERElement();
                 if (el.fromBytes(mosap.ber, true) !== (mosap.ber).length) {
-                    throw new Error("Trailing data after ASN.1 element.");
+                    throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
                 }
                 return _decode_MasterOrShadowAccessPoint(el);
             }));
@@ -331,7 +331,7 @@ async function dseFromDatabaseEntry (
             .map((s) => {
                 const el = new BERElement();
                 if (el.fromBytes(s.ber, true) !== (s.ber).length) {
-                    throw new Error("Trailing data after ASN.1 element.");
+                    throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
                 }
                 return _decode_MasterOrShadowAccessPoint(el);
             });
@@ -425,7 +425,7 @@ async function dseFromDatabaseEntry (
             .map((s) => {
                 const el = new BERElement();
                 if (el.fromBytes(s.ber, true) !== (s.ber).length) {
-                    throw new Error("Trailing data after ASN.1 element.");
+                    throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
                 }
                 return _decode_MasterOrShadowAccessPoint(el);
             });

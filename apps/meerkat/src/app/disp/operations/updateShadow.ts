@@ -1734,7 +1734,7 @@ async function updateShadow (
     }
     const apElement = new BERElement();
     if (apElement.fromBytes(ob.access_point.ber, true) !== (ob.access_point.ber).length) {
-        throw new Error("Trailing data after ASN.1 element.");
+        throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
     }
     const remoteAccessPoint = _decode_AccessPoint(apElement);
     const namingMatcher = getNamingMatcherGetter(ctx);
@@ -1828,7 +1828,7 @@ async function updateShadow (
     );
     const agreementElement = new BERElement();
     if (agreementElement.fromBytes(ob.agreement_ber, true) !== (ob.agreement_ber).length) {
-        throw new Error("Trailing data after ASN.1 element.");
+        throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
     }
     const agreement = _decode_ShadowingAgreementInfo(agreementElement);
 
@@ -2148,7 +2148,7 @@ async function updateShadow (
     for (const sob of possibly_related_sobs) {
         const el = new BERElement();
         if (el.fromBytes(sob.agreement_ber, true) !== (sob.agreement_ber).length) {
-            throw new Error("Trailing data after ASN.1 element.");
+            throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
         }
         const agreement1 = agreement;
         const agreement2 = _decode_ShadowingAgreementInfo(el);

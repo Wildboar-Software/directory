@@ -1796,7 +1796,7 @@ function createTLSP7B (ctx: Context): Uint8Array | null {
         .map((p) => {
             const el = new DERElement();
             if (el.fromBytes(p.data, true) !== (p.data).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             return _decode_Certificate(el);
         })
@@ -2598,7 +2598,7 @@ function getTLSCerts(req: MeerkatReq, res: Response): void {
         .map((p) => {
             const el = new DERElement();
             if (el.fromBytes(p.data, true) !== (p.data).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(req.ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             return _decode_Certificate(el);
         });
@@ -2744,7 +2744,7 @@ function getTlsCsr(req: MeerkatReq, res: Response): void {
         .map((p) => {
             const el = new DERElement();
             if (el.fromBytes(p.data, true) !== (p.data).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(req.ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             return _decode_Certificate(el);
         });
@@ -2782,7 +2782,7 @@ function getTlsPublicKeyPEM(req: MeerkatReq, res: Response): void {
         .map((p) => {
             const el = new DERElement();
             if (el.fromBytes(p.data, true) !== (p.data).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(req.ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             return _decode_Certificate(el);
         });
@@ -2811,7 +2811,7 @@ function getTlsCertPKIPath(req: MeerkatReq, res: Response): void {
         .map((p) => {
             const el = new DERElement();
             if (el.fromBytes(p.data, true) !== (p.data).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(req.ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             return _decode_Certificate(el);
         });
@@ -2837,7 +2837,7 @@ async function getPkiSelfCheck(req: MeerkatReq, res: Response): Promise<void> {
             .map((p) => {
                 const el = new DERElement();
                 if (el.fromBytes(p.data, true) !== (p.data).length) {
-                    throw new Error("Trailing data after ASN.1 element.");
+                    throw new Error(req.ctx.i18n.t("err:trailing_data_after_asn1_element"));
                 }
                 return _decode_Certificate(el);
             });

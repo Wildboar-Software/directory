@@ -69,7 +69,7 @@ function getOnOCSPRequestCallback (
         const serverCert: Certificate = (() => {
             const el = new BERElement();
             if (el.fromBytes(certificate, true) !== certificate.length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             return _decode_Certificate(el);
         })();
@@ -117,7 +117,7 @@ function getOnOCSPRequestCallback (
             try {
                 const issuerCertEl = new BERElement();
                 if (issuerCertEl.fromBytes(issuer, true) !== issuer.length) {
-                    throw new Error("Trailing data after ASN.1 element.");
+                    throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
                 }
                 const issuerCert = _decode_Certificate(issuerCertEl);
                 const ocspResponse = await getOCSPResponse(

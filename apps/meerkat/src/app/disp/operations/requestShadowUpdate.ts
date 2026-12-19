@@ -231,7 +231,7 @@ async function requestShadowUpdate (
     }
     const apElement = new BERElement();
     if (apElement.fromBytes(ob.access_point.ber, true) !== (ob.access_point.ber).length) {
-        throw new Error("Trailing data after ASN.1 element.");
+        throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
     }
     const remoteAccessPoint = _decode_AccessPoint(apElement);
     const namingMatcher = getNamingMatcherGetter(ctx);
@@ -272,7 +272,7 @@ async function requestShadowUpdate (
 
     const agreementElement = new BERElement();
     if (agreementElement.fromBytes(ob.agreement_ber, true) !== (ob.agreement_ber).length) {
-        throw new Error("Trailing data after ASN.1 element.");
+        throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
     }
     const agreement = _decode_ShadowingAgreementInfo(agreementElement);
     const updateMode = agreement.updateMode ?? ShadowingAgreementInfo._default_value_for_updateMode;

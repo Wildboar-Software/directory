@@ -147,7 +147,7 @@ async function permittedToFindDseViaRbac (
         const v = attributeFromDatabaseAttribute(ctx, dv);
         const cval_el = new BERElement();
         if (cval_el.fromBytes(sec_label_ctx.ber, true) !== (sec_label_ctx.ber).length) {
-            throw new Error("Trailing data after ASN.1 element.");
+            throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
         }
         const label = _decode_SignedSecurityLabel(cval_el);
         const type = ObjectIdentifier.fromBytesUnsafe(dv.type_oid);

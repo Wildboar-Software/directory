@@ -69,7 +69,7 @@ async function getCredentialsForNSAP (
                                 ? (() => {
                                     const el = new BERElement();
                                     if (el.fromBytes(c.simple_password_hash_algorithm_parameters, true) !== (c.simple_password_hash_algorithm_parameters).length) {
-                                        throw new Error("Trailing data after ASN.1 element.");
+                                        throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
                                     }
                                     return el;
                                 })()

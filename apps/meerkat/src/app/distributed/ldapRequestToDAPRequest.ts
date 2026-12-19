@@ -871,7 +871,7 @@ function ldapRequestToDAPRequest (
         if (simplePagedResultsControl?.controlValue) {
             const el = new BERElement();
             if (el.fromBytes(simplePagedResultsControl.controlValue, true) !== (simplePagedResultsControl.controlValue).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             // See: https://www.rfc-editor.org/rfc/rfc2696.html
             // realSearchControlValue ::= SEQUENCE {
@@ -886,7 +886,7 @@ function ldapRequestToDAPRequest (
         if (sortRequestControl?.controlValue) {
             const el = new BERElement();
             if (el.fromBytes(sortRequestControl.controlValue, true) !== (sortRequestControl.controlValue).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             const sortKeysInControl = _decodeSequence(el);
             if (sortKeysInControl.length) {
@@ -1027,7 +1027,7 @@ function ldapRequestToDAPRequest (
         if (postreadControl?.controlValue) {
             const el = new BERElement();
             if (el.fromBytes(postreadControl.controlValue, true) !== (postreadControl.controlValue).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             const selection: AttributeSelection = _decode_AttributeSelection(el);
             eis = convertAttributeSelectiontoEIS(ctx, selection, false);
@@ -1392,7 +1392,7 @@ function ldapRequestToDAPRequest (
             }
             const passwdModifyRequestElement = new DERElement();
             if (passwdModifyRequestElement.fromBytes(req.protocolOp.extendedReq.requestValue, true) !== (req.protocolOp.extendedReq.requestValue).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             const elements = _decodeSequence(passwdModifyRequestElement);
             const userIdentityElement = elements.find((el) => (el.tagNumber === 0));
@@ -1448,7 +1448,7 @@ function ldapRequestToDAPRequest (
             }
             const el = new BERElement();
             if (el.fromBytes(req.protocolOp.extendedReq.requestValue, true) !== (req.protocolOp.extendedReq.requestValue).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             const components = _decodeSequence(el);
             if (components.length !== 2) {
@@ -1500,7 +1500,7 @@ function ldapRequestToDAPRequest (
             }
             const el = new BERElement();
             if (el.fromBytes(req.protocolOp.extendedReq.requestValue, true) !== (req.protocolOp.extendedReq.requestValue).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             const cancelIDElement = _decodeSequence(el)[0];
             if (!cancelIDElement) {

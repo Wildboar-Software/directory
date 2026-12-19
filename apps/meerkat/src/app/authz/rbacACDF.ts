@@ -340,7 +340,7 @@ export function rbacACDF (
         ? (() => {
             const el = new DERElement();
             if (el.fromBytes(label.originalDER, true) !== (label.originalDER).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             const tbs = _decodeSequence(el)[0];
             return tbs.toBytes();

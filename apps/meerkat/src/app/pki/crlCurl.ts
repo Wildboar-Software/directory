@@ -305,7 +305,7 @@ async function crlCurl (
                         }
                         const crlEl = new BERElement();
                         if (crlEl.fromBytes(res, true) !== res.length) {
-                            throw new Error("Trailing data after ASN.1 element.");
+                            throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
                         }
                         const ret = [ _decode_CertificateList(crlEl) ];
                         if (crlCache.size > CACHE_SIZE_LIMIT) {
@@ -329,7 +329,7 @@ async function crlCurl (
                         const ret = res.map((r) => {
                             const crlEl = new BERElement();
                             if (crlEl.fromBytes(r, true) !== r.length) {
-                                throw new Error("Trailing data after ASN.1 element.");
+                                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
                             }
                             return _decode_CertificateList(crlEl);
                         });

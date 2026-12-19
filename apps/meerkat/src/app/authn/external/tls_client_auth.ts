@@ -91,7 +91,7 @@ async function tls_client_auth (
     }
     const certEl = new BERElement();
     if (certEl.fromBytes(nodejs_cert.raw, true) !== (nodejs_cert.raw).length) {
-        throw new Error("Trailing data after ASN.1 element.");
+        throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
     }
     const cert = _decode_Certificate(certEl);
     const boundVertex = await dnToVertex(ctx, ctx.dit.root, cert.toBeSigned.subject.rdnSequence);

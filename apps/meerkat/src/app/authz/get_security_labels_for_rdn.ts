@@ -85,7 +85,7 @@ async function get_security_labels_for_rdn (
             const labels = secLabelContexts.map((c) => {
                 const el = new BERElement();
                 if (el.fromBytes(c.ber, true) !== (c.ber).length) {
-                    throw new Error("Trailing data after ASN.1 element.");
+                    throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
                 }
                 return _decode_SignedSecurityLabel(el);
             });
@@ -97,7 +97,7 @@ async function get_security_labels_for_rdn (
                         c.map((cv) => {
                             const el = new BERElement();
                             if (el.fromBytes(cv.ber, true) !== (cv.ber).length) {
-                                throw new Error("Trailing data after ASN.1 element.");
+                                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
                             }
                             return el;
                         }),

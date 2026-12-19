@@ -30,7 +30,7 @@ function attributeFromDatabaseAttribute (
                 value.map((v) => {
                     const el = new BERElement();
                     if (el.fromBytes(v.ber, true) !== (v.ber).length) {
-                        throw new Error("Trailing data after ASN.1 element.");
+                        throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
                     }
                     return el;
                 }),

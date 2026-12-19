@@ -270,7 +270,7 @@ async function createTotalRefresh (
     }
     const agreementElement = new BERElement();
     if (agreementElement.fromBytes(ob.agreement_ber, true) !== (ob.agreement_ber).length) {
-        throw new Error("Trailing data after ASN.1 element.");
+        throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
     }
     const agreement = totalRefreshOverride ?? _decode_ShadowingAgreementInfo(agreementElement);
     const cp_dn = agreement.shadowSubject.area.contextPrefix;

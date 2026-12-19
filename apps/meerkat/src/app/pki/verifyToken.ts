@@ -100,7 +100,7 @@ async function verifyToken (
         ? (() => {
             const el = new DERElement();
             if (el.fromBytes(token.originalDER, true) !== (token.originalDER).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             const tbs = _decodeSequence(el)[0];
             return tbs.toBytes();

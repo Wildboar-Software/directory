@@ -982,7 +982,7 @@ function rose_transport_from_itot_stack (
             }
             const el = new (codec())();
             if (el.fromBytes(ppdu.simply_encoded_data, true) !== (ppdu.simply_encoded_data).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
             const op = _decode_OsiDirectoryOperation(el);
             handle_osi_operation(rose, op);
@@ -1026,7 +1026,7 @@ function rose_transport_from_itot_stack (
                     }
                     const el = new (codec())();
                     if (el.fromBytes(pdv.presentation_data_values.octet_aligned, true) !== (pdv.presentation_data_values.octet_aligned).length) {
-                        throw new Error("Trailing data after ASN.1 element.");
+                        throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
                     }
                     const op = _decode_OsiDirectoryOperation(el);
                     handle_osi_operation(rose, op);
@@ -1054,7 +1054,7 @@ function rose_transport_from_itot_stack (
                     }
                     const el = new (codec())();
                     if (el.fromBytes(bytes, true) !== (bytes).length) {
-                        throw new Error("Trailing data after ASN.1 element.");
+                        throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
                     }
                     const op = _decode_OsiDirectoryOperation(el);
                     handle_osi_operation(rose, op);
