@@ -797,7 +797,9 @@ function renderTBSCert (ctx: Context, tbs: TBSCertificate): KeyValueTable {
     const subjectDirectoryAttributesExt = extsGroupedByOID[subjectDirectoryAttributes["&id"]!.toString()]?.[0];
     if (subjectDirectoryAttributesExt) {
         const decoded = subjectDirectoryAttributes.decoderFor["&ExtnType"]!(subjectDirectoryAttributesExt.valueElement());
-        values.push(...printAttributes(decoded, "Subject Directory"));
+        for (let i = 0, toPush = printAttributes(decoded, "Subject Directory"); i < toPush.length; i++) {
+            values.push(toPush[i]);
+        }
     }
     const subjectKeyIdentifierExt = extsGroupedByOID[subjectKeyIdentifier["&id"]!.toString()]?.[0];
     if (subjectKeyIdentifierExt) {
@@ -1016,7 +1018,9 @@ function renderTBSCert (ctx: Context, tbs: TBSCertificate): KeyValueTable {
     const associatedInformationExt = extsGroupedByOID[associatedInformation["&id"]!.toString()]?.[0];
     if (associatedInformationExt) {
         const decoded = associatedInformation.decoderFor["&ExtnType"]!(associatedInformationExt.valueElement());
-        values.push(...printAttributes(decoded, "Associated Information"));
+        for (let i = 0, toPush = printAttributes(decoded, "Associated Information"); i < toPush.length; i++) {
+            values.push(toPush[i]);
+        }
     }
     const authorizationValidationExt = extsGroupedByOID[authorizationValidation["&id"]!.toString()]?.[0];
     if (authorizationValidationExt) {
@@ -1060,7 +1064,9 @@ function renderTBSCert (ctx: Context, tbs: TBSCertificate): KeyValueTable {
 
 function renderCert (ctx: Context, cert: Certificate): KeyValueTable {
     const values: TableValue[] = [];
-    values.push(...renderTBSCert(ctx, cert.toBeSigned).values);
+    for (let i = 0, toPush = renderTBSCert(ctx, cert.toBeSigned).values; i < toPush.length; i++) {
+        values.push(toPush[i]);
+    }
     values.push({
         key: "Signature Algorithm",
         value: cert.algorithmIdentifier.algorithm.toString(),
@@ -1454,7 +1460,9 @@ function renderTrustAnchorInfo (ctx: Context, tai: TrustAnchorInfo): KeyValueTab
         });
         if (tai.certPath.certificate) {
             const certValues = renderCert(ctx, tai.certPath.certificate);
-            values.push(...certValues.values);
+            for (let i = 0, toPush = certValues.values; i < toPush.length; i++) {
+                values.push(toPush[i]);
+            }
         }
         if (tai.certPath.policySet) {
             for (const pol of tai.certPath.policySet) {
@@ -1528,13 +1536,19 @@ function renderTrustAnchor (ctx: Context, ta: TrustAnchorChoice): KeyValueTable 
 
     if ("certificate" in ta) {
         const certValues = renderCert(ctx, ta.certificate);
-        values.push(...certValues.values);
+        for (let i = 0, toPush = certValues.values; i < toPush.length; i++) {
+            values.push(toPush[i]);
+        }
     } else if ("tbsCert" in ta) {
         const tbsValues = renderTBSCert(ctx, ta.tbsCert);
-        values.push(...tbsValues.values);
+        for (let i = 0, toPush = tbsValues.values; i < toPush.length; i++) {
+            values.push(toPush[i]);
+        }
     } else if ("taInfo" in ta) {
         const taValues = renderTrustAnchorInfo(ctx, ta.taInfo);
-        values.push(...taValues.values);
+        for (let i = 0, toPush = taValues.values; i < toPush.length; i++) {
+            values.push(toPush[i]);
+        }
     }
 
     return {
@@ -1688,7 +1702,9 @@ function renderAttributeCert (
         value: tbs.attrCertValidityPeriod.notAfterTime.toISOString(),
     });
 
-    values.push(...printAttributes(tbs.attributes, "Subject"));
+    for (let i = 0, toPush = printAttributes(tbs.attributes, "Subject"); i < toPush.length; i++) {
+        values.push(toPush[i]);
+    }
 
     if (tbs.issuerUniqueID) {
         values.push({

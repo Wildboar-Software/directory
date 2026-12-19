@@ -3214,11 +3214,15 @@ function encodeSPDU(spdu: SPDU): Buffer {
                 const pgi_and_li = Buffer.from([param.pgi, 0xff, 0, 0]);
                 pgi_and_li.writeUint16BE(pg_len, 2);
                 bufs.push(pgi_and_li);
-                bufs.push(...pgi_bufs);
+                for (let i = 0, toPush = pgi_bufs; i < toPush.length; i++) {
+                    bufs.push(toPush[i]);
+                }
             } else {
                 const pgi_and_li = Buffer.from([param.pgi, pg_len]);
                 bufs.push(pgi_and_li);
-                bufs.push(...pgi_bufs);
+                for (let i = 0, toPush = pgi_bufs; i < toPush.length; i++) {
+                    bufs.push(toPush[i]);
+                }
             }
         } else {
             const len = param.value.length;

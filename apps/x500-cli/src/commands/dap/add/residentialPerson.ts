@@ -84,17 +84,19 @@ async function do_addEntry_residentialPerson (
     ];
     if (argv.description?.length) {
         const values = [ argv.description ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.description["&id"]!,
             [
                 _encodeUTF8String(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.seeAlso?.length) {
         const values = [ argv.seeAlso ].flat();
-        attributes.push(...values.map((value: string) => {
+        for (let i = 0, toPush = values.map((value: string) => {
             const seeAlso = destringifyDN(ctx, value);
             return new Attribute(
                 selat.seeAlso["&id"]!,
@@ -103,51 +105,61 @@ async function do_addEntry_residentialPerson (
                 ],
                 undefined,
             );
-        }));
+        }); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.businessCategory?.length) {
         const values = [ argv.businessCategory ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.businessCategory["&id"]!,
             [
                 _encodeUTF8String(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.stateOrProvinceName?.length) {
         const values = [ argv.stateOrProvinceName ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.stateOrProvinceName["&id"]!,
             [
                 _encodeUTF8String(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.streetAddress?.length) {
         const values = [ argv.streetAddress ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.streetAddress["&id"]!,
             [
                 _encodeUTF8String(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.physicalDeliveryOfficeName?.length) {
         const values = [ argv.physicalDeliveryOfficeName ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.physicalDeliveryOfficeName["&id"]!,
             [
                 _encodeUTF8String(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.postalAddress?.length) {
         const values = [ argv.postalAddress ].flat();
-        attributes.push(...values.map((value: string) => {
+        for (let i = 0, toPush = values.map((value: string) => {
             const postalAddress: PostalAddress = value
                 .split("$")
                 .map((line) => ({
@@ -160,41 +172,49 @@ async function do_addEntry_residentialPerson (
                 ],
                 undefined,
             );
-        }));
+        }); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.postalCode?.length) {
         const values = [ argv.postalCode ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.postalCode["&id"]!,
             [
                 _encodeUTF8String(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.postOfficeBox?.length) {
         const values = [ argv.postOfficeBox ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.postOfficeBox["&id"]!,
             [
                 _encodeUTF8String(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.telephoneNumber?.length) {
         const values = [ argv.telephoneNumber ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.telephoneNumber["&id"]!,
             [
                 _encodePrintableString(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.facsimileTelephoneNumber?.length) {
         const values = [ argv.facsimileTelephoneNumber ].flat();
-        attributes.push(...values.map((value: string) => {
+        for (let i = 0, toPush = values.map((value: string) => {
             const fax: FacsimileTelephoneNumber = new FacsimileTelephoneNumber(
                 value,
                 undefined,
@@ -206,7 +226,9 @@ async function do_addEntry_residentialPerson (
                 ],
                 undefined,
             );
-        }));
+        }); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (typeof argv.userPassword === "string") {
         attributes.push(new Attribute(

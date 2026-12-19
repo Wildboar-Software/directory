@@ -221,7 +221,9 @@ export function check_of_request_attribute_profile_in_filter(
             if ((profile.contexts.length === 0) && asserted_contexts && (asserted_contexts.length > 0)) {
                 state.serviceProblem = id_pr_searchContextViolation;
                 state.searchContextViolationsAttr = type_oid;
-                state.searchContextViolations.push(...asserted_contexts.map((ac) => ac.contextType));
+                for (let i = 0, toPush = asserted_contexts.map((ac) => ac.contextType); i < toPush.length; i++) {
+                    state.searchContextViolations.push(toPush[i]);
+                }
                 return;
             }
             // Step 4

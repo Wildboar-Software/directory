@@ -67,17 +67,19 @@ async function do_addEntry_group (
     ];
     if (argv.description?.length) {
         const values = [ argv.description ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.description["&id"]!,
             [
                 _encodeUTF8String(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.seeAlso?.length) {
         const values = [ argv.seeAlso ].flat();
-        attributes.push(...values.map((value: string) => {
+        for (let i = 0, toPush = values.map((value: string) => {
             const seeAlso = destringifyDN(ctx, value);
             return new Attribute(
                 selat.seeAlso["&id"]!,
@@ -86,41 +88,49 @@ async function do_addEntry_group (
                 ],
                 undefined,
             );
-        }));
+        }); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.businessCategory?.length) {
         const values = [ argv.businessCategory ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.businessCategory["&id"]!,
             [
                 _encodeUTF8String(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.organizationName?.length) {
         const values = [ argv.organizationName ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.organizationName["&id"]!,
             [
                 _encodeUTF8String(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.organizationalUnitName?.length) {
         const values = [ argv.organizationalUnitName ].flat();
-        attributes.push(...values.map((value: string) => new Attribute(
+        for (let i = 0, toPush = values.map((value: string) => new Attribute(
             selat.organizationalUnitName["&id"]!,
             [
                 _encodeUTF8String(value, DER),
             ],
             undefined,
-        )));
+        )); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     if (argv.owner?.length) {
         const values = [ argv.owner ].flat();
-        attributes.push(...values.map((value: string) => {
+        for (let i = 0, toPush = values.map((value: string) => {
             const owner = destringifyDN(ctx, value);
             return new Attribute(
                 selat.owner["&id"]!,
@@ -129,7 +139,9 @@ async function do_addEntry_group (
                 ],
                 undefined,
             );
-        }));
+        }); i < toPush.length; i++) {
+            attributes.push(toPush[i]);
+        }
     }
     return do_addEntry(ctx, conn, argv, attributes);
 }

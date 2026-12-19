@@ -422,7 +422,7 @@ const labellingAuthorities: TrustAnchorList = labellingAuthoritiesFileContents
  * If the trust anchor list is unpopulated, use the default root certificates.
  */
 if (trustAnchorList.length === 0) {
-    trustAnchorList.push(...rootCertificates
+    for (let i = 0, toPush = rootCertificates
         .map((str) => {
             const pems = PEMObject.parse(str);
             const pem = pems[0];
@@ -434,7 +434,9 @@ if (trustAnchorList.length === 0) {
             }
             const certificate = _decode_Certificate(el);
             return { certificate };
-        }));
+        }); i < toPush.length; i++) {
+        trustAnchorList.push(toPush[i]);
+    }
 }
 
 const decodedCRLs: CertificateList[] = tlsCRLFileContents

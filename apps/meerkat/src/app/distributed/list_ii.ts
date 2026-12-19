@@ -555,23 +555,27 @@ async function list_ii (
                     : targetRelevantSubentries;
                 if (subordinate.dse.admPoint?.administrativeRole.has(ID_AC_SPECIFIC)) {
                     effectiveRelevantSubentries.length = 0;
-                    effectiveRelevantSubentries.push(...(await getRelevantSubentries(
+                    for (let i = 0, toPush = (await getRelevantSubentries(
                         ctx,
                         subordinate,
                         subordinateDN,
                         subordinate,
                         undefined,
                         subentriesCache,
-                    )));
+                    )); i < toPush.length; i++) {
+                        effectiveRelevantSubentries.push(toPush[i]);
+                    }
                 } else if (subordinate.dse.admPoint?.administrativeRole.has(ID_AC_INNER)) {
-                    effectiveRelevantSubentries.push(...(await getRelevantSubentries(
+                    for (let i = 0, toPush = (await getRelevantSubentries(
                         ctx,
                         subordinate,
                         subordinateDN,
                         subordinate,
                         undefined,
                         subentriesCache,
-                    )));
+                    )); i < toPush.length; i++) {
+                        effectiveRelevantSubentries.push(toPush[i]);
+                    }
                 }
                 const subordinateACI = await getACIItems(
                     ctx,

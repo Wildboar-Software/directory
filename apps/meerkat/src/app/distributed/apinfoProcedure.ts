@@ -550,7 +550,9 @@ async function apinfoProcedure (
                     }
                     // Even if the received signature is invalid, we can apply
                     // our own cross references.
-                    acceptableCrossReferences.push(...state.chainingResults.crossReferences ?? []);
+                    for (let i = 0, toPush = state.chainingResults.crossReferences ?? []; i < toPush.length; i++) {
+                        acceptableCrossReferences.push(toPush[i]);
+                    }
 
                     /* Here is what my research gave me: the directory specs do
                     not seem to say anything on this explicitly. Re-signing

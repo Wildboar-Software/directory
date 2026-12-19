@@ -126,7 +126,9 @@ function mergeResultSet (
 ): IListInfo {
     const data = getOptionallyProtectedValue(resultSet);
     if ("listInfo" in data) {
-        acc.subordinates.push(...data.listInfo.subordinates);
+        for (let i = 0, toPush = data.listInfo.subordinates; i < toPush.length; i++) {
+            acc.subordinates.push(toPush[i]);
+        }
         acc.partialOutcomeQualifier = (
             acc.partialOutcomeQualifier
             && data.listInfo.partialOutcomeQualifier
@@ -137,7 +139,9 @@ function mergeResultSet (
         if (!acc.notification) {
             acc.notification = [];
         }
-        acc.notification.push(...data.listInfo.notification ?? []);
+        for (let i = 0, toPush = data.listInfo.notification ?? []; i < toPush.length; i++) {
+            acc.notification.push(toPush[i]);
+        }
     } else if ("uncorrelatedListInfo" in data) {
         data.uncorrelatedListInfo
             .forEach((usi) => mergeResultSet(acc, usi));
@@ -448,12 +452,16 @@ async function mergeSortAndPageList(
                     prr.sortKeys!,
                     prr.reverse,
                 ));
-                mergedResult.subordinates.push(...subordinates);
+                for (let i = 0, toPush = subordinates; i < toPush.length; i++) {
+                    mergedResult.subordinates.push(toPush[i]);
+                }
                 mergedResult.aliasDereferenced ||= info.aliasDereferenced;
                 if (!mergedResult.notification) {
                     mergedResult.notification = [];
                 }
-                mergedResult.notification.push(...info.notification ?? []);
+                for (let i = 0, toPush = info.notification ?? []; i < toPush.length; i++) {
+                    mergedResult.notification.push(toPush[i]);
+                }
             }
         } else {
             mergedResult = listState.resultSets.reduce(mergeResultSet, mergedResult);

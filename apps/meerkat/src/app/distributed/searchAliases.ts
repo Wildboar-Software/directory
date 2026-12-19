@@ -156,9 +156,13 @@ async function searchAliases (
     if ("result" in outcome) {
         const data = getOptionallyProtectedValue<SearchResultData>(outcome.result);
         if ("searchInfo" in data) {
-            ret.results.push(...data.searchInfo.entries);
+            for (let i = 0, toPush = data.searchInfo.entries; i < toPush.length; i++) {
+                ret.results.push(toPush[i]);
+            }
         } else if ("uncorrelatedSearchInfo" in data) {
-            ret.resultSets.push(...data.uncorrelatedSearchInfo);
+            for (let i = 0, toPush = data.uncorrelatedSearchInfo; i < toPush.length; i++) {
+                ret.resultSets.push(toPush[i]);
+            }
         }
     } else if (outcome.errcode) {
         if (compareCode(outcome.errcode, referral["&errorCode"]!)) {

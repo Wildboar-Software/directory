@@ -797,23 +797,27 @@ async function addEntry (
                 : [ ...relevantSubentries ]; // Must spread to create a new reference. Otherwise...
             if (existing.dse.admPoint?.administrativeRole.has(ID_AC_SPECIFIC)) { // ... (keep going)
                 effectiveRelevantSubentries.length = 0; // ...this will modify the target-relevant subentries!
-                effectiveRelevantSubentries.push(...(await getRelevantSubentries(
+                for (let i = 0, toPush = (await getRelevantSubentries(
                     ctx,
                     existing,
                     targetDN,
                     existing,
                     undefined,
                     assn.subentriesCache,
-                )));
+                )); i < toPush.length; i++) {
+                    effectiveRelevantSubentries.push(toPush[i]);
+                }
             } else if (existing.dse.admPoint?.administrativeRole.has(ID_AC_INNER)) {
-                effectiveRelevantSubentries.push(...(await getRelevantSubentries(
+                for (let i = 0, toPush = (await getRelevantSubentries(
                     ctx,
                     existing,
                     targetDN,
                     existing,
                     undefined,
                     assn.subentriesCache,
-                )));
+                )); i < toPush.length; i++) {
+                    effectiveRelevantSubentries.push(toPush[i]);
+                }
             }
             const subordinateACI = await getACIItems(
                 ctx,

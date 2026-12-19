@@ -110,7 +110,7 @@ async function updateHOBSubordinateDSA (
     let cpEncountered: boolean = false;
     let current: Vertex | undefined = immediateSuperior;
     while (current && current.immediateSuperior) {
-        const admPointAttributes: Attribute[] = [];
+        let admPointAttributes: Attribute[] = [];
         const subentryInfos: SubentryInfo[] = [];
         const accessPoints: MasterAndShadowAccessPoints = [];
         if (!cpEncountered && current.dse.cp) {
@@ -124,16 +124,12 @@ async function updateHOBSubordinateDSA (
             } = await readAttributes(ctx, current, {
                 selection: admPointEIS,
             });
-            admPointAttributes.push(
-                ...userAttributes,
-                ...operationalAttributes,
-            );
+            admPointAttributes = admPointAttributes.concat(userAttributes, operationalAttributes);
 
             const subordinates = await readSubordinates(ctx, current, undefined, undefined, undefined, {
                 subentry: true,
             });
-            subentryInfos.push(
-                ...await Promise.all(
+            for (let i = 0, toPush = await Promise.all(
                     subordinates
                         .filter((sub) => sub.dse.subentry)
                         .map(async (sub): Promise<SubentryInfo> => {
@@ -151,8 +147,9 @@ async function updateHOBSubordinateDSA (
                                 ],
                             );
                         }),
-                ),
-            );
+                ); i < toPush.length; i++) {
+                subentryInfos.push(toPush[i]);
+            }
         }
 
         ditContext.push(new X500Vertex(

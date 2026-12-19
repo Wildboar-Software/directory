@@ -385,7 +385,9 @@ export
         if (candidateRefs.length) {
             // Add CR from candidateRefs to NRContinuationList
             // DEVIATION: The spec seems to suggest only adding one CR to the NRCL. Can I add them all?
-            state.NRcontinuationList.push(...candidateRefs);
+            for (let i = 0, toPush = candidateRefs; i < toPush.length; i++) {
+                state.NRcontinuationList.push(toPush[i]);
+            }
         } else {
             await candidateRefsEmpty_yes_branch();
         }
@@ -457,7 +459,9 @@ export
             );
             candidateRefs.push(cr);
             // DEVIATION: The spec seems to suggest only adding one CR to the NRCL. Can I add them all?
-            state.NRcontinuationList.push(...candidateRefs);
+            for (let i = 0, toPush = candidateRefs; i < toPush.length; i++) {
+                state.NRcontinuationList.push(toPush[i]);
+            }
             return; // entry unsuitable.
         }
         await node_candidateRefs_empty_2();
@@ -539,7 +543,9 @@ export
         if (candidateRefs.length) {
             // Add CR from candidateRefs to NRContinuationList
             // DEVIATION: The spec seems to suggest only adding one CR to the NRCL. Can I add them all?
-            state.NRcontinuationList.push(...candidateRefs);
+            for (let i = 0, toPush = candidateRefs; i < toPush.length; i++) {
+                state.NRcontinuationList.push(toPush[i]);
+            }
         } else {
             await candidateRefsEmpty_yes_branch();
         }

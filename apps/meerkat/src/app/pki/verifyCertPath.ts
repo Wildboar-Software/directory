@@ -1472,8 +1472,7 @@ async function verifyBasicPublicKeyCertificateChecks (
 
             // IETF RFC 5280, Section 6.1.3.d.1.ii
             if (!non_any_match && any_policy_parent_node) {
-                levelN.nodes.push(
-                    ...certPolicies
+                for (let i = 0, toPush = certPolicies
                         .filter((cp) => !cp.policyIdentifier.isEqualTo(anyPolicy))
                         .map((cp): ValidPolicyNode => ({
                             valid_policy: cp.policyIdentifier,
@@ -1481,8 +1480,9 @@ async function verifyBasicPublicKeyCertificateChecks (
                             expected_policy_set: new Set([ cp.policyIdentifier.toString() ]),
                             nchild: 0,
                             parent: any_policy_parent_node,
-                        })),
-                );
+                        })); i < toPush.length; i++) {
+                    levelN.nodes.push(toPush[i]);
+                }
             }
 
             // IETF RFC 5280, Section 6.1.3.d.2
@@ -1922,7 +1922,9 @@ function processIntermediateCertificates (
         // Section 12.5.2.2
         if (names.excludedSubtrees) {
             // Union
-            state.excluded_subtrees.push(...names.excludedSubtrees);
+            for (let i = 0, toPush = names.excludedSubtrees; i < toPush.length; i++) {
+                state.excluded_subtrees.push(toPush[i]);
+            }
         }
     }
 
@@ -2524,7 +2526,9 @@ function tree_calculate_authority_set (
             if (!addedNode) {
                 continue;
             }
-            addedNode.qualifier_set.push(...node.qualifier_set);
+            for (let i = 0, toPush = node.qualifier_set; i < toPush.length; i++) {
+                addedNode.qualifier_set.push(toPush[i]);
+            }
         }
     }
 
@@ -2588,7 +2592,9 @@ function finalProcessing (
         for (const node of auth_nodes.ref) {
             authority_set_policies.set(node.valid_policy.toString(), node);
         }
-        user_set.push(...tree_calculate_user_set(state.valid_policy_tree, args.initial_policy_set, auth_nodes.ref));
+        for (let i = 0, toPush = tree_calculate_user_set(state.valid_policy_tree, args.initial_policy_set, auth_nodes.ref); i < toPush.length; i++) {
+            user_set.push(toPush[i]);
+        }
         const intersection = X509_policy_tree_get0_user_policies(state.valid_policy_tree, user_set);
         if (intersection) {
             for (const node of intersection) {

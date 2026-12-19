@@ -159,9 +159,11 @@ export function general_check_of_search_filter(
         ("and" in rule.attributeCombination)
         && (rule.attributeCombination.and.length === 0)
     )) {
-        state.missingSearchAttributes.push(...Array
+        for (let i = 0, toPush = Array
             .from(required_attrs.values()) // Some of these were deleted above.
-            .map((s) => ObjectIdentifier.fromString(s)));
+            .map((s) => ObjectIdentifier.fromString(s)); i < toPush.length; i++) {
+            state.missingSearchAttributes.push(toPush[i]);
+        }
 
         if (filter) {
             checkAttributeCombination(

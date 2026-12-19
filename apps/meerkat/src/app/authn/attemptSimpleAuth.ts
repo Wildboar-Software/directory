@@ -178,7 +178,9 @@ async function getRemoteSecurityInfo(
             if (attribute.type_.isEqualTo(clearance["&id"])) {
                 const cls = attribute.values
                     .map((v) => clearance.decoderFor["&Type"]!(v));
-                clearances.push(...cls);
+                for (let i = 0, toPush = cls; i < toPush.length; i++) {
+                    clearances.push(toPush[i]);
+                }
             }
             else if (attribute.type_.isEqualTo(uniqueIdentifier["&id"])) {
                 if (attribute.values[0]) {

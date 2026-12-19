@@ -54,7 +54,9 @@ async function getContextPrefixInfo (
         const accessPoints: MasterAndShadowAccessPoints = [];
 
         if (current.dse.admPoint) {
-            admPointInfo.push(...await getEntryAttributesToShareInOpBinding(ctx, current));
+            for (let i = 0, toPush = await getEntryAttributesToShareInOpBinding(ctx, current); i < toPush.length; i++) {
+                admPointInfo.push(toPush[i]);
+            }
             const subentries = await readSubordinates(ctx, current, undefined, undefined, undefined, {
                 subentry: true,
             });

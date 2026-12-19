@@ -225,7 +225,9 @@ async function dseFromDatabaseEntry (
                     knowledge_type: true,
                 },
             });
-            knowledges.push(...supplierRows2);
+            for (let i = 0, toPush = supplierRows2; i < toPush.length; i++) {
+                knowledges.push(toPush[i]);
+            }
         }
         const supplierKnowledge: SupplierInformation[] = [];
         const consumerKnowledge: ConsumerInformation[] = [];

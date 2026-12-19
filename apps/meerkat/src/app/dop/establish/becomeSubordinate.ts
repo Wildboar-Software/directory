@@ -393,8 +393,7 @@ async function becomeSubordinate (
     const subordinates = await readSubordinates(ctx, createdCP, undefined, undefined, undefined, {
         subentry: true,
     });
-    subentryInfos.push(
-        ...await Promise.all(
+    for (let i = 0, toPush = await Promise.all(
             subordinates
                 .filter((sub) => sub.dse.subentry)
                 .map(async (sub): Promise<SubentryInfo> => {
@@ -412,8 +411,9 @@ async function becomeSubordinate (
                         ],
                     );
                 }),
-        ),
-    );
+        ); i < toPush.length; i++) {
+        subentryInfos.push(toPush[i]);
+    }
 
     const myAccessPoint = ctx.dsa.accessPoint;
     return new SubordinateToSuperior(
