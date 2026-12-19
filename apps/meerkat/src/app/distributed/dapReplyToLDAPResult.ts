@@ -407,7 +407,9 @@ function dapReplyToLDAPResult (
             throw new Error("d89730dc-49a4-4ced-9219-1a176d1c121b");
         }
         const el = new BERElement();
-        el.fromBytes(req.protocolOp.extendedReq.requestValue, true);
+        if (el.fromBytes(req.protocolOp.extendedReq.requestValue, true) !== (req.protocolOp.extendedReq.requestValue).length) {
+            throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+        }
         const components = _decodeSequence(el);
         if (components.length !== 2) {
             throw new Error("0bede648-7126-4c78-be8a-75b3e0e0ff93");

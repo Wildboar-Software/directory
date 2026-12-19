@@ -273,7 +273,9 @@ async function getOCSPResponse (
     const sizeLimitedBytes = await new Response(sizeLimitedBody).arrayBuffer();
     const rawResponseBytes = new Uint8Array(sizeLimitedBytes);
     const el = new BERElement();
-    el.fromBytes(new Uint8Array(sizeLimitedBytes), true);
+    if (el.fromBytes(rawResponseBytes, true) !== rawResponseBytes.length) {
+        throw new Error("Trailing data after ASN.1 element.");
+    }
     const ocspResponse = _decode_OCSPResponse(el);
     const nonBasicResponse: CheckResponse = {
         httpResponse,
@@ -288,7 +290,9 @@ async function getOCSPResponse (
     }
     const resBytes = ocspResponse.responseBytes.response;
     const resEl = new BERElement();
-    resEl.fromBytes(resBytes, true);
+    if (resEl.fromBytes(resBytes, true) !== resBytes.length) {
+        throw new Error("Trailing data after ASN.1 element.");
+    }
     const basicRes = _decode_BasicOCSPResponse(resEl);
     return {
         ...nonBasicResponse,

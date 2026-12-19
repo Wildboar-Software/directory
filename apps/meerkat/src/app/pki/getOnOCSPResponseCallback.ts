@@ -4,7 +4,7 @@ import { BERElement } from "@wildboar/asn1";
 import {
     _decode_OCSPResponse,
 } from "@wildboar/ocsp";
-import { verifyOCSPResponse, VOR_RETURN_OK } from "./verifyOCSPResponse.js";
+import { verifyOCSPResponse, VOR_RETURN_MALFORMED, VOR_RETURN_OK } from "./verifyOCSPResponse.js";
 
 export type NodeOCSPResponseCallback = (response: Buffer) => unknown;
 
@@ -35,7 +35,10 @@ function getOnOCSPResponseCallback (
     }
     return async (response: Buffer): Promise<void> => {
         const el = new BERElement();
-        el.fromBytes(response, true);
+        if (el.fromBytes(response, true) !== response.length) {
+            resultCallback(false, VOR_RETURN_MALFORMED); // Trailing data after the OCSPResponse.
+            return;
+        }
         const resp = _decode_OCSPResponse(el);
         const verifyResult = await verifyOCSPResponse(ctx, resp);
         resultCallback(verifyResult === VOR_RETURN_OK, verifyResult);

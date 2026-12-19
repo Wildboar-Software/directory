@@ -173,7 +173,9 @@ function unencapsulateContentInfo (
     if (!encap.eContent) {
         return null;
     }
-    innerContent.fromBytes(encap.eContent, true);
+    if (innerContent.fromBytes(encap.eContent, true) !== (encap.eContent).length) {
+        throw new Error("Trailing data after ASN.1 element.");
+    }
     const innerCinfo = new ContentInfo(
         encap.eContentType,
         innerContent,
@@ -183,7 +185,9 @@ function unencapsulateContentInfo (
 
 function parseTrustAnchorListBlob (blob: Uint8Array): TrustAnchorList {
     const el = new BERElement();
-    el.fromBytes(blob, true);
+    if (el.fromBytes(blob, true) !== (blob).length) {
+        throw new Error("Trailing data after ASN.1 element.");
+    }
     const cinfo = _decode_ContentInfo(el);
     if (cinfo.contentType.isEqualTo(id_ct_trustAnchorList)) {
         const tal = _decode_TrustAnchorList(cinfo.content);
@@ -247,7 +251,9 @@ function parseTrustAnchorListFile (data: Buffer): TrustAnchorList {
 function parseCerts (data: string): Certificate[] {
     return PEMObject.parse(data).map((p) => {
         const el = new BERElement();
-        el.fromBytes(p.data, true);
+        if (el.fromBytes(p.data, true) !== (p.data).length) {
+            throw new Error("Trailing data after ASN.1 element.");
+        }
         return _decode_Certificate(el);
     });
 }
@@ -255,7 +261,9 @@ function parseCerts (data: string): Certificate[] {
 function parseCRLs (data: string): CertificateList[] {
     return PEMObject.parse(data).map((p) => {
         const el = new BERElement();
-        el.fromBytes(p.data, true);
+        if (el.fromBytes(p.data, true) !== (p.data).length) {
+            throw new Error("Trailing data after ASN.1 element.");
+        }
         return _decode_CertificateList(el);
     });
 }
@@ -267,7 +275,9 @@ function parseAttrCertPath (data: string): AttributeCertificationPath {
     }
     const userCert = (() => {
         const el = new BERElement();
-        el.fromBytes(pems[0].data, true);
+        if (el.fromBytes(pems[0].data, true) !== (pems[0].data).length) {
+            throw new Error("Trailing data after ASN.1 element.");
+        }
         return _decode_AttributeCertificate(el);
     })();
     const path: ACPathData[] = [];
@@ -443,7 +453,9 @@ const decodedCRLs: CertificateList[] = tlsCRLFileContents
     ? PEMObject.parse(tlsCRLFileContents)
         .map((p) => {
             const el = new DERElement();
-            el.fromBytes(p.data, true);
+            if (el.fromBytes(p.data, true) !== (p.data).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             return _decode_CertificateList(el);
         })
     : [];
@@ -865,7 +877,9 @@ const config: Configuration = {
             ? PEMObject.parse(tlsCRLFileContents)
                 .map((p) => {
                     const el = new DERElement();
-                    el.fromBytes(p.data, true);
+                    if (el.fromBytes(p.data, true) !== (p.data).length) {
+                        throw new Error("Trailing data after ASN.1 element.");
+                    }
                     return _decode_CertificateList(el);
                 })
             : [],
@@ -879,7 +893,9 @@ const config: Configuration = {
                 const pems = PEMObject.parse(tlsCAFileContents);
                 return pems.map((p) => {
                     const el = new BERElement();
-                    el.fromBytes(p.data, true);
+                    if (el.fromBytes(p.data, true) !== (p.data).length) {
+                        throw new Error("Trailing data after ASN.1 element.");
+                    }
                     return {
                         certificate: _decode_Certificate(el),
                     };
@@ -1253,7 +1269,9 @@ for (const la of labellingAuthorities) {
             continue;
         }
         const ski_el = new DERElement();
-        ski_el.fromBytes(ski_ext.extnValue, true);
+        if (ski_el.fromBytes(ski_ext.extnValue, true) !== (ski_ext.extnValue).length) {
+            throw new Error("Trailing data after ASN.1 element.");
+        }
         const ski = subjectKeyIdentifier.decoderFor["&ExtnType"]!(ski_el);
 
         const issuerNames: Name[] = [ tbs.issuer ];
@@ -1261,7 +1279,9 @@ for (const la of labellingAuthorities) {
             ?.find((ext) => ext.extnId.isEqualTo(subjectAltName["&id"]!));
         if (san_ext) {
             const san_el = new DERElement();
-            san_el.fromBytes(san_ext.extnValue, true);
+            if (san_el.fromBytes(san_ext.extnValue, true) !== (san_ext.extnValue).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             const sans = subjectAltName.decoderFor["&ExtnType"]!(san_el);
             for (const san of sans) {
                 if ("directoryName" in san) {
@@ -1297,7 +1317,9 @@ for (const la of labellingAuthorities) {
             ?.find((ext) => ext.extnId.isEqualTo(subjectAltName["&id"]!));
         if (san_ext) {
             const san_el = new DERElement();
-            san_el.fromBytes(san_ext.extnValue, true);
+            if (san_el.fromBytes(san_ext.extnValue, true) !== (san_ext.extnValue).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             const sans = subjectAltName.decoderFor["&ExtnType"]!(san_el);
             for (const san of sans) {
                 if ("directoryName" in san) {

@@ -339,7 +339,9 @@ export function rbacACDF (
     const tbs_bytes = label.originalDER
         ? (() => {
             const el = new DERElement();
-            el.fromBytes(label.originalDER, true);
+            if (el.fromBytes(label.originalDER, true) !== (label.originalDER).length) {
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+            }
             const tbs = new DERElement();
             tbs.fromBytes(el.value, true);
             return tbs.toBytes();

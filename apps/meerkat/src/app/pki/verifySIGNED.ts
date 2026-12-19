@@ -241,7 +241,9 @@ async function verifySIGNED <T> (
     const signedData = param.originalDER
         ? (() => {
             const el = new DERElement();
-            el.fromBytes(param.originalDER, true);
+            if (el.fromBytes(param.originalDER, true) !== (param.originalDER).length) {
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+            }
             const tbs = new DERElement();
             tbs.fromBytes(el.value, true);
             return tbs.toBytes();

@@ -36,7 +36,9 @@ async function removeConsumer (
     const relevant_consumer_ap_ids: number[] = all_consumer_aps
         .filter((ap) => {
             const el = new BERElement();
-            el.fromBytes(ap.ber, true);
+            if (el.fromBytes(ap.ber, true) !== ap.ber.length) {
+                return false; // Malformed stored value: trailing data.
+            }
             try {
                 const decoded = _decode_ConsumerInformation(el);
                 return (Number(decoded.agreementID.identifier) === obid);

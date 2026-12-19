@@ -369,7 +369,7 @@ export const protocolInformationMatch: ValueNormalizer = (
 ): string | undefined => {
     // const pinfo = _decode_ProtocolInformation(value);
     const el = new BERElement();
-    el.fromBytes(value.value);
+    el.fromBytes(value.value); // This decodes just the first inner element (the nAddresses SET).
     const naddr = el.octetString;
     return Buffer.from(naddr.buffer, naddr.byteOffset, naddr.byteLength).toString("base64");
 };

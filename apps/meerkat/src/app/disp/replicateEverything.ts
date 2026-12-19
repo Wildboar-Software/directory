@@ -171,7 +171,9 @@ function doesReplicateEverythingSOBNeedReEstablishment(
     if (current_id && access_point_ber && typeof next_version === "number") {
         try {
             const el = new BERElement();
-            el.fromBytes(access_point_ber, true);
+            if (el.fromBytes(access_point_ber, true) !== (access_point_ber).length) {
+                throw new Error("Trailing data after ASN.1 element.");
+            }
             const ap = _decode_AccessPoint(el);
             const naddr = ap.address.nAddresses[0];
             if (!naddr) {

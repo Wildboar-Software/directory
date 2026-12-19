@@ -1795,7 +1795,9 @@ function createTLSP7B (ctx: Context): Uint8Array | null {
     const certPath = PEMObject.parse(certsFile)
         .map((p) => {
             const el = new DERElement();
-            el.fromBytes(p.data, true);
+            if (el.fromBytes(p.data, true) !== (p.data).length) {
+                throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
+            }
             return _decode_Certificate(el);
         })
         .reverse();
@@ -2595,7 +2597,9 @@ function getTLSCerts(req: MeerkatReq, res: Response): void {
     const certs = PEMObject.parse(certsFile)
         .map((p) => {
             const el = new DERElement();
-            el.fromBytes(p.data, true);
+            if (el.fromBytes(p.data, true) !== (p.data).length) {
+                throw new Error(req.ctx.i18n.t("err:trailing_data_after_asn1_element"));
+            }
             return _decode_Certificate(el);
         });
     return res.render("certs", {
@@ -2739,7 +2743,9 @@ function getTlsCsr(req: MeerkatReq, res: Response): void {
     const certPath = PEMObject.parse(certsFile)
         .map((p) => {
             const el = new DERElement();
-            el.fromBytes(p.data, true);
+            if (el.fromBytes(p.data, true) !== (p.data).length) {
+                throw new Error(req.ctx.i18n.t("err:trailing_data_after_asn1_element"));
+            }
             return _decode_Certificate(el);
         });
 
@@ -2775,7 +2781,9 @@ function getTlsPublicKeyPEM(req: MeerkatReq, res: Response): void {
     const certPath = PEMObject.parse(certsFile)
         .map((p) => {
             const el = new DERElement();
-            el.fromBytes(p.data, true);
+            if (el.fromBytes(p.data, true) !== (p.data).length) {
+                throw new Error(req.ctx.i18n.t("err:trailing_data_after_asn1_element"));
+            }
             return _decode_Certificate(el);
         });
     const cert = certPath && certPath[certPath?.length - 1];
@@ -2802,7 +2810,9 @@ function getTlsCertPKIPath(req: MeerkatReq, res: Response): void {
     const certPath = PEMObject.parse(certsFile)
         .map((p) => {
             const el = new DERElement();
-            el.fromBytes(p.data, true);
+            if (el.fromBytes(p.data, true) !== (p.data).length) {
+                throw new Error(req.ctx.i18n.t("err:trailing_data_after_asn1_element"));
+            }
             return _decode_Certificate(el);
         });
     res.setHeader("Content-Disposition", "attachment");
@@ -2826,7 +2836,9 @@ async function getPkiSelfCheck(req: MeerkatReq, res: Response): Promise<void> {
         const tlsPkiPath = PEMObject.parse(req.ctx.config.tls.cert)
             .map((p) => {
                 const el = new DERElement();
-                el.fromBytes(p.data, true);
+                if (el.fromBytes(p.data, true) !== (p.data).length) {
+                    throw new Error(req.ctx.i18n.t("err:trailing_data_after_asn1_element"));
+                }
                 return _decode_Certificate(el);
             });
         const userCert = tlsPkiPath[0];

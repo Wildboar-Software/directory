@@ -114,7 +114,9 @@ async function acertCurl(
             return null;
         }
         const certEl = new BERElement();
-        certEl.fromBytes(res[0], true);
+        if (certEl.fromBytes(res[0], true) !== (res[0]).length) {
+            throw new Error("Trailing data after ASN.1 element.");
+        }
         return _decode_AttributeCertificate(certEl);
     }
     if (options.ipfsBaseUrl && options.ipfsBaseUrl.length > 0 && protocol === "ipfs:") {

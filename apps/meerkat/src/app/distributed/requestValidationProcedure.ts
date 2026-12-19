@@ -122,7 +122,7 @@ function getCommonArguments (
     const unsignedElement = signed
         ? (() => {
             const firstElement = new BERElement()
-            firstElement.fromBytes(arg.value, true);
+            firstElement.fromBytes(arg.value, true); // This decodes just the first element: the unsigned argument within the signed wrapper.
             return firstElement;
         })()
         : arg;

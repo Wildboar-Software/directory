@@ -41,7 +41,9 @@ function general_name_matches_cert (
         const sanExt = cert.toBeSigned.extensions?.find((ext) => ext.extnId.isEqualTo(subjectAltName["&id"]!));
         if (sanExt) {
             const el = new DERElement();
-            el.fromBytes(sanExt.extnValue, true);
+            if (el.fromBytes(sanExt.extnValue, true) !== sanExt.extnValue.length) {
+                return false; // Malformed extension: trailing data.
+            }
             sans = subjectAltName.decoderFor["&ExtnType"]!(el);
         }
     }

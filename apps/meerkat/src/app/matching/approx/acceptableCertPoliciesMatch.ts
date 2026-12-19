@@ -30,7 +30,9 @@ const acceptableCertPoliciesMatch: EqualityMatcher = (
         return false;
     }
     const el: DERElement = new DERElement();
-    el.fromBytes(ext.extnValue);
+    if (el.fromBytes(ext.extnValue) !== ext.extnValue.length) {
+        return false; // Malformed extension: trailing data.
+    }
     const storedValue: AcceptableCertPoliciesSyntax = _decode_AcceptableCertPoliciesSyntax(el);
     const storedPolicies: Set<string> = new Set(storedValue.map((oid) => oid.toString()));
     return most(a, (oid: OBJECT_IDENTIFIER) => storedPolicies.has(oid.toString()));
