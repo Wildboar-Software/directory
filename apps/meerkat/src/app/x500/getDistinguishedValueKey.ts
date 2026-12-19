@@ -134,7 +134,7 @@ function getDistinguishedValueKey (type_: AttributeType, value: ASN1Element): st
         const firstComponent = new DERElement();
         firstComponent.fromBytes(value.value, true);
         const tel = firstComponent.printableString;
-        return tel?.replaceAll("-", "");
+        return tel?.replaceAll("-", "").replaceAll(" ", "");
     }
     if (type_.isEqualTo(uUIDPair["&id"])) {
         const seq = _decodeSequence(value);
