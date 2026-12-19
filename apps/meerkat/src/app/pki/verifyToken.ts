@@ -1,6 +1,6 @@
 import type { MeerkatContext } from "../ctx.js";
 import { DERElement, packBits, TRUE_BIT } from "@wildboar/asn1";
-import { DER, _decodeSequence } from "@wildboar/asn1/functional";
+import { DER } from "@wildboar/asn1/functional";
 import type {
     CertificationPath,
 } from "@wildboar/x500/AuthenticationFramework";
@@ -102,8 +102,9 @@ async function verifyToken (
             if (el.fromBytes(token.originalDER, true) !== (token.originalDER).length) {
                 throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
-            const tbs = _decodeSequence(el)[0];
-            return tbs.toBytes();
+            const tbs = new DERElement();
+            const tbsLength = tbs.fromBytes(el.value, true);
+            return el.value.subarray(0, tbsLength);
         })()
         : _encode_TokenContent(token.toBeSigned, DER).toBytes();
     const signatureAlg = token.algorithmIdentifier;

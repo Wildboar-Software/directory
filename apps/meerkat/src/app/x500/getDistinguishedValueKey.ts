@@ -3,6 +3,7 @@ import {
     ASN1UniversalType,
     ASN1Element,
     ASN1TagClass,
+    DERElement,
     packBits,
 } from "@wildboar/asn1";
 import { prepString, directoryStringToString } from "@wildboar/x500";
@@ -130,8 +131,10 @@ function getDistinguishedValueKey (type_: AttributeType, value: ASN1Element): st
     }
 
     if (type_.isEqualTo(facsimileTelephoneNumber["&id"])) {
-        const tel = _decodeSequence(value)[0].printableString;
-        return tel?.replaceAll("-", "");
+        const firstComponent = new DERElement();
+        firstComponent.fromBytes(value.value, true);
+        const tel = firstComponent.printableString;
+        return tel?.replaceAll("-", "").replaceAll(" ", "");
     }
     if (type_.isEqualTo(uUIDPair["&id"])) {
         const seq = _decodeSequence(value);

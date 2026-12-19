@@ -3,6 +3,7 @@ import { prepString, directoryStringToString } from "@wildboar/x500";
 import {
     _decode_UnboundedDirectoryString,
     commonName,
+    facsimileTelephoneNumber,
     postalAddress,
 } from "@wildboar/x500/SelectedAttributeTypes";
 import { getDistinguishedValueKey } from "./getDistinguishedValueKey.js";
@@ -313,6 +314,24 @@ describe("getDistinguishedValueKey", () => {
         const k1 = getDistinguishedValueKey(postalAddress["&id"], v1);
         const k2 = getDistinguishedValueKey(postalAddress["&id"], v2);
         const k3 = getDistinguishedValueKey(postalAddress["&id"], v3);
+        expect(k1).to.equal(k2);
+        expect(k1).not.to.equal(k3);
+    });
+
+    it("compares two facsimile telephone number values correctly", () => {
+        const v1 = DERElement.fromSequence([
+            _encodePrintableString("+1 352-867 5309", DER),
+        ]);
+        const v2 = DERElement.fromSequence([
+            _encodePrintableString("+13528675309", DER),
+        ]);
+        const v3 = DERElement.fromSequence([
+            _encodePrintableString("+1 352-867 5308", DER),
+        ]);
+        const k1 = getDistinguishedValueKey(facsimileTelephoneNumber["&id"], v1);
+        const k2 = getDistinguishedValueKey(facsimileTelephoneNumber["&id"], v2);
+        const k3 = getDistinguishedValueKey(facsimileTelephoneNumber["&id"], v3);
+        expect(k1).to.equal("+13528675309");
         expect(k1).to.equal(k2);
         expect(k1).not.to.equal(k3);
     });

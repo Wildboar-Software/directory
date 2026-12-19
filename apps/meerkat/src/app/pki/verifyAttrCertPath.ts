@@ -30,7 +30,7 @@ import {
     ObjectDigestInfo_digestedObjectType_publicKeyCert,
     ObjectDigestInfo_digestedObjectType_publicKey,
 } from "@wildboar/x500/AttributeCertificateDefinitions";
-import { DER, _decodeSequence } from "@wildboar/asn1/functional";
+import { DER } from "@wildboar/asn1/functional";
 import { SubjectPublicKeyInfo, _encode_SubjectPublicKeyInfo } from "@wildboar/pki-stub";
 import { noAssertion } from "@wildboar/x500/AttributeCertificateDefinitions";
 import { Holder } from "@wildboar/pki-stub";
@@ -1084,8 +1084,9 @@ async function verifyAttrCert (
             if (el.fromBytes(acert.originalDER, true) !== acert.originalDER.length) {
                 throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
             }
-            const tbs = _decodeSequence(el)[0];
-            return tbs.toBytes();
+            const tbs = new DERElement();
+            const tbsLength = tbs.fromBytes(el.value, true);
+            return el.value.subarray(0, tbsLength);
         })()
         : _encode_TBSAttributeCertificate(acert.toBeSigned).toBytes();
 

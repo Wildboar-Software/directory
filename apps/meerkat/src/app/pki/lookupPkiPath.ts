@@ -85,7 +85,8 @@ function matchUndecodedCert(
             .filter((n): n is Name => !!n)
             .slice(0, 100); // 100 is a reasonable limit to prevent DoS attacks by large inputs.
 
-        const tbs = _decodeSequence(undecodedCert)[0];
+        const tbs = new DERElement();
+        tbs.fromBytes(undecodedCert.value, true);
         const tbsComponents = _decodeSequence(tbs);
         const hasVersion = tbsComponents[0].tagNumber === 0;
         const valueSerialNumber = tbsComponents[hasVersion ? 1 : 0].octetString;
@@ -109,10 +110,12 @@ function matchUndecodedCert(
         }
         const extensions = _decodeSequence(extensionsEl);
         for (const extension of extensions) {
-            const extnType = _decodeSequence(extension)[0]?.objectIdentifier;
-            if (!extnType) {
+            if (!extension.value.length) {
                 return false; // Malformed extension.
             }
+            const firstExtensionComponent = new DERElement();
+            firstExtensionComponent.fromBytes(extension.value, true);
+            const extnType = firstExtensionComponent.objectIdentifier;
             if (extnType.isEqualTo(subjectKeyIdentifier["&id"]!)) {
                 const ext = _decode_Extension(extension);
                 const extEl = new DERElement();
@@ -343,10 +346,14 @@ async function lookupPkiPathViaX500 (
                     Instead, we just drill down into the certificate serial
                     number without decoding full data structures. If there's a
                     match, we then check the issuer name, then decode fully. */
-                    const maybeIssuedToThisCA = _decodeSequence(value)[0];
+                    if (!value.value.length) {
+                        // There is no issuedToThisCA.
+                        continue;
+                    }
+                    const maybeIssuedToThisCA = new DERElement();
+                    maybeIssuedToThisCA.fromBytes(value.value, true);
                     if (
-                        !maybeIssuedToThisCA
-                        || maybeIssuedToThisCA.tagNumber !== 0
+                        maybeIssuedToThisCA.tagNumber !== 0
                         || maybeIssuedToThisCA.tagClass !== ASN1TagClass.context
                     ) {
                         // There is no issuedToThisCA.
