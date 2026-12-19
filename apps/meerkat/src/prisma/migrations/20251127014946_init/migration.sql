@@ -219,19 +219,6 @@ CREATE TABLE "Friendship" (
 );
 
 -- CreateTable
-CREATE TABLE "MatchingRuleUse" (
-    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "identifier" TEXT NOT NULL,
-    "name" TEXT,
-    "description" TEXT,
-    "obsolete" BOOLEAN NOT NULL DEFAULT false,
-    "information" TEXT NOT NULL,
-    "entry_id" INTEGER NOT NULL,
-    "created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "MatchingRuleUse_entry_id_fkey" FOREIGN KEY ("entry_id") REFERENCES "Entry" ("id") ON DELETE CASCADE ON UPDATE CASCADE
-);
-
--- CreateTable
 CREATE TABLE "AttributeTypeDescription" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     "identifier" TEXT NOT NULL,
@@ -547,9 +534,6 @@ CREATE UNIQUE INDEX "ContextUseRule_entry_id_attributeType_key" ON "ContextUseRu
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Friendship_entry_id_anchor_key" ON "Friendship"("entry_id", "anchor");
-
--- CreateIndex
-CREATE UNIQUE INDEX "MatchingRuleUse_entry_id_identifier_key" ON "MatchingRuleUse"("entry_id", "identifier");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "AttributeTypeDescription_entry_id_identifier_key" ON "AttributeTypeDescription"("entry_id", "identifier");
