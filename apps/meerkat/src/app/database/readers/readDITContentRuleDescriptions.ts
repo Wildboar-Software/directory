@@ -1,8 +1,9 @@
 import type { Context } from "../../types/index.js";
-import { ObjectIdentifier } from "@wildboar/asn1";
 import {
     DITContentRuleDescription,
+    dITContentRules,
 } from "@wildboar/x500/SchemaAdministration";
+import { attributeValueFromDB } from "../attributeValueFromDB.js";
 
 /**
  * @summary Load an entry's DITContentRuleDescriptions from the database
@@ -24,38 +25,20 @@ async function readDITContentRuleDescriptions (
     ctx: Readonly<Context>,
     entryId: number,
 ): Promise<DITContentRuleDescription[]> {
-    const results = await ctx.db.contentRule.findMany({
+    const results = await ctx.db.attributeValue.findMany({
         where: {
             entry_id: entryId,
+            type_oid: dITContentRules["&id"].toBytes(),
+        },
+        select: {
+            tag_class: true,
+            constructed: true,
+            tag_number: true,
+            content_octets: true,
         },
     });
     return results
-        .map((result) => new DITContentRuleDescription(
-            ObjectIdentifier.fromString(result.structural_class),
-            result.auxiliary_classes
-                ?.split(" ")
-                .map(ObjectIdentifier.fromString),
-            result.mandatory_attributes
-                ?.split(" ")
-                .map(ObjectIdentifier.fromString),
-            result.optional_attributes
-                ?.split(" ")
-                .map(ObjectIdentifier.fromString),
-            result.precluded_attributes
-                ?.split(" ")
-                .map(ObjectIdentifier.fromString),
-            result.name
-                ?.split("|")
-                .map((name) => ({
-                    uTF8String: name,
-                })),
-            result.description
-                ? {
-                    uTF8String: result.description,
-                }
-                : undefined,
-            result.obsolete,
-        ));
+        .map((result) => dITContentRules.decoderFor["&Type"]!(attributeValueFromDB(result)));
 }
 
 export default readDITContentRuleDescriptions;

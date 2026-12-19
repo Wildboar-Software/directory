@@ -128,7 +128,6 @@ model Entry {
   RDN                  DistinguishedValue[]
   EntryObjectClass     EntryObjectClass[]
   DITStructureRule     DITStructureRule[]
-  ContentRule          ContentRule[]
   ContextUseRule       ContextUseRule[]
   OperationalBinding   OperationalBinding[]
   PasswordHistory      PasswordHistory[]
@@ -361,36 +360,6 @@ model DITStructureRule {
   created_at             DateTime @default(now())
 
   @@unique([entry_id, ruleIdentifier])
-}
-
-// CONTENT-RULE ::= CLASS {
-//   &structuralClass          OBJECT-CLASS.&id UNIQUE,
-//   &Auxiliaries              OBJECT-CLASS OPTIONAL,
-//   &Mandatory                ATTRIBUTE OPTIONAL,
-//   &Optional                 ATTRIBUTE OPTIONAL,
-//   &Precluded                ATTRIBUTE OPTIONAL }
-// WITH SYNTAX {
-//   STRUCTURAL OBJECT-CLASS   &structuralClass
-//   [AUXILIARY OBJECT-CLASSES &Auxiliaries]
-//   [MUST CONTAIN             &Mandatory]
-//   [MAY CONTAIN              &Optional]
-//   [MUST-NOT CONTAIN         &Precluded] }
-// Also satisfies DITContentRuleDescription
-model ContentRule {
-  id                   Int      @id @default(autoincrement())
-  structural_class     String // OID
-  auxiliary_classes    String? // OIDs
-  mandatory_attributes String? // OIDs
-  optional_attributes  String? // OIDs
-  precluded_attributes String? // OIDs
-  name                 String?
-  description          String?
-  obsolete             Boolean  @default(false)
-  entry_id             Int
-  entry                Entry    @relation(fields: [entry_id], references: [id], onDelete: Cascade)
-  created_at           DateTime @default(now())
-
-  @@unique([entry_id, structural_class])
 }
 
 // DIT-CONTEXT-USE-RULE ::= CLASS {

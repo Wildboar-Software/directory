@@ -176,22 +176,6 @@ CREATE TABLE "DITStructureRule" (
 );
 
 -- CreateTable
-CREATE TABLE "ContentRule" (
-    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "structural_class" TEXT NOT NULL,
-    "auxiliary_classes" TEXT,
-    "mandatory_attributes" TEXT,
-    "optional_attributes" TEXT,
-    "precluded_attributes" TEXT,
-    "name" TEXT,
-    "description" TEXT,
-    "obsolete" BOOLEAN NOT NULL DEFAULT false,
-    "entry_id" INTEGER NOT NULL,
-    "created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "ContentRule_entry_id_fkey" FOREIGN KEY ("entry_id") REFERENCES "Entry" ("id") ON DELETE CASCADE ON UPDATE CASCADE
-);
-
--- CreateTable
 CREATE TABLE "ContextUseRule" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     "attributeType" TEXT NOT NULL,
@@ -506,9 +490,6 @@ CREATE UNIQUE INDEX "NameForm_entry_id_identifier_key" ON "NameForm"("entry_id",
 
 -- CreateIndex
 CREATE UNIQUE INDEX "DITStructureRule_entry_id_ruleIdentifier_key" ON "DITStructureRule"("entry_id", "ruleIdentifier");
-
--- CreateIndex
-CREATE UNIQUE INDEX "ContentRule_entry_id_structural_class_key" ON "ContentRule"("entry_id", "structural_class");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "ContextUseRule_entry_id_attributeType_key" ON "ContextUseRule"("entry_id", "attributeType");
