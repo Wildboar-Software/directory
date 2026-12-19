@@ -128,11 +128,6 @@ export type EntryObjectClass = Prisma.EntryObjectClassModel
  */
 export type EntryAttributeValuesIncomplete = Prisma.EntryAttributeValuesIncompleteModel
 /**
- * Model AltServer
- * 
- */
-export type AltServer = Prisma.AltServerModel
-/**
  * Model InstalledVersions
  * 
  */

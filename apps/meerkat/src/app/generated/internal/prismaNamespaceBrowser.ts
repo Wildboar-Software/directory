@@ -73,7 +73,6 @@ export const ModelName = {
   DistinguishedValue: 'DistinguishedValue',
   EntryObjectClass: 'EntryObjectClass',
   EntryAttributeValuesIncomplete: 'EntryAttributeValuesIncomplete',
-  AltServer: 'AltServer',
   InstalledVersions: 'InstalledVersions',
   EnqueuedSearchResult: 'EnqueuedSearchResult',
   EnqueuedListResult: 'EnqueuedListResult',
@@ -490,14 +489,6 @@ export const EntryAttributeValuesIncompleteScalarFieldEnum = {
 } as const
 
 export type EntryAttributeValuesIncompleteScalarFieldEnum = (typeof EntryAttributeValuesIncompleteScalarFieldEnum)[keyof typeof EntryAttributeValuesIncompleteScalarFieldEnum]
-
-
-export const AltServerScalarFieldEnum = {
-  id: 'id',
-  uri: 'uri'
-} as const
-
-export type AltServerScalarFieldEnum = (typeof AltServerScalarFieldEnum)[keyof typeof AltServerScalarFieldEnum]
 
 
 export const InstalledVersionsScalarFieldEnum = {
