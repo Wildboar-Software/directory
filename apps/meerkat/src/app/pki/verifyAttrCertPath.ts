@@ -485,7 +485,7 @@ function is_cert_holder (
                 }
                 const el = new DERElement();
                 if (el.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
-                    return VAC_HOLDER_MISMATCH; // Malformed extension: trailing data.
+                    return VAC_MALFORMED_EXTENSION; // Malformed extension: trailing data.
                 }
                 const sans = subjectAltName.decoderFor["&ExtnType"]!(el);
                 for (const san of sans) {
@@ -513,7 +513,7 @@ function is_cert_holder (
             }
             const el = new DERElement();
             if (el.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
-                return VAC_HOLDER_MISMATCH; // Malformed extension: trailing data.
+                return VAC_MALFORMED_EXTENSION; // Malformed extension: trailing data.
             }
             const sans = subjectAltName.decoderFor["&ExtnType"]!(el);
             for (const san of sans) {

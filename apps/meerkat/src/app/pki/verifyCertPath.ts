@@ -858,7 +858,7 @@ async function checkOCSP (
     }
     const aiaEl = new DERElement();
     if (aiaEl.fromBytes(ext.extnValue, true) !== ext.extnValue.length) {
-        return VCP_RETURN_OCSP_OTHER; // Malformed extension: trailing data.
+        return VCP_RETURN_MALFORMED; // Malformed extension: trailing data.
     }
     const aiaValue = authorityInfoAccess.decoderFor["&ExtnType"]!(aiaEl);
     const ocspEndpoints: GeneralName[] = aiaValue
