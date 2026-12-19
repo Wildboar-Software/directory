@@ -97,11 +97,6 @@ export type NameForm = Prisma.NameFormModel
  */
 export type DITStructureRule = Prisma.DITStructureRuleModel
 /**
- * Model ContextUseRule
- * 
- */
-export type ContextUseRule = Prisma.ContextUseRuleModel
-/**
  * Model AttributeTypeDescription
  * 
  */

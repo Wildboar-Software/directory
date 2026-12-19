@@ -1,11 +1,9 @@
 import type { Context } from "../../types/index.js";
-import { ObjectIdentifier } from "@wildboar/asn1";
 import {
     DITContextUseDescription,
+    dITContextUse,
 } from "@wildboar/x500/SchemaAdministration";
-import {
-    DITContextUseInformation,
-} from "@wildboar/x500/SchemaAdministration";
+import { attributeValueFromDB } from "../attributeValueFromDB.js";
 
 /**
  * @summary Load an entry's DITContextUseDescriptions from the database
@@ -27,34 +25,20 @@ async function readDITContextUseDescriptions (
     ctx: Readonly<Context>,
     entryId: number,
 ): Promise<DITContextUseDescription[]> {
-    const results = await ctx.db.contextUseRule.findMany({
+    const results = await ctx.db.attributeValue.findMany({
         where: {
             entry_id: entryId,
+            type_oid: dITContextUse["&id"].toBytes(),
+        },
+        select: {
+            tag_class: true,
+            constructed: true,
+            tag_number: true,
+            content_octets: true,
         },
     });
     return results
-        .map((result) => new DITContextUseDescription(
-            ObjectIdentifier.fromString(result.attributeType),
-            result.name
-                ?.split("|")
-                .map((name) => ({
-                    uTF8String: name,
-                })),
-            result.description
-                ? {
-                    uTF8String: result.description,
-                }
-                : undefined,
-            result.obsolete,
-            new DITContextUseInformation(
-                result.mandatory
-                    ?.split(" ")
-                    .map(ObjectIdentifier.fromString),
-                result.optional
-                    ?.split(" ")
-                    .map(ObjectIdentifier.fromString),
-            ),
-        ));
+        .map((result) => dITContextUse.decoderFor["&Type"]!(attributeValueFromDB(result)));
 }
 
 export default readDITContextUseDescriptions;
