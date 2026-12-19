@@ -20,7 +20,7 @@ import {
     Attribute,
 } from "@wildboar/x500/InformationFramework";
 import { groupByOID } from "@wildboar/x500";
-import { friends, subschema } from "@wildboar/x500/SchemaAdministration";
+import { dITContentRules, friends, subschema } from "@wildboar/x500/SchemaAdministration";
 import {
     ID_OC,
     ID_AEN,
@@ -37,6 +37,7 @@ import getEqualityNormalizer from "../x500/getEqualityNormalizer.js";
 import type { EntryCreateInput } from "../generated/models/Entry.js";
 import type { DistinguishedValueCreateWithoutEntryInput } from "../generated/models/DistinguishedValue.js";
 
+const ID_DIT_CONTENT_RULES: IndexableOID = dITContentRules["&id"].toString();
 const ID_FRIENDS: IndexableOID = friends["&id"].toString();
 const ID_SUBSCHEMA: IndexableOID = subschema["&id"].toString();
 
@@ -230,6 +231,11 @@ async function createDse (
                 : undefined,
             subentry: (entryInit.subentry ?? isSubentry)
                 ? {
+                    ditContentRules: objectClassIndex.has(ID_SUBSCHEMA)
+                        ? (groupedAttrs.get(ID_DIT_CONTENT_RULES) ?? [])
+                            .flatMap((attr) => attr.values)
+                            .map((value) => dITContentRules.decoderFor["&Type"]!(value))
+                        : undefined,
                     friendships: objectClassIndex.has(ID_SUBSCHEMA)
                         ? (groupedAttrs.get(ID_FRIENDS) ?? [])
                             .flatMap((attr) => attr.values)

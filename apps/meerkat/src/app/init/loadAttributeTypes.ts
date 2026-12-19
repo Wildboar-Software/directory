@@ -24,7 +24,6 @@ import contextTypesDriver from "../database/drivers/contextTypes.js";
 import createTimestampDriver from "../database/drivers/createTimestamp.js";
 import creatorsNameDriver from "../database/drivers/creatorsName.js";
 import ditBridgeKnowledgeDriver from "../database/drivers/ditBridgeKnowledge.js";
-import dITContentRulesDriver from "../database/drivers/dITContentRules.js";
 import dITContextUseDriver from "../database/drivers/dITContextUse.js";
 import dITStructureRulesDriver from "../database/drivers/dITStructureRules.js";
 import dseTypeDriver from "../database/drivers/dseType.js";
@@ -5089,7 +5088,6 @@ async function loadAttributeTypes (ctx: Context): Promise<void> {
     ctx.attributeTypes.get(x500at.createTimestamp["&id"].toString())!.driver = createTimestampDriver;
     ctx.attributeTypes.get(x500at.creatorsName["&id"].toString())!.driver = creatorsNameDriver;
     ctx.attributeTypes.get(x500at.ditBridgeKnowledge["&id"].toString())!.driver = ditBridgeKnowledgeDriver;
-    ctx.attributeTypes.get(x500at.dITContentRules["&id"].toString())!.driver = dITContentRulesDriver;
     ctx.attributeTypes.get(x500at.dITContextUse["&id"].toString())!.driver = dITContextUseDriver;
     ctx.attributeTypes.get(x500at.dITStructureRules["&id"].toString())!.driver = dITStructureRulesDriver;
     ctx.attributeTypes.get(dynamicSubtrees["&id"].toString())!.driver = dynamicSubtreesDriver;

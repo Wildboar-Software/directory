@@ -545,7 +545,6 @@ export type EntryWhereInput = {
   RDN?: Prisma.DistinguishedValueListRelationFilter
   EntryObjectClass?: Prisma.EntryObjectClassListRelationFilter
   DITStructureRule?: Prisma.DITStructureRuleListRelationFilter
-  ContentRule?: Prisma.ContentRuleListRelationFilter
   ContextUseRule?: Prisma.ContextUseRuleListRelationFilter
   OperationalBinding?: Prisma.OperationalBindingListRelationFilter
   PasswordHistory?: Prisma.PasswordHistoryListRelationFilter
@@ -618,7 +617,6 @@ export type EntryOrderByWithRelationInput = {
   RDN?: Prisma.DistinguishedValueOrderByRelationAggregateInput
   EntryObjectClass?: Prisma.EntryObjectClassOrderByRelationAggregateInput
   DITStructureRule?: Prisma.DITStructureRuleOrderByRelationAggregateInput
-  ContentRule?: Prisma.ContentRuleOrderByRelationAggregateInput
   ContextUseRule?: Prisma.ContextUseRuleOrderByRelationAggregateInput
   OperationalBinding?: Prisma.OperationalBindingOrderByRelationAggregateInput
   PasswordHistory?: Prisma.PasswordHistoryOrderByRelationAggregateInput
@@ -694,7 +692,6 @@ export type EntryWhereUniqueInput = Prisma.AtLeast<{
   RDN?: Prisma.DistinguishedValueListRelationFilter
   EntryObjectClass?: Prisma.EntryObjectClassListRelationFilter
   DITStructureRule?: Prisma.DITStructureRuleListRelationFilter
-  ContentRule?: Prisma.ContentRuleListRelationFilter
   ContextUseRule?: Prisma.ContextUseRuleListRelationFilter
   OperationalBinding?: Prisma.OperationalBindingListRelationFilter
   PasswordHistory?: Prisma.PasswordHistoryListRelationFilter
@@ -866,7 +863,6 @@ export type EntryCreateInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -935,7 +931,6 @@ export type EntryUncheckedCreateInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -1003,7 +998,6 @@ export type EntryUpdateInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -1072,7 +1066,6 @@ export type EntryUncheckedUpdateInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -1755,20 +1748,6 @@ export type EntryUpdateOneRequiredWithoutDITStructureRuleNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EntryUpdateToOneWithWhereWithoutDITStructureRuleInput, Prisma.EntryUpdateWithoutDITStructureRuleInput>, Prisma.EntryUncheckedUpdateWithoutDITStructureRuleInput>
 }
 
-export type EntryCreateNestedOneWithoutContentRuleInput = {
-  create?: Prisma.XOR<Prisma.EntryCreateWithoutContentRuleInput, Prisma.EntryUncheckedCreateWithoutContentRuleInput>
-  connectOrCreate?: Prisma.EntryCreateOrConnectWithoutContentRuleInput
-  connect?: Prisma.EntryWhereUniqueInput
-}
-
-export type EntryUpdateOneRequiredWithoutContentRuleNestedInput = {
-  create?: Prisma.XOR<Prisma.EntryCreateWithoutContentRuleInput, Prisma.EntryUncheckedCreateWithoutContentRuleInput>
-  connectOrCreate?: Prisma.EntryCreateOrConnectWithoutContentRuleInput
-  upsert?: Prisma.EntryUpsertWithoutContentRuleInput
-  connect?: Prisma.EntryWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.EntryUpdateToOneWithWhereWithoutContentRuleInput, Prisma.EntryUpdateWithoutContentRuleInput>, Prisma.EntryUncheckedUpdateWithoutContentRuleInput>
-}
-
 export type EntryCreateNestedOneWithoutContextUseRuleInput = {
   create?: Prisma.XOR<Prisma.EntryCreateWithoutContextUseRuleInput, Prisma.EntryUncheckedCreateWithoutContextUseRuleInput>
   connectOrCreate?: Prisma.EntryCreateOrConnectWithoutContextUseRuleInput
@@ -1974,7 +1953,6 @@ export type EntryCreateWithoutSubordinatesInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -2042,7 +2020,6 @@ export type EntryUncheckedCreateWithoutSubordinatesInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -2114,7 +2091,6 @@ export type EntryCreateWithoutHierarchicalChildrenInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -2182,7 +2158,6 @@ export type EntryUncheckedCreateWithoutHierarchicalChildrenInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -2255,7 +2230,6 @@ export type EntryCreateWithoutEntryInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -2323,7 +2297,6 @@ export type EntryUncheckedCreateWithoutEntryInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -2394,7 +2367,6 @@ export type EntryCreateWithoutAliasesInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -2462,7 +2434,6 @@ export type EntryUncheckedCreateWithoutAliasesInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -2534,7 +2505,6 @@ export type EntryCreateWithoutAliased_entryInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -2602,7 +2572,6 @@ export type EntryUncheckedCreateWithoutAliased_entryInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -2678,7 +2647,6 @@ export type EntryCreateWithoutImmediate_superiorInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -2746,7 +2714,6 @@ export type EntryUncheckedCreateWithoutImmediate_superiorInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -2822,7 +2789,6 @@ export type EntryCreateWithoutHierarchyParentInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -2890,7 +2856,6 @@ export type EntryUncheckedCreateWithoutHierarchyParentInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -2966,7 +2931,6 @@ export type EntryCreateWithoutHierarchyTopInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -3034,7 +2998,6 @@ export type EntryUncheckedCreateWithoutHierarchyTopInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -3121,7 +3084,6 @@ export type EntryUpdateWithoutSubordinatesInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -3189,7 +3151,6 @@ export type EntryUncheckedUpdateWithoutSubordinatesInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -3267,7 +3228,6 @@ export type EntryUpdateWithoutHierarchicalChildrenInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -3335,7 +3295,6 @@ export type EntryUncheckedUpdateWithoutHierarchicalChildrenInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -3414,7 +3373,6 @@ export type EntryUpdateWithoutEntryInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -3482,7 +3440,6 @@ export type EntryUncheckedUpdateWithoutEntryInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -3559,7 +3516,6 @@ export type EntryUpdateWithoutAliasesInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -3627,7 +3583,6 @@ export type EntryUncheckedUpdateWithoutAliasesInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -3809,7 +3764,6 @@ export type EntryCreateWithoutPasswordInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -3877,7 +3831,6 @@ export type EntryUncheckedCreateWithoutPasswordInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -3960,7 +3913,6 @@ export type EntryUpdateWithoutPasswordInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -4028,7 +3980,6 @@ export type EntryUncheckedUpdateWithoutPasswordInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -4096,7 +4047,6 @@ export type EntryCreateWithoutPasswordHistoryInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   Entry?: Prisma.EntryCreateNestedManyWithoutHierarchyTopInput
@@ -4164,7 +4114,6 @@ export type EntryUncheckedCreateWithoutPasswordHistoryInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   Entry?: Prisma.EntryUncheckedCreateNestedManyWithoutHierarchyTopInput
@@ -4247,7 +4196,6 @@ export type EntryUpdateWithoutPasswordHistoryInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   Entry?: Prisma.EntryUpdateManyWithoutHierarchyTopNestedInput
@@ -4315,7 +4263,6 @@ export type EntryUncheckedUpdateWithoutPasswordHistoryInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   Entry?: Prisma.EntryUncheckedUpdateManyWithoutHierarchyTopNestedInput
@@ -4381,7 +4328,6 @@ export type EntryCreateWithoutAttributeValueInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -4449,7 +4395,6 @@ export type EntryUncheckedCreateWithoutAttributeValueInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -4532,7 +4477,6 @@ export type EntryUpdateWithoutAttributeValueInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -4600,7 +4544,6 @@ export type EntryUncheckedUpdateWithoutAttributeValueInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -4667,7 +4610,6 @@ export type EntryCreateWithoutAccessPointInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -4735,7 +4677,6 @@ export type EntryUncheckedCreateWithoutAccessPointInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -4818,7 +4759,6 @@ export type EntryUpdateWithoutAccessPointInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -4886,7 +4826,6 @@ export type EntryUncheckedUpdateWithoutAccessPointInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -4954,7 +4893,6 @@ export type EntryCreateWithoutNameFormInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -5022,7 +4960,6 @@ export type EntryUncheckedCreateWithoutNameFormInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -5105,7 +5042,6 @@ export type EntryUpdateWithoutNameFormInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -5173,7 +5109,6 @@ export type EntryUncheckedUpdateWithoutNameFormInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -5239,7 +5174,6 @@ export type EntryCreateWithoutDITStructureRuleInput = {
   Password?: Prisma.PasswordCreateNestedManyWithoutEntryInput
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -5307,7 +5241,6 @@ export type EntryUncheckedCreateWithoutDITStructureRuleInput = {
   Password?: Prisma.PasswordUncheckedCreateNestedManyWithoutEntryInput
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -5390,7 +5323,6 @@ export type EntryUpdateWithoutDITStructureRuleInput = {
   Password?: Prisma.PasswordUpdateManyWithoutEntryNestedInput
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -5458,293 +5390,6 @@ export type EntryUncheckedUpdateWithoutDITStructureRuleInput = {
   Password?: Prisma.PasswordUncheckedUpdateManyWithoutEntryNestedInput
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
-  OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
-  PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
-  Entry?: Prisma.EntryUncheckedUpdateManyWithoutHierarchyTopNestedInput
-  EnqueuedSearchResult?: Prisma.EnqueuedSearchResultUncheckedUpdateManyWithoutEntryNestedInput
-  EnqueuedListResult?: Prisma.EnqueuedListResultUncheckedUpdateManyWithoutEntryNestedInput
-  EntryAttributeValuesIncomplete?: Prisma.EntryAttributeValuesIncompleteUncheckedUpdateManyWithoutEntryNestedInput
-  AttributeTypeDescription?: Prisma.AttributeTypeDescriptionUncheckedUpdateManyWithoutEntryNestedInput
-  ObjectClassDescription?: Prisma.ObjectClassDescriptionUncheckedUpdateManyWithoutEntryNestedInput
-  NameForm?: Prisma.NameFormUncheckedUpdateManyWithoutEntryNestedInput
-  ContextDescription?: Prisma.ContextDescriptionUncheckedUpdateManyWithoutEntryNestedInput
-}
-
-export type EntryCreateWithoutContentRuleInput = {
-  entryUUID?: string | null
-  dseUUID?: string
-  materialized_path: string
-  glue?: boolean
-  cp?: boolean
-  entry?: boolean
-  alias?: boolean
-  subr?: boolean
-  nssr?: boolean
-  xr?: boolean
-  admPoint?: boolean
-  subentry?: boolean
-  shadow?: boolean
-  immSupr?: boolean
-  rhob?: boolean
-  sa?: boolean
-  dsSubentry?: boolean
-  createTimestamp: Date | string
-  modifyTimestamp: Date | string
-  deleteTimestamp?: Date | string | null
-  creatorsName?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  modifiersName?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  expiresTimestamp?: Date | string | null
-  modifyNameTimestamp?: Date | string | null
-  previousName?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  governingStructureRule?: number | null
-  structuralObjectClass?: string | null
-  subordinate_completeness?: boolean | null
-  attribute_completeness?: boolean | null
-  lastShadowUpdate?: Date | string | null
-  keep_children_in_database?: boolean
-  may_add_top_level_dse?: boolean
-  hierarchyParentDN?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  hierarchyParentStr?: string | null
-  hierarchyTopDN?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  hierarchyTopStr?: string | null
-  hierarchyPath?: string | null
-  hierarchyLevel?: number | null
-  aliased_entry_name?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  otherData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  immediate_superior?: Prisma.EntryCreateNestedOneWithoutSubordinatesInput
-  hierarchyParent?: Prisma.EntryCreateNestedOneWithoutHierarchicalChildrenInput
-  hierarchyTop?: Prisma.EntryCreateNestedOneWithoutEntryInput
-  aliased_entry?: Prisma.EntryCreateNestedOneWithoutAliasesInput
-  aliases?: Prisma.EntryCreateNestedManyWithoutAliased_entryInput
-  subordinates?: Prisma.EntryCreateNestedManyWithoutImmediate_superiorInput
-  hierarchicalChildren?: Prisma.EntryCreateNestedManyWithoutHierarchyParentInput
-  AttributeValue?: Prisma.AttributeValueCreateNestedManyWithoutEntryInput
-  AccessPoint?: Prisma.AccessPointCreateNestedManyWithoutEntryInput
-  Password?: Prisma.PasswordCreateNestedManyWithoutEntryInput
-  RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
-  EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
-  DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
-  OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
-  PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
-  Entry?: Prisma.EntryCreateNestedManyWithoutHierarchyTopInput
-  EnqueuedSearchResult?: Prisma.EnqueuedSearchResultCreateNestedManyWithoutEntryInput
-  EnqueuedListResult?: Prisma.EnqueuedListResultCreateNestedManyWithoutEntryInput
-  EntryAttributeValuesIncomplete?: Prisma.EntryAttributeValuesIncompleteCreateNestedManyWithoutEntryInput
-  AttributeTypeDescription?: Prisma.AttributeTypeDescriptionCreateNestedManyWithoutEntryInput
-  ObjectClassDescription?: Prisma.ObjectClassDescriptionCreateNestedManyWithoutEntryInput
-  NameForm?: Prisma.NameFormCreateNestedManyWithoutEntryInput
-  ContextDescription?: Prisma.ContextDescriptionCreateNestedManyWithoutEntryInput
-}
-
-export type EntryUncheckedCreateWithoutContentRuleInput = {
-  id?: number
-  entryUUID?: string | null
-  dseUUID?: string
-  materialized_path: string
-  immediate_superior_id?: number | null
-  glue?: boolean
-  cp?: boolean
-  entry?: boolean
-  alias?: boolean
-  subr?: boolean
-  nssr?: boolean
-  xr?: boolean
-  admPoint?: boolean
-  subentry?: boolean
-  shadow?: boolean
-  immSupr?: boolean
-  rhob?: boolean
-  sa?: boolean
-  dsSubentry?: boolean
-  createTimestamp: Date | string
-  modifyTimestamp: Date | string
-  deleteTimestamp?: Date | string | null
-  creatorsName?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  modifiersName?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  expiresTimestamp?: Date | string | null
-  modifyNameTimestamp?: Date | string | null
-  previousName?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  governingStructureRule?: number | null
-  structuralObjectClass?: string | null
-  subordinate_completeness?: boolean | null
-  attribute_completeness?: boolean | null
-  lastShadowUpdate?: Date | string | null
-  keep_children_in_database?: boolean
-  may_add_top_level_dse?: boolean
-  hierarchyParent_id?: number | null
-  hierarchyParentDN?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  hierarchyParentStr?: string | null
-  hierarchyTop_id?: number | null
-  hierarchyTopDN?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  hierarchyTopStr?: string | null
-  hierarchyPath?: string | null
-  hierarchyLevel?: number | null
-  aliased_entry_name?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  aliased_entry_id?: number | null
-  otherData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  aliases?: Prisma.EntryUncheckedCreateNestedManyWithoutAliased_entryInput
-  subordinates?: Prisma.EntryUncheckedCreateNestedManyWithoutImmediate_superiorInput
-  hierarchicalChildren?: Prisma.EntryUncheckedCreateNestedManyWithoutHierarchyParentInput
-  AttributeValue?: Prisma.AttributeValueUncheckedCreateNestedManyWithoutEntryInput
-  AccessPoint?: Prisma.AccessPointUncheckedCreateNestedManyWithoutEntryInput
-  Password?: Prisma.PasswordUncheckedCreateNestedManyWithoutEntryInput
-  RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
-  EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
-  DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
-  OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
-  PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
-  Entry?: Prisma.EntryUncheckedCreateNestedManyWithoutHierarchyTopInput
-  EnqueuedSearchResult?: Prisma.EnqueuedSearchResultUncheckedCreateNestedManyWithoutEntryInput
-  EnqueuedListResult?: Prisma.EnqueuedListResultUncheckedCreateNestedManyWithoutEntryInput
-  EntryAttributeValuesIncomplete?: Prisma.EntryAttributeValuesIncompleteUncheckedCreateNestedManyWithoutEntryInput
-  AttributeTypeDescription?: Prisma.AttributeTypeDescriptionUncheckedCreateNestedManyWithoutEntryInput
-  ObjectClassDescription?: Prisma.ObjectClassDescriptionUncheckedCreateNestedManyWithoutEntryInput
-  NameForm?: Prisma.NameFormUncheckedCreateNestedManyWithoutEntryInput
-  ContextDescription?: Prisma.ContextDescriptionUncheckedCreateNestedManyWithoutEntryInput
-}
-
-export type EntryCreateOrConnectWithoutContentRuleInput = {
-  where: Prisma.EntryWhereUniqueInput
-  create: Prisma.XOR<Prisma.EntryCreateWithoutContentRuleInput, Prisma.EntryUncheckedCreateWithoutContentRuleInput>
-}
-
-export type EntryUpsertWithoutContentRuleInput = {
-  update: Prisma.XOR<Prisma.EntryUpdateWithoutContentRuleInput, Prisma.EntryUncheckedUpdateWithoutContentRuleInput>
-  create: Prisma.XOR<Prisma.EntryCreateWithoutContentRuleInput, Prisma.EntryUncheckedCreateWithoutContentRuleInput>
-  where?: Prisma.EntryWhereInput
-}
-
-export type EntryUpdateToOneWithWhereWithoutContentRuleInput = {
-  where?: Prisma.EntryWhereInput
-  data: Prisma.XOR<Prisma.EntryUpdateWithoutContentRuleInput, Prisma.EntryUncheckedUpdateWithoutContentRuleInput>
-}
-
-export type EntryUpdateWithoutContentRuleInput = {
-  entryUUID?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dseUUID?: Prisma.StringFieldUpdateOperationsInput | string
-  materialized_path?: Prisma.StringFieldUpdateOperationsInput | string
-  glue?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  cp?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  entry?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  alias?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  subr?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  nssr?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  xr?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  admPoint?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  subentry?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  shadow?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  immSupr?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  rhob?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  sa?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  dsSubentry?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createTimestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  modifyTimestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  deleteTimestamp?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  creatorsName?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  modifiersName?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  expiresTimestamp?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  modifyNameTimestamp?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  previousName?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  governingStructureRule?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  structuralObjectClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  subordinate_completeness?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
-  attribute_completeness?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
-  lastShadowUpdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  keep_children_in_database?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  may_add_top_level_dse?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hierarchyParentDN?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  hierarchyParentStr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  hierarchyTopDN?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  hierarchyTopStr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  hierarchyPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  hierarchyLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  aliased_entry_name?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  otherData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  immediate_superior?: Prisma.EntryUpdateOneWithoutSubordinatesNestedInput
-  hierarchyParent?: Prisma.EntryUpdateOneWithoutHierarchicalChildrenNestedInput
-  hierarchyTop?: Prisma.EntryUpdateOneWithoutEntryNestedInput
-  aliased_entry?: Prisma.EntryUpdateOneWithoutAliasesNestedInput
-  aliases?: Prisma.EntryUpdateManyWithoutAliased_entryNestedInput
-  subordinates?: Prisma.EntryUpdateManyWithoutImmediate_superiorNestedInput
-  hierarchicalChildren?: Prisma.EntryUpdateManyWithoutHierarchyParentNestedInput
-  AttributeValue?: Prisma.AttributeValueUpdateManyWithoutEntryNestedInput
-  AccessPoint?: Prisma.AccessPointUpdateManyWithoutEntryNestedInput
-  Password?: Prisma.PasswordUpdateManyWithoutEntryNestedInput
-  RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
-  EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
-  DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
-  OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
-  PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
-  Entry?: Prisma.EntryUpdateManyWithoutHierarchyTopNestedInput
-  EnqueuedSearchResult?: Prisma.EnqueuedSearchResultUpdateManyWithoutEntryNestedInput
-  EnqueuedListResult?: Prisma.EnqueuedListResultUpdateManyWithoutEntryNestedInput
-  EntryAttributeValuesIncomplete?: Prisma.EntryAttributeValuesIncompleteUpdateManyWithoutEntryNestedInput
-  AttributeTypeDescription?: Prisma.AttributeTypeDescriptionUpdateManyWithoutEntryNestedInput
-  ObjectClassDescription?: Prisma.ObjectClassDescriptionUpdateManyWithoutEntryNestedInput
-  NameForm?: Prisma.NameFormUpdateManyWithoutEntryNestedInput
-  ContextDescription?: Prisma.ContextDescriptionUpdateManyWithoutEntryNestedInput
-}
-
-export type EntryUncheckedUpdateWithoutContentRuleInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  entryUUID?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dseUUID?: Prisma.StringFieldUpdateOperationsInput | string
-  materialized_path?: Prisma.StringFieldUpdateOperationsInput | string
-  immediate_superior_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  glue?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  cp?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  entry?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  alias?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  subr?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  nssr?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  xr?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  admPoint?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  subentry?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  shadow?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  immSupr?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  rhob?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  sa?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  dsSubentry?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createTimestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  modifyTimestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  deleteTimestamp?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  creatorsName?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  modifiersName?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  expiresTimestamp?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  modifyNameTimestamp?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  previousName?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  governingStructureRule?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  structuralObjectClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  subordinate_completeness?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
-  attribute_completeness?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
-  lastShadowUpdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  keep_children_in_database?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  may_add_top_level_dse?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hierarchyParent_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  hierarchyParentDN?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  hierarchyParentStr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  hierarchyTop_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  hierarchyTopDN?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  hierarchyTopStr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  hierarchyPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  hierarchyLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  aliased_entry_name?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  aliased_entry_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  otherData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  aliases?: Prisma.EntryUncheckedUpdateManyWithoutAliased_entryNestedInput
-  subordinates?: Prisma.EntryUncheckedUpdateManyWithoutImmediate_superiorNestedInput
-  hierarchicalChildren?: Prisma.EntryUncheckedUpdateManyWithoutHierarchyParentNestedInput
-  AttributeValue?: Prisma.AttributeValueUncheckedUpdateManyWithoutEntryNestedInput
-  AccessPoint?: Prisma.AccessPointUncheckedUpdateManyWithoutEntryNestedInput
-  Password?: Prisma.PasswordUncheckedUpdateManyWithoutEntryNestedInput
-  RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
-  EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
-  DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -5812,7 +5457,6 @@ export type EntryCreateWithoutContextUseRuleInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
   Entry?: Prisma.EntryCreateNestedManyWithoutHierarchyTopInput
@@ -5880,7 +5524,6 @@ export type EntryUncheckedCreateWithoutContextUseRuleInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
   Entry?: Prisma.EntryUncheckedCreateNestedManyWithoutHierarchyTopInput
@@ -5963,7 +5606,6 @@ export type EntryUpdateWithoutContextUseRuleInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
   Entry?: Prisma.EntryUpdateManyWithoutHierarchyTopNestedInput
@@ -6031,7 +5673,6 @@ export type EntryUncheckedUpdateWithoutContextUseRuleInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
   Entry?: Prisma.EntryUncheckedUpdateManyWithoutHierarchyTopNestedInput
@@ -6098,7 +5739,6 @@ export type EntryCreateWithoutAttributeTypeDescriptionInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -6166,7 +5806,6 @@ export type EntryUncheckedCreateWithoutAttributeTypeDescriptionInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -6249,7 +5888,6 @@ export type EntryUpdateWithoutAttributeTypeDescriptionInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -6317,7 +5955,6 @@ export type EntryUncheckedUpdateWithoutAttributeTypeDescriptionInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -6384,7 +6021,6 @@ export type EntryCreateWithoutObjectClassDescriptionInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -6452,7 +6088,6 @@ export type EntryUncheckedCreateWithoutObjectClassDescriptionInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -6535,7 +6170,6 @@ export type EntryUpdateWithoutObjectClassDescriptionInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -6603,7 +6237,6 @@ export type EntryUncheckedUpdateWithoutObjectClassDescriptionInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -6670,7 +6303,6 @@ export type EntryCreateWithoutContextDescriptionInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -6738,7 +6370,6 @@ export type EntryUncheckedCreateWithoutContextDescriptionInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -6821,7 +6452,6 @@ export type EntryUpdateWithoutContextDescriptionInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -6889,7 +6519,6 @@ export type EntryUncheckedUpdateWithoutContextDescriptionInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -6956,7 +6585,6 @@ export type EntryCreateWithoutOperationalBindingInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
   Entry?: Prisma.EntryCreateNestedManyWithoutHierarchyTopInput
@@ -7024,7 +6652,6 @@ export type EntryUncheckedCreateWithoutOperationalBindingInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
   Entry?: Prisma.EntryUncheckedCreateNestedManyWithoutHierarchyTopInput
@@ -7107,7 +6734,6 @@ export type EntryUpdateWithoutOperationalBindingInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
   Entry?: Prisma.EntryUpdateManyWithoutHierarchyTopNestedInput
@@ -7175,7 +6801,6 @@ export type EntryUncheckedUpdateWithoutOperationalBindingInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
   Entry?: Prisma.EntryUncheckedUpdateManyWithoutHierarchyTopNestedInput
@@ -7241,7 +6866,6 @@ export type EntryCreateWithoutRDNInput = {
   Password?: Prisma.PasswordCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -7309,7 +6933,6 @@ export type EntryUncheckedCreateWithoutRDNInput = {
   Password?: Prisma.PasswordUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -7392,7 +7015,6 @@ export type EntryUpdateWithoutRDNInput = {
   Password?: Prisma.PasswordUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -7460,7 +7082,6 @@ export type EntryUncheckedUpdateWithoutRDNInput = {
   Password?: Prisma.PasswordUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -7527,7 +7148,6 @@ export type EntryCreateWithoutEntryObjectClassInput = {
   Password?: Prisma.PasswordCreateNestedManyWithoutEntryInput
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -7595,7 +7215,6 @@ export type EntryUncheckedCreateWithoutEntryObjectClassInput = {
   Password?: Prisma.PasswordUncheckedCreateNestedManyWithoutEntryInput
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -7678,7 +7297,6 @@ export type EntryUpdateWithoutEntryObjectClassInput = {
   Password?: Prisma.PasswordUpdateManyWithoutEntryNestedInput
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -7746,7 +7364,6 @@ export type EntryUncheckedUpdateWithoutEntryObjectClassInput = {
   Password?: Prisma.PasswordUncheckedUpdateManyWithoutEntryNestedInput
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -7814,7 +7431,6 @@ export type EntryCreateWithoutEntryAttributeValuesIncompleteInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -7882,7 +7498,6 @@ export type EntryUncheckedCreateWithoutEntryAttributeValuesIncompleteInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -7965,7 +7580,6 @@ export type EntryUpdateWithoutEntryAttributeValuesIncompleteInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -8033,7 +7647,6 @@ export type EntryUncheckedUpdateWithoutEntryAttributeValuesIncompleteInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -8100,7 +7713,6 @@ export type EntryCreateWithoutEnqueuedSearchResultInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -8168,7 +7780,6 @@ export type EntryUncheckedCreateWithoutEnqueuedSearchResultInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -8251,7 +7862,6 @@ export type EntryUpdateWithoutEnqueuedSearchResultInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -8319,7 +7929,6 @@ export type EntryUncheckedUpdateWithoutEnqueuedSearchResultInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -8386,7 +7995,6 @@ export type EntryCreateWithoutEnqueuedListResultInput = {
   RDN?: Prisma.DistinguishedValueCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryCreateNestedManyWithoutEntryInput
@@ -8454,7 +8062,6 @@ export type EntryUncheckedCreateWithoutEnqueuedListResultInput = {
   RDN?: Prisma.DistinguishedValueUncheckedCreateNestedManyWithoutEntryInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedCreateNestedManyWithoutEntryInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedCreateNestedManyWithoutEntryInput
-  ContentRule?: Prisma.ContentRuleUncheckedCreateNestedManyWithoutEntryInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedCreateNestedManyWithoutEntryInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedCreateNestedManyWithoutEntryInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedCreateNestedManyWithoutEntryInput
@@ -8537,7 +8144,6 @@ export type EntryUpdateWithoutEnqueuedListResultInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -8605,7 +8211,6 @@ export type EntryUncheckedUpdateWithoutEnqueuedListResultInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -8859,7 +8464,6 @@ export type EntryUpdateWithoutAliased_entryInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -8927,7 +8531,6 @@ export type EntryUncheckedUpdateWithoutAliased_entryInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -9041,7 +8644,6 @@ export type EntryUpdateWithoutImmediate_superiorInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -9109,7 +8711,6 @@ export type EntryUncheckedUpdateWithoutImmediate_superiorInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -9223,7 +8824,6 @@ export type EntryUpdateWithoutHierarchyParentInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -9291,7 +8891,6 @@ export type EntryUncheckedUpdateWithoutHierarchyParentInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -9405,7 +9004,6 @@ export type EntryUpdateWithoutHierarchyTopInput = {
   RDN?: Prisma.DistinguishedValueUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUpdateManyWithoutEntryNestedInput
@@ -9473,7 +9071,6 @@ export type EntryUncheckedUpdateWithoutHierarchyTopInput = {
   RDN?: Prisma.DistinguishedValueUncheckedUpdateManyWithoutEntryNestedInput
   EntryObjectClass?: Prisma.EntryObjectClassUncheckedUpdateManyWithoutEntryNestedInput
   DITStructureRule?: Prisma.DITStructureRuleUncheckedUpdateManyWithoutEntryNestedInput
-  ContentRule?: Prisma.ContentRuleUncheckedUpdateManyWithoutEntryNestedInput
   ContextUseRule?: Prisma.ContextUseRuleUncheckedUpdateManyWithoutEntryNestedInput
   OperationalBinding?: Prisma.OperationalBindingUncheckedUpdateManyWithoutEntryNestedInput
   PasswordHistory?: Prisma.PasswordHistoryUncheckedUpdateManyWithoutEntryNestedInput
@@ -9549,7 +9146,6 @@ export type EntryCountOutputType = {
   RDN: number
   EntryObjectClass: number
   DITStructureRule: number
-  ContentRule: number
   ContextUseRule: number
   OperationalBinding: number
   PasswordHistory: number
@@ -9573,7 +9169,6 @@ export type EntryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   RDN?: boolean | EntryCountOutputTypeCountRDNArgs
   EntryObjectClass?: boolean | EntryCountOutputTypeCountEntryObjectClassArgs
   DITStructureRule?: boolean | EntryCountOutputTypeCountDITStructureRuleArgs
-  ContentRule?: boolean | EntryCountOutputTypeCountContentRuleArgs
   ContextUseRule?: boolean | EntryCountOutputTypeCountContextUseRuleArgs
   OperationalBinding?: boolean | EntryCountOutputTypeCountOperationalBindingArgs
   PasswordHistory?: boolean | EntryCountOutputTypeCountPasswordHistoryArgs
@@ -9658,13 +9253,6 @@ export type EntryCountOutputTypeCountEntryObjectClassArgs<ExtArgs extends runtim
  */
 export type EntryCountOutputTypeCountDITStructureRuleArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.DITStructureRuleWhereInput
-}
-
-/**
- * EntryCountOutputType without action
- */
-export type EntryCountOutputTypeCountContentRuleArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ContentRuleWhereInput
 }
 
 /**
@@ -9804,7 +9392,6 @@ export type EntrySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   RDN?: boolean | Prisma.Entry$RDNArgs<ExtArgs>
   EntryObjectClass?: boolean | Prisma.Entry$EntryObjectClassArgs<ExtArgs>
   DITStructureRule?: boolean | Prisma.Entry$DITStructureRuleArgs<ExtArgs>
-  ContentRule?: boolean | Prisma.Entry$ContentRuleArgs<ExtArgs>
   ContextUseRule?: boolean | Prisma.Entry$ContextUseRuleArgs<ExtArgs>
   OperationalBinding?: boolean | Prisma.Entry$OperationalBindingArgs<ExtArgs>
   PasswordHistory?: boolean | Prisma.Entry$PasswordHistoryArgs<ExtArgs>
@@ -9986,7 +9573,6 @@ export type EntryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   RDN?: boolean | Prisma.Entry$RDNArgs<ExtArgs>
   EntryObjectClass?: boolean | Prisma.Entry$EntryObjectClassArgs<ExtArgs>
   DITStructureRule?: boolean | Prisma.Entry$DITStructureRuleArgs<ExtArgs>
-  ContentRule?: boolean | Prisma.Entry$ContentRuleArgs<ExtArgs>
   ContextUseRule?: boolean | Prisma.Entry$ContextUseRuleArgs<ExtArgs>
   OperationalBinding?: boolean | Prisma.Entry$OperationalBindingArgs<ExtArgs>
   PasswordHistory?: boolean | Prisma.Entry$PasswordHistoryArgs<ExtArgs>
@@ -10029,7 +9615,6 @@ export type $EntryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     RDN: Prisma.$DistinguishedValuePayload<ExtArgs>[]
     EntryObjectClass: Prisma.$EntryObjectClassPayload<ExtArgs>[]
     DITStructureRule: Prisma.$DITStructureRulePayload<ExtArgs>[]
-    ContentRule: Prisma.$ContentRulePayload<ExtArgs>[]
     ContextUseRule: Prisma.$ContextUseRulePayload<ExtArgs>[]
     OperationalBinding: Prisma.$OperationalBindingPayload<ExtArgs>[]
     PasswordHistory: Prisma.$PasswordHistoryPayload<ExtArgs>[]
@@ -10495,7 +10080,6 @@ export interface Prisma__EntryClient<T, Null = never, ExtArgs extends runtime.Ty
   RDN<T extends Prisma.Entry$RDNArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Entry$RDNArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DistinguishedValuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   EntryObjectClass<T extends Prisma.Entry$EntryObjectClassArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Entry$EntryObjectClassArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EntryObjectClassPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   DITStructureRule<T extends Prisma.Entry$DITStructureRuleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Entry$DITStructureRuleArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DITStructureRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  ContentRule<T extends Prisma.Entry$ContentRuleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Entry$ContentRuleArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContentRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ContextUseRule<T extends Prisma.Entry$ContextUseRuleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Entry$ContextUseRuleArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContextUseRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   OperationalBinding<T extends Prisma.Entry$OperationalBindingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Entry$OperationalBindingArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OperationalBindingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   PasswordHistory<T extends Prisma.Entry$PasswordHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Entry$PasswordHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -11269,30 +10853,6 @@ export type Entry$DITStructureRuleArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.DITStructureRuleScalarFieldEnum | Prisma.DITStructureRuleScalarFieldEnum[]
-}
-
-/**
- * Entry.ContentRule
- */
-export type Entry$ContentRuleArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the ContentRule
-   */
-  select?: Prisma.ContentRuleSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the ContentRule
-   */
-  omit?: Prisma.ContentRuleOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ContentRuleInclude<ExtArgs> | null
-  where?: Prisma.ContentRuleWhereInput
-  orderBy?: Prisma.ContentRuleOrderByWithRelationInput | Prisma.ContentRuleOrderByWithRelationInput[]
-  cursor?: Prisma.ContentRuleWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.ContentRuleScalarFieldEnum | Prisma.ContentRuleScalarFieldEnum[]
 }
 
 /**

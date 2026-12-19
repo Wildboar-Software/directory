@@ -62,7 +62,6 @@ export const ModelName = {
   DitBridgeKnowledge: 'DitBridgeKnowledge',
   NameForm: 'NameForm',
   DITStructureRule: 'DITStructureRule',
-  ContentRule: 'ContentRule',
   ContextUseRule: 'ContextUseRule',
   AttributeTypeDescription: 'AttributeTypeDescription',
   ObjectClassDescription: 'ObjectClassDescription',
@@ -277,23 +276,6 @@ export const DITStructureRuleScalarFieldEnum = {
 } as const
 
 export type DITStructureRuleScalarFieldEnum = (typeof DITStructureRuleScalarFieldEnum)[keyof typeof DITStructureRuleScalarFieldEnum]
-
-
-export const ContentRuleScalarFieldEnum = {
-  id: 'id',
-  structural_class: 'structural_class',
-  auxiliary_classes: 'auxiliary_classes',
-  mandatory_attributes: 'mandatory_attributes',
-  optional_attributes: 'optional_attributes',
-  precluded_attributes: 'precluded_attributes',
-  name: 'name',
-  description: 'description',
-  obsolete: 'obsolete',
-  entry_id: 'entry_id',
-  created_at: 'created_at'
-} as const
-
-export type ContentRuleScalarFieldEnum = (typeof ContentRuleScalarFieldEnum)[keyof typeof ContentRuleScalarFieldEnum]
 
 
 export const ContextUseRuleScalarFieldEnum = {
