@@ -88,11 +88,6 @@ export type ContextUseRule = Prisma.ContextUseRuleModel
  */
 export type Friendship = Prisma.FriendshipModel
 /**
- * Model MatchingRuleUse
- * 
- */
-export type MatchingRuleUse = Prisma.MatchingRuleUseModel
-/**
  * Model AttributeTypeDescription
  * 
  */

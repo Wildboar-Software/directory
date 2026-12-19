@@ -122,7 +122,6 @@ model Entry {
 
   subordinates         Entry[]                @relation("superior")
   hierarchicalChildren Entry[]                @relation("parent")
-  MatchingRuleUse      MatchingRuleUse[]
   AttributeValue       AttributeValue[]
   AccessPoint          AccessPoint[]
   Password             Password[]
@@ -438,28 +437,6 @@ model Friendship {
   created_at  DateTime @default(now())
 
   @@unique([entry_id, anchor])
-}
-
-// MatchingRuleDescription ::= SEQUENCE {
-//   identifier        MATCHING-RULE.&id,
-//   name              SET SIZE (1..MAX) OF UnboundedDirectoryString OPTIONAL,
-//   description       UnboundedDirectoryString OPTIONAL,
-//   obsolete          BOOLEAN DEFAULT FALSE,
-//   information  [0]  UnboundedDirectoryString OPTIONAL,
-//                 -- describes the ASN.1 syntax
-//   ... }
-model MatchingRuleUse {
-  id          Int      @id @default(autoincrement())
-  identifier  String // OID
-  name        String?
-  description String?
-  obsolete    Boolean  @default(false)
-  information String // OIDs
-  entry_id    Int
-  entry       Entry    @relation(fields: [entry_id], references: [id], onDelete: Cascade)
-  created_at  DateTime @default(now())
-
-  @@unique([entry_id, identifier])
 }
 
 enum AttributeUsage {

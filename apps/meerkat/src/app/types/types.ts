@@ -51,7 +51,6 @@ import {
 import {
     DITStructureRuleDescription,
     DITContentRuleDescription,
-    MatchingRuleUseDescription,
     FriendsDescription,
     DITContextUseDescription,
 } from "@wildboar/x500/SchemaAdministration";
@@ -590,9 +589,6 @@ interface SubentryDSE {
 
     /** Values of the `ditContextUse` operational attribute */
     ditContextUse?: DITContextUseDescription[];
-
-    /** Values of the `matchingRuleUse` operational attribute */
-    matchingRuleUse?: MatchingRuleUseDescription[];
 
     /** Values of the `friendships` operational attribute */
     friendships?: FriendsDescription[];

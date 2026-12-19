@@ -34,7 +34,6 @@ import readDITContentRuleDescriptions from "./readers/readDITContentRuleDescript
 import readDITContextUseDescriptions from "./readers/readDITContextUseDescriptions.js";
 import readDITStructureRuleDescriptions from "./readers/readDITStructureRuleDescriptions.js";
 import readFriendsDescriptions from "./readers/readFriendsDescriptions.js";
-import readMatchingRuleUseDescriptions from "./readers/readMatchingRuleUseDescriptions.js";
 import {
     AttributeTypeAndValue,
 } from "@wildboar/x500/InformationFramework";
@@ -371,7 +370,6 @@ async function dseFromDatabaseEntry (
             ret.subentry.ditContentRules = await readDITContentRuleDescriptions(ctx, dbe.id);
             ret.subentry.ditContextUse = await readDITContextUseDescriptions(ctx, dbe.id);
             ret.subentry.friendships = await readFriendsDescriptions(ctx, dbe.id);
-            ret.subentry.matchingRuleUse = await readMatchingRuleUseDescriptions(ctx, dbe.id);
         }
         if (ret.objectClass.has(SUBENTRY_PWD)) {
             const pwd_attr = await ctx.db.attributeValue.findFirst({

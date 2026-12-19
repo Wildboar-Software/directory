@@ -44,7 +44,6 @@ import hierarchyParentDriver from "../database/drivers/hierarchyParent.js";
 import hierarchyTopDriver from "../database/drivers/hierarchyTop.js";
 import ldapSyntaxesDriver from "../database/drivers/ldapSyntaxes.js";
 import matchingRulesDriver from "../database/drivers/matchingRules.js";
-import matchingRuleUseDriver from "../database/drivers/matchingRuleUse.js";
 import modifiersNameDriver from "../database/drivers/modifiersName.js";
 import modifyTimestampDriver from "../database/drivers/modifyTimestamp.js";
 import myAccessPointDriver from "../database/drivers/myAccessPoint.js";
@@ -5112,7 +5111,6 @@ async function loadAttributeTypes (ctx: Context): Promise<void> {
     ctx.attributeTypes.get(x500at.hierarchyTop["&id"].toString())!.driver = hierarchyTopDriver;
     ctx.attributeTypes.get(x500at.ldapSyntaxes["&id"].toString())!.driver = ldapSyntaxesDriver;
     ctx.attributeTypes.get(x500at.matchingRules["&id"].toString())!.driver = matchingRulesDriver;
-    ctx.attributeTypes.get(x500at.matchingRuleUse["&id"].toString())!.driver = matchingRuleUseDriver;
     ctx.attributeTypes.get(x500at.modifiersName["&id"].toString())!.driver = modifiersNameDriver;
     ctx.attributeTypes.get(x500at.modifyTimestamp["&id"].toString())!.driver = modifyTimestampDriver;
     ctx.attributeTypes.get(x500at.myAccessPoint["&id"].toString())!.driver = myAccessPointDriver;
