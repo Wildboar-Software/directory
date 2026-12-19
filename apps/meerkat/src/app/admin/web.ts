@@ -225,6 +225,7 @@ import {
 } from "@wildboar/cms";
 import { PEMObject } from "@wildboar/pem";
 import { createCMSSignedData } from "../pki/createCMSSignedData.js";
+import { renderExtension } from "./printExtension.js";
 import { PkiPath } from "@wildboar/pki-stub";
 import { id_data } from "@wildboar/cms";
 import {
@@ -1718,7 +1719,10 @@ function renderAttributeCert (
         value: (tbs.extensions?.length ?? 0).toString(),
     });
 
-    // TODO: extensions
+    for (const ext of tbs.extensions ?? []) {
+        values.push(renderExtension(ctx, ext));
+    }
+
     return {
         values: values.map((v, i) => ({
             ...v,
