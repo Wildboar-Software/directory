@@ -59,7 +59,6 @@ export const ModelName = {
   ContextValue: 'ContextValue',
   AccessPoint: 'AccessPoint',
   NetworkServiceAccessPoint: 'NetworkServiceAccessPoint',
-  DitBridgeKnowledge: 'DitBridgeKnowledge',
   NameForm: 'NameForm',
   DITStructureRule: 'DITStructureRule',
   AttributeTypeDescription: 'AttributeTypeDescription',
@@ -233,15 +232,6 @@ export const NetworkServiceAccessPointScalarFieldEnum = {
 } as const
 
 export type NetworkServiceAccessPointScalarFieldEnum = (typeof NetworkServiceAccessPointScalarFieldEnum)[keyof typeof NetworkServiceAccessPointScalarFieldEnum]
-
-
-export const DitBridgeKnowledgeScalarFieldEnum = {
-  id: 'id',
-  domain_local_id: 'domain_local_id',
-  ber: 'ber'
-} as const
-
-export type DitBridgeKnowledgeScalarFieldEnum = (typeof DitBridgeKnowledgeScalarFieldEnum)[keyof typeof DitBridgeKnowledgeScalarFieldEnum]
 
 
 export const NameFormScalarFieldEnum = {

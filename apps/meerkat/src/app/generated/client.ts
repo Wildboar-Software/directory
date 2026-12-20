@@ -82,11 +82,6 @@ export type AccessPoint = Prisma.AccessPointModel
  */
 export type NetworkServiceAccessPoint = Prisma.NetworkServiceAccessPointModel
 /**
- * Model DitBridgeKnowledge
- * 
- */
-export type DitBridgeKnowledge = Prisma.DitBridgeKnowledgeModel
-/**
  * Model NameForm
  * 
  */

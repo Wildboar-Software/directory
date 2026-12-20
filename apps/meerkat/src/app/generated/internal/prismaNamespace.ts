@@ -405,7 +405,6 @@ export const ModelName = {
   ContextValue: 'ContextValue',
   AccessPoint: 'AccessPoint',
   NetworkServiceAccessPoint: 'NetworkServiceAccessPoint',
-  DitBridgeKnowledge: 'DitBridgeKnowledge',
   NameForm: 'NameForm',
   DITStructureRule: 'DITStructureRule',
   AttributeTypeDescription: 'AttributeTypeDescription',
@@ -438,7 +437,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "entry" | "password" | "passwordHistory" | "passwordDictionaryItem" | "attributeValue" | "contextValue" | "accessPoint" | "networkServiceAccessPoint" | "ditBridgeKnowledge" | "nameForm" | "dITStructureRule" | "attributeTypeDescription" | "objectClassDescription" | "contextDescription" | "operationalBinding" | "namedObjectIdentifier" | "distinguishedValue" | "entryObjectClass" | "entryAttributeValuesIncomplete" | "installedVersions" | "enqueuedSearchResult" | "enqueuedListResult" | "accessPointCredentials" | "postalCodesGazetteEntry" | "postalCodeBoundaryPoints" | "pendingShadowIncrementalStepRefresh"
+    modelProps: "entry" | "password" | "passwordHistory" | "passwordDictionaryItem" | "attributeValue" | "contextValue" | "accessPoint" | "networkServiceAccessPoint" | "nameForm" | "dITStructureRule" | "attributeTypeDescription" | "objectClassDescription" | "contextDescription" | "operationalBinding" | "namedObjectIdentifier" | "distinguishedValue" | "entryObjectClass" | "entryAttributeValuesIncomplete" | "installedVersions" | "enqueuedSearchResult" | "enqueuedListResult" | "accessPointCredentials" | "postalCodesGazetteEntry" | "postalCodeBoundaryPoints" | "pendingShadowIncrementalStepRefresh"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1031,80 +1030,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.NetworkServiceAccessPointCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.NetworkServiceAccessPointCountAggregateOutputType> | number
-        }
-      }
-    }
-    DitBridgeKnowledge: {
-      payload: Prisma.$DitBridgeKnowledgePayload<ExtArgs>
-      fields: Prisma.DitBridgeKnowledgeFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.DitBridgeKnowledgeFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DitBridgeKnowledgePayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.DitBridgeKnowledgeFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DitBridgeKnowledgePayload>
-        }
-        findFirst: {
-          args: Prisma.DitBridgeKnowledgeFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DitBridgeKnowledgePayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.DitBridgeKnowledgeFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DitBridgeKnowledgePayload>
-        }
-        findMany: {
-          args: Prisma.DitBridgeKnowledgeFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DitBridgeKnowledgePayload>[]
-        }
-        create: {
-          args: Prisma.DitBridgeKnowledgeCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DitBridgeKnowledgePayload>
-        }
-        createMany: {
-          args: Prisma.DitBridgeKnowledgeCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.DitBridgeKnowledgeCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DitBridgeKnowledgePayload>[]
-        }
-        delete: {
-          args: Prisma.DitBridgeKnowledgeDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DitBridgeKnowledgePayload>
-        }
-        update: {
-          args: Prisma.DitBridgeKnowledgeUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DitBridgeKnowledgePayload>
-        }
-        deleteMany: {
-          args: Prisma.DitBridgeKnowledgeDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.DitBridgeKnowledgeUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.DitBridgeKnowledgeUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DitBridgeKnowledgePayload>[]
-        }
-        upsert: {
-          args: Prisma.DitBridgeKnowledgeUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DitBridgeKnowledgePayload>
-        }
-        aggregate: {
-          args: Prisma.DitBridgeKnowledgeAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateDitBridgeKnowledge>
-        }
-        groupBy: {
-          args: Prisma.DitBridgeKnowledgeGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.DitBridgeKnowledgeGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.DitBridgeKnowledgeCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.DitBridgeKnowledgeCountAggregateOutputType> | number
         }
       }
     }
@@ -2545,15 +2470,6 @@ export const NetworkServiceAccessPointScalarFieldEnum = {
 export type NetworkServiceAccessPointScalarFieldEnum = (typeof NetworkServiceAccessPointScalarFieldEnum)[keyof typeof NetworkServiceAccessPointScalarFieldEnum]
 
 
-export const DitBridgeKnowledgeScalarFieldEnum = {
-  id: 'id',
-  domain_local_id: 'domain_local_id',
-  ber: 'ber'
-} as const
-
-export type DitBridgeKnowledgeScalarFieldEnum = (typeof DitBridgeKnowledgeScalarFieldEnum)[keyof typeof DitBridgeKnowledgeScalarFieldEnum]
-
-
 export const NameFormScalarFieldEnum = {
   id: 'id',
   namedObjectClass: 'namedObjectClass',
@@ -3163,7 +3079,6 @@ export type GlobalOmitConfig = {
   contextValue?: Prisma.ContextValueOmit
   accessPoint?: Prisma.AccessPointOmit
   networkServiceAccessPoint?: Prisma.NetworkServiceAccessPointOmit
-  ditBridgeKnowledge?: Prisma.DitBridgeKnowledgeOmit
   nameForm?: Prisma.NameFormOmit
   dITStructureRule?: Prisma.DITStructureRuleOmit
   attributeTypeDescription?: Prisma.AttributeTypeDescriptionOmit
