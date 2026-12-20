@@ -408,7 +408,6 @@ export const ModelName = {
   DitBridgeKnowledge: 'DitBridgeKnowledge',
   NameForm: 'NameForm',
   DITStructureRule: 'DITStructureRule',
-  ContextUseRule: 'ContextUseRule',
   AttributeTypeDescription: 'AttributeTypeDescription',
   ObjectClassDescription: 'ObjectClassDescription',
   ContextDescription: 'ContextDescription',
@@ -439,7 +438,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "entry" | "password" | "passwordHistory" | "passwordDictionaryItem" | "attributeValue" | "contextValue" | "accessPoint" | "networkServiceAccessPoint" | "ditBridgeKnowledge" | "nameForm" | "dITStructureRule" | "contextUseRule" | "attributeTypeDescription" | "objectClassDescription" | "contextDescription" | "operationalBinding" | "namedObjectIdentifier" | "distinguishedValue" | "entryObjectClass" | "entryAttributeValuesIncomplete" | "installedVersions" | "enqueuedSearchResult" | "enqueuedListResult" | "accessPointCredentials" | "postalCodesGazetteEntry" | "postalCodeBoundaryPoints" | "pendingShadowIncrementalStepRefresh"
+    modelProps: "entry" | "password" | "passwordHistory" | "passwordDictionaryItem" | "attributeValue" | "contextValue" | "accessPoint" | "networkServiceAccessPoint" | "ditBridgeKnowledge" | "nameForm" | "dITStructureRule" | "attributeTypeDescription" | "objectClassDescription" | "contextDescription" | "operationalBinding" | "namedObjectIdentifier" | "distinguishedValue" | "entryObjectClass" | "entryAttributeValuesIncomplete" | "installedVersions" | "enqueuedSearchResult" | "enqueuedListResult" | "accessPointCredentials" | "postalCodesGazetteEntry" | "postalCodeBoundaryPoints" | "pendingShadowIncrementalStepRefresh"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1254,80 +1253,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.DITStructureRuleCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.DITStructureRuleCountAggregateOutputType> | number
-        }
-      }
-    }
-    ContextUseRule: {
-      payload: Prisma.$ContextUseRulePayload<ExtArgs>
-      fields: Prisma.ContextUseRuleFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.ContextUseRuleFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContextUseRulePayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.ContextUseRuleFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContextUseRulePayload>
-        }
-        findFirst: {
-          args: Prisma.ContextUseRuleFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContextUseRulePayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.ContextUseRuleFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContextUseRulePayload>
-        }
-        findMany: {
-          args: Prisma.ContextUseRuleFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContextUseRulePayload>[]
-        }
-        create: {
-          args: Prisma.ContextUseRuleCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContextUseRulePayload>
-        }
-        createMany: {
-          args: Prisma.ContextUseRuleCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.ContextUseRuleCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContextUseRulePayload>[]
-        }
-        delete: {
-          args: Prisma.ContextUseRuleDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContextUseRulePayload>
-        }
-        update: {
-          args: Prisma.ContextUseRuleUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContextUseRulePayload>
-        }
-        deleteMany: {
-          args: Prisma.ContextUseRuleDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.ContextUseRuleUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.ContextUseRuleUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContextUseRulePayload>[]
-        }
-        upsert: {
-          args: Prisma.ContextUseRuleUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContextUseRulePayload>
-        }
-        aggregate: {
-          args: Prisma.ContextUseRuleAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateContextUseRule>
-        }
-        groupBy: {
-          args: Prisma.ContextUseRuleGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ContextUseRuleGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.ContextUseRuleCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ContextUseRuleCountAggregateOutputType> | number
         }
       }
     }
@@ -2662,21 +2587,6 @@ export const DITStructureRuleScalarFieldEnum = {
 export type DITStructureRuleScalarFieldEnum = (typeof DITStructureRuleScalarFieldEnum)[keyof typeof DITStructureRuleScalarFieldEnum]
 
 
-export const ContextUseRuleScalarFieldEnum = {
-  id: 'id',
-  attributeType: 'attributeType',
-  mandatory: 'mandatory',
-  optional: 'optional',
-  name: 'name',
-  description: 'description',
-  obsolete: 'obsolete',
-  entry_id: 'entry_id',
-  created_at: 'created_at'
-} as const
-
-export type ContextUseRuleScalarFieldEnum = (typeof ContextUseRuleScalarFieldEnum)[keyof typeof ContextUseRuleScalarFieldEnum]
-
-
 export const AttributeTypeDescriptionScalarFieldEnum = {
   id: 'id',
   identifier: 'identifier',
@@ -3256,7 +3166,6 @@ export type GlobalOmitConfig = {
   ditBridgeKnowledge?: Prisma.DitBridgeKnowledgeOmit
   nameForm?: Prisma.NameFormOmit
   dITStructureRule?: Prisma.DITStructureRuleOmit
-  contextUseRule?: Prisma.ContextUseRuleOmit
   attributeTypeDescription?: Prisma.AttributeTypeDescriptionOmit
   objectClassDescription?: Prisma.ObjectClassDescriptionOmit
   contextDescription?: Prisma.ContextDescriptionOmit

@@ -128,7 +128,6 @@ model Entry {
   RDN                  DistinguishedValue[]
   EntryObjectClass     EntryObjectClass[]
   DITStructureRule     DITStructureRule[]
-  ContextUseRule       ContextUseRule[]
   OperationalBinding   OperationalBinding[]
   PasswordHistory      PasswordHistory[]
   Entry                Entry[]                @relation("top")
@@ -360,30 +359,6 @@ model DITStructureRule {
   created_at             DateTime @default(now())
 
   @@unique([entry_id, ruleIdentifier])
-}
-
-// DIT-CONTEXT-USE-RULE ::= CLASS {
-//   &attributeType      ATTRIBUTE.&id UNIQUE,
-//   &Mandatory          CONTEXT OPTIONAL,
-//   &Optional           CONTEXT OPTIONAL}
-// WITH SYNTAX {
-//   ATTRIBUTE TYPE      &attributeType
-//   [MANDATORY CONTEXTS &Mandatory]
-//   [OPTIONAL CONTEXTS  &Optional] }
-// Also satisfies DITContextUseDescription
-model ContextUseRule {
-  id            Int      @id @default(autoincrement())
-  attributeType String // OID
-  mandatory     String? // OIDs
-  optional      String? // OIDs
-  name          String?
-  description   String?
-  obsolete      Boolean  @default(false)
-  entry_id      Int
-  entry         Entry    @relation(fields: [entry_id], references: [id], onDelete: Cascade)
-  created_at    DateTime @default(now())
-
-  @@unique([entry_id, attributeType])
 }
 
 enum AttributeUsage {

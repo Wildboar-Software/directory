@@ -20,7 +20,7 @@ import {
     Attribute,
 } from "@wildboar/x500/InformationFramework";
 import { groupByOID } from "@wildboar/x500";
-import { dITContentRules, friends, subschema } from "@wildboar/x500/SchemaAdministration";
+import { dITContentRules, dITContextUse, friends, subschema } from "@wildboar/x500/SchemaAdministration";
 import {
     ID_OC,
     ID_AEN,
@@ -38,6 +38,7 @@ import type { EntryCreateInput } from "../generated/models/Entry.js";
 import type { DistinguishedValueCreateWithoutEntryInput } from "../generated/models/DistinguishedValue.js";
 
 const ID_DIT_CONTENT_RULES: IndexableOID = dITContentRules["&id"].toString();
+const ID_DIT_CONTEXT_USE: IndexableOID = dITContextUse["&id"].toString();
 const ID_FRIENDS: IndexableOID = friends["&id"].toString();
 const ID_SUBSCHEMA: IndexableOID = subschema["&id"].toString();
 
@@ -235,6 +236,11 @@ async function createDse (
                         ? (groupedAttrs.get(ID_DIT_CONTENT_RULES) ?? [])
                             .flatMap((attr) => attr.values)
                             .map((value) => dITContentRules.decoderFor["&Type"]!(value))
+                        : undefined,
+                    ditContextUse: objectClassIndex.has(ID_SUBSCHEMA)
+                        ? (groupedAttrs.get(ID_DIT_CONTEXT_USE) ?? [])
+                            .flatMap((attr) => attr.values)
+                            .map((value) => dITContextUse.decoderFor["&Type"]!(value))
                         : undefined,
                     friendships: objectClassIndex.has(ID_SUBSCHEMA)
                         ? (groupedAttrs.get(ID_FRIENDS) ?? [])
