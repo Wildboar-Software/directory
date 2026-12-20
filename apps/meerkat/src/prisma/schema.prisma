@@ -290,12 +290,6 @@ model NetworkServiceAccessPoint {
   @@index([access_point_id])
 }
 
-model DitBridgeKnowledge {
-  id              Int     @id @default(autoincrement())
-  domain_local_id String?
-  ber             Bytes
-}
-
 enum ObjectClassKind {
   ABSTRACT
   STRUCTURAL

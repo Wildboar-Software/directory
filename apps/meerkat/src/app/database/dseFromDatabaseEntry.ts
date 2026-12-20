@@ -24,8 +24,8 @@ import attributesFromValues from "../x500/attributesFromValues.js";
 import attributeFromDatabaseAttribute from "./attributeFromDatabaseAttribute.js";
 import { Knowledge } from "../generated/client.js";
 import {
-    _decode_DitBridgeKnowledge,
-} from "@wildboar/x500/DistributedOperations";
+    ditBridgeKnowledge as ditBridgeKnowledgeAttribute,
+} from "@wildboar/x500/DSAOperationalAttributeTypes";
 import getRDNFromEntryId from "./getRDNFromEntryId.js";
 import { alias } from "@wildboar/x500/InformationFramework";
 import { parent } from "@wildboar/x500/InformationFramework";
@@ -177,15 +177,20 @@ async function dseFromDatabaseEntry (
             };
         }
 
-        const bridges = await ctx.db.ditBridgeKnowledge.findMany();
+        const bridges = await ctx.db.attributeValue.findMany({
+            where: {
+                entry_id: dbe.id,
+                type_oid: ditBridgeKnowledgeAttribute["&id"].toBytes(),
+            },
+            select: {
+                tag_class: true,
+                constructed: true,
+                tag_number: true,
+                content_octets: true,
+            },
+        });
         const ditBridgeKnowledge = bridges
-            .map((b) => {
-                const el = new BERElement();
-                if (el.fromBytes(b.ber, true) !== (b.ber).length) {
-                    throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
-                }
-                return _decode_DitBridgeKnowledge(el);
-            });
+            .map((b) => ditBridgeKnowledgeAttribute.decoderFor["&Type"]!(attributeValueFromDB(b)));
 
         if (ditBridgeKnowledge.length) {
             ret.ditBridge = {

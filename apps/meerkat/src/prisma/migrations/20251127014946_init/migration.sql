@@ -138,13 +138,6 @@ CREATE TABLE "NetworkServiceAccessPoint" (
 );
 
 -- CreateTable
-CREATE TABLE "DitBridgeKnowledge" (
-    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "domain_local_id" TEXT,
-    "ber" BLOB NOT NULL
-);
-
--- CreateTable
 CREATE TABLE "NameForm" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     "namedObjectClass" TEXT NOT NULL,
