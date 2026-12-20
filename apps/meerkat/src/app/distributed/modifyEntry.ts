@@ -236,7 +236,12 @@ import {
 } from "@wildboar/x500/PasswordPolicy";
 import {
     subschema,
+    dITStructureRules,
 } from "@wildboar/x500/SchemaAdministration";
+import {
+    id_ar_subschemaAdminSpecificArea,
+} from "@wildboar/x500/InformationFramework";
+import { updateSubschemaAdminPointGSR } from "../dit/updateSubschemaAdminPointGSR.js";
 import {
     subtreeSpecification,
 } from "@wildboar/x500/InformationFramework";
@@ -292,6 +297,9 @@ interface Patch {
 const USER_PASSWORD: string = userPassword["&id"].toString();
 const USER_PWD: string = userPwd["&id"].toString();
 const ALL_ATTRIBUTE_TYPES: string = id_oa_allAttributeTypes.toString();
+const DIT_STRUCTURE_RULES: string = dITStructureRules["&id"].toString();
+const SUBSCHEMA: string = subschema["&id"].toString();
+const ID_AR_SUBSCHEMA: string = id_ar_subschemaAdminSpecificArea.toString();
 
 const notPermittedData =  (
     ctx: Context,
@@ -3660,6 +3668,25 @@ async function modifyEntry (
             association_id: assn.id,
             invokeID: printInvokeId(state.invokeId),
         });
+    }
+    if (
+        target.dse.subentry
+        && target.dse.objectClass.has(SUBSCHEMA)
+        && target.immediateSuperior?.dse.admPoint?.administrativeRole.has(ID_AR_SUBSCHEMA)
+        && (
+            patch.addedValues.has(DIT_STRUCTURE_RULES)
+            || patch.removedValues.has(DIT_STRUCTURE_RULES)
+            || patch.removedAttributes.has(DIT_STRUCTURE_RULES)
+        )
+    ) {
+        await updateSubschemaAdminPointGSR(ctx, target.immediateSuperior, target.dse.subentry.ditStructureRules ?? [])
+            .catch((e) => ctx.log.error(ctx.i18n.t("log:failed_to_update_gsr", { e }), {
+                remoteFamily: assn.socket.remoteFamily,
+                remoteAddress: assn.socket.remoteAddress,
+                remotePort: assn.socket.remotePort,
+                association_id: assn.id,
+                invokeID: printInvokeId(state.invokeId),
+            }));
     }
     ctx.log.debug(ctx.i18n.t("log:mod_entry", {
         aid: assn.id,

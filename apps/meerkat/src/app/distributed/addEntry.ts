@@ -100,7 +100,7 @@ import checkIfNameIsAlreadyTakenInNSSR from "./checkIfNameIsAlreadyTakenInNSSR.j
 import valuesFromAttribute from "../x500/valuesFromAttribute.js";
 import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
 import { subschema } from "@wildboar/x500/SchemaAdministration";
-import { checkNameForm } from "@wildboar/x500";
+import { updateSubschemaAdminPointGSR } from "../dit/updateSubschemaAdminPointGSR.js";
 import failover from "../utils/failover.js";
 import getACIItems from "../authz/getACIItems.js";
 import updateAffectedSubordinateDSAs from "../dop/updateAffectedSubordinateDSAs.js";
@@ -1667,59 +1667,16 @@ async function addEntry (
 
     /**
      * Because the structure rules, name forms, etc. may have been specified all
-     * at once during the creation of the subschema subentry, schema objects may
-     * not become recognized by Meerkat DSA in an order that will allow a
-     * governing structure rule to be identified for the subschema
-     * administrative area's administrative point. (e.g. The DIT structure rules
-     * may get inserted in the database before the name forms are indexed.)
-     *
-     * This means that we cannot rely on attribute drivers to update the
-     * governing structure rule of the subschema administrative point. The
-     * following section performs this update.
+     * at once during the creation of the subschema subentry, the governing
+     * structure rule of the subschema administrative point can only be
+     * determined once the subentry has been created.
      */
     if (
         isSubschemaSubentry
         && immediateSuperior.dse.admPoint?.administrativeRole.has(ID_AR_SUBSCHEMA)
-        && immediateSuperior.dse.structuralObjectClass
-    ) { // The immediate superior needs an update to the GSR.
-        const structuralRuleThatAppliesToImmediateSuperior = (newEntry.dse.subentry?.ditStructureRules ?? [])
-            .find((rule) => {
-                if (rule.obsolete) {
-                    return false;
-                }
-                if (rule.superiorStructureRules?.length) {
-                    return false;
-                }
-                const nf = ctx.nameForms.get(rule.nameForm.toString());
-                if (!nf) {
-                    return false;
-                }
-                if (nf.obsolete) {
-                    return false;
-                }
-                if (
-                    immediateSuperior.dse.structuralObjectClass
-                    && !nf.namedObjectClass.isEqualTo(immediateSuperior.dse.structuralObjectClass)
-                ) {
-                    return false;
-                }
-                return checkNameForm(rdn, nf.mandatoryAttributes, nf.optionalAttributes);
-            });
-        if (structuralRuleThatAppliesToImmediateSuperior) {
-            await ctx.db.entry.update({
-                where: {
-                    id: immediateSuperior.dse.id,
-                },
-                data: {
-                    governingStructureRule: Number(structuralRuleThatAppliesToImmediateSuperior.ruleIdentifier),
-                },
-                select: { id: true }, // UNNECESSARY See: https://github.com/prisma/prisma/issues/6252
-            }).catch((e) => ctx.log.error(ctx.i18n.t("log:failed_to_update_gsr", { e }), {
-                ...logInfo,
-                new_gsr: structuralRuleThatAppliesToImmediateSuperior.ruleIdentifier,
-            }));
-            immediateSuperior.dse.governingStructureRule = Number(structuralRuleThatAppliesToImmediateSuperior.ruleIdentifier);
-        }
+    ) {
+        await updateSubschemaAdminPointGSR(ctx, immediateSuperior, newEntry.dse.subentry?.ditStructureRules ?? [])
+            .catch((e) => ctx.log.error(ctx.i18n.t("log:failed_to_update_gsr", { e }), logInfo));
     }
 
     // Update relevant hierarchical operational bindings
