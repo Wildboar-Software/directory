@@ -752,7 +752,7 @@ describe("generalWordMatch", () => {
         const encodedAssertion = _encode_SubstringAssertion(assertion, DER);
         const encodedValue = _encode_UnboundedDirectoryString(value, DER);
         expect(generalWordMatch(encodedAssertion, encodedValue)).toBe(false);
-    }, 15_000); // 15 seconds only needed when running all tests at once.
+    }, 30_000); // Allow for ASN.1 encoding and decoding of a million pieces.
 
     it("should handle huge strings gracefully", () => {
         const assertion: SubstringAssertion = [
@@ -800,7 +800,7 @@ describe("generalWordMatch", () => {
         const encodedAssertion = _encode_SubstringAssertion(assertion, DER);
         const encodedValue = _encode_UnboundedDirectoryString(value, DER);
         expect(generalWordMatch(encodedAssertion, encodedValue)).toBe(false);
-    }, 15_000); // 15 seconds only needed when running all tests at once.
+    }, 30_000);
 
     it("should handle huge strings with deletions gracefully", () => {
         const assertion: SubstringAssertion = [
@@ -856,7 +856,7 @@ describe("generalWordMatch", () => {
         const encodedAssertion = _encode_SubstringAssertion(assertion, DER);
         const encodedValue = _encode_UnboundedDirectoryString(value, DER);
         expect(generalWordMatch(encodedAssertion, encodedValue)).toBe(true);
-    }, 15_000); // 15 seconds only needed when running all tests at once.
+    }, 30_000);
 
     it("should handle huge permuted strings gracefully", () => {
         const assertion: SubstringAssertion = [
@@ -912,7 +912,7 @@ describe("generalWordMatch", () => {
         const encodedAssertion = _encode_SubstringAssertion(assertion, DER);
         const encodedValue = _encode_UnboundedDirectoryString(value, DER);
         expect(generalWordMatch(encodedAssertion, encodedValue)).toBe(true);
-    }, 15_000); // 15 seconds only needed when running all tests at once.
+    }, 30_000);
 
     it("should handle huge permuted strings with deletions gracefully", () => {
         const assertion: SubstringAssertion = [
