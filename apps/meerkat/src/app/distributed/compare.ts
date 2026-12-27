@@ -36,7 +36,7 @@ import { getOptionallyProtectedValue } from "@wildboar/x500";
 import {
     readValues,
 } from "../database/entry/readValues.js";
-import { evaluateContextAssertion } from "@wildboar/x500";
+import { evaluateContextAssertion } from "../matching/context/evaluateContextAssertion.js";
 import getDistinguishedName from "../x500/getDistinguishedName.js";
 import {
     EntryInformationSelection,
