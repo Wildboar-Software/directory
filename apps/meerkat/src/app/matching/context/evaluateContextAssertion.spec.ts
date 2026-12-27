@@ -31,4 +31,11 @@ describe("Meerkat context assertion selection", () => {
     it("rejects unknown context types even when absent matching is enabled", () => {
         expect(evaluateContextAssertion(assertion, [], () => undefined, () => true)).toBe(false);
     });
+
+    it("forwards the optional equality matcher getter to the context rule", () => {
+        const getEqualityMatcher = () => undefined;
+        const match = vi.fn(localeContext);
+        evaluateContextAssertion(assertion, [new Context(type, [greek])], () => match, () => false, getEqualityMatcher);
+        expect(match).toHaveBeenCalledWith(greek, expect.anything(), getEqualityMatcher);
+    });
 });

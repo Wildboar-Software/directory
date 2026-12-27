@@ -14,6 +14,7 @@ export function evaluateContextAssertion(
     contexts: readonly Context[],
     getMatcher: (type: OBJECT_IDENTIFIER) => ContextMatcher | undefined,
     determineAbsentMatch: (type: OBJECT_IDENTIFIER) => boolean,
+    getEqualityMatcher?: Parameters<ContextMatcher>[2],
 ): boolean {
     const matcher = getMatcher(assertion.contextType);
     if (!matcher) {
@@ -43,7 +44,7 @@ export function evaluateContextAssertion(
     }
 
     try {
-        return assertion.contextValues.some((value) => matcher(value, values.values()) === true)
+        return assertion.contextValues.some((value) => matcher(value, values.values(), getEqualityMatcher) === true)
             || (fallback && determineAbsentMatch(assertion.contextType));
     } catch {
         return false;
