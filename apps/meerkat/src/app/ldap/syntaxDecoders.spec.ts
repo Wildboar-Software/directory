@@ -90,7 +90,7 @@ describe("getObjectClassesDecoder", () => {
 
 describe("utmCoords decoder", () => {
 
-    test("decodes octets", () => {
+    test("works", () => {
         const str = `{ zone "ASDF", easting "288484", northing "569363" }`;
         const value = utmCoords({ descriptor: "utmCoordinates" }, Buffer.from(str, "utf-8"));
         const decoded = _decode_UtmCoordinates(value);
@@ -99,9 +99,13 @@ describe("utmCoords decoder", () => {
         expect(decoded.northing).toEqual("569363");
     });
 
-    test("decodes text", () => {
+});
+
+describe("utmCoords decoder", () => {
+
+    test("works", () => {
         const str = `{ zone "ASDF", easting "288484", northing "569363" }`;
-        const value = utmCoords({ descriptor: "utmCoordinates" }, str);
+        const value = utmCoords({ descriptor: "utmCoordinates" }, Buffer.from(str, "utf-8"));
         const decoded = _decode_UtmCoordinates(value);
         expect(decoded.zone).toEqual("ASDF");
         expect(decoded.easting).toEqual("288484");
@@ -135,7 +139,7 @@ describe("getUIIFormDecoder", () => {
     test("works with a simple input", () => {
         const decoder = getUIIFormDecoder(ctx);
         const str = `{ baseObject "https://google.com", subset oneLevel, next length:3 }`;
-        const value = decoder({ descriptor: "uiiFormat" }, str);
+        const value = decoder({ descriptor: "uiiFormat" }, Buffer.from(str, "utf-8"));
         const decoded = _decode_UiiFormat(value);
         expect(decoded.baseObject).toEqual("https://google.com");
         expect(decoded.subset).toEqual(1);

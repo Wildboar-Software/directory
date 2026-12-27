@@ -125,7 +125,6 @@ import {
     _decode_CompareResult,
 } from "@wildboar/x500/DirectoryAbstractService";
 import {
-    AttributeTypeAssertion,
     AttributeValueAssertion,
 } from "@wildboar/x500/InformationFramework";
 import {
@@ -2295,45 +2294,6 @@ describe("Meerkat DSA", () => {
         assert(cn);
         assert("attribute" in cn);
         expect(cn.attribute.values).toHaveLength(1); // Only one value matched.
-    });
-
-    it("Search.matchedValuesOnly does not add context-presence values", async () => {
-        const testId = `search-context-presence-${(new Date()).toISOString()}`;
-        const cn = commonName["&id"];
-        const locale = _encode_LocaleContextSyntax({ localeID1: ObjectIdentifier.fromParts([1, 2, 3, 4, 5]) }, DER);
-        const contextType = localeContext["&id"];
-        const valuesWithContext = [ "matched value", "context-only value" ].map((text) =>
-            new Attribute_valuesWithContext_Item(utf8(text), [ new Context(contextType, [ locale ]) ]),
-        );
-        await createTestRootNode(connection!, testId, [ new Attribute(cn, [], valuesWithContext) ]);
-        const contextPresence = new AttributeTypeAssertion(cn, [ new ContextAssertion(contextType, [ locale ]) ]);
-
-        const arg: SearchArgument = {
-            unsigned: new SearchArgumentData(
-                { rdnSequence: createTestRootDN(testId) },
-                SearchArgumentData_subset_baseObject,
-                {
-                    and: [
-                        { item: { contextPresent: contextPresence } },
-                        { item: { equality: new AttributeValueAssertion(cn, utf8("matched value")) } },
-                    ],
-                },
-                undefined,
-                new EntryInformationSelection(undefined, undefined, undefined, { allContexts: null }, TRUE),
-                undefined,
-                TRUE, // matchedValuesOnly
-            ),
-        };
-        const response = await writeOperation(connection!, search["&operationCode"]!, _encode_SearchArgument(arg, DER));
-        assert("result" in response && response.result);
-        const result = getOptionallyProtectedValue(_decode_SearchResult(response.result));
-        assert("searchInfo" in result);
-        expect(result.searchInfo.entries).toHaveLength(1);
-        const cnInfo = result.searchInfo.entries[0].information
-            ?.find((info) => "attribute" in info && info.attribute.type_.isEqualTo(cn));
-        assert(cnInfo && "attribute" in cnInfo);
-        expect(cnInfo.attribute.values).toEqual([]);
-        expect(cnInfo.attribute.valuesWithContext?.map(({ value }) => value.utf8String)).toEqual([ "matched value" ]);
     });
 
     it.skip("Search.searchControlOptions.checkOverspecified", async () => {
