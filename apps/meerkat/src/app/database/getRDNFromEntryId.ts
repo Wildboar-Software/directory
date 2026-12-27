@@ -1,31 +1,11 @@
 import type { Context } from "../types/index.js";
-import { ASN1Construction, BERElement } from "@wildboar/asn1";
+import { ASN1Construction, BERElement, ObjectIdentifier } from "@wildboar/asn1";
 import type {
     RelativeDistinguishedName as RDN,
 } from "@wildboar/x500/InformationFramework";
 import {
     AttributeTypeAndValue,
 } from "@wildboar/x500/InformationFramework";
-
-type StoredDistinguishedValue = {
-    type_oid: Uint8Array<ArrayBuffer>;
-    tag_class: number;
-    constructed: boolean;
-    tag_number: number;
-    content_octets: Uint8Array<ArrayBuffer>;
-};
-
-export function distinguishedValueFromDB(atav: StoredDistinguishedValue): AttributeTypeAndValue {
-    const type = new BERElement();
-    type.value = atav.type_oid;
-    const value = new BERElement(
-        atav.tag_class,
-        atav.constructed ? ASN1Construction.constructed : ASN1Construction.primitive,
-        atav.tag_number,
-    );
-    value.value = atav.content_octets;
-    return new AttributeTypeAndValue(type.objectIdentifier, value);
-}
 
 /**
  * @summary Get the relative distinguished name (RDN) of a DSE
@@ -60,7 +40,21 @@ async function getRDNFromEntryId (ctx: Context, id: number): Promise<RDN> {
             // up as GN=Jonathan+SN=Wilbur or SN=Wilbur+GN=Jonathan.
             order_index: "asc",
         },
-    })).map(distinguishedValueFromDB);
+    })).map((atav) => {
+        const type_el = new BERElement();
+        const value_el = new BERElement();
+        type_el.value = atav.type_oid;
+        value_el.tagClass = atav.tag_class;
+        value_el.construction = atav.constructed
+            ? ASN1Construction.constructed
+            : ASN1Construction.primitive;
+        value_el.tagNumber = atav.tag_number;
+        value_el.value = atav.content_octets;
+        return new AttributeTypeAndValue(
+            type_el.objectIdentifier,
+            value_el,
+        );
+    });
 }
 
 export default getRDNFromEntryId;

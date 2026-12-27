@@ -35,7 +35,7 @@ import {
     id_oa_allAttributeTypes,
 } from "@wildboar/x500/InformationFramework";
 import getAttributeParentTypes from "../../x500/getAttributeParentTypes.js";
-import { evaluateContextAssertion } from "../../matching/context/evaluateContextAssertion.js";
+import { evaluateContextAssertion } from "@wildboar/x500";
 import {
     Context as X500Context,
 } from "@wildboar/x500/InformationFramework";

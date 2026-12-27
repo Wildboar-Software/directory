@@ -9,8 +9,7 @@ import {
 import { BERElement, OBJECT_IDENTIFIER, ObjectIdentifier } from "@wildboar/asn1";
 import getDistinguishedName from "../x500/getDistinguishedName.js";
 import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
-import { asDITDescending, dnWithinSubtreeSpecification, groupByOID, objectClassesWithinRefinement } from "@wildboar/x500";
-import { evaluateContextAssertion } from "../matching/context/evaluateContextAssertion.js";
+import { asDITDescending, dnWithinSubtreeSpecification, evaluateContextAssertion, groupByOID, objectClassesWithinRefinement } from "@wildboar/x500";
 import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import { UnitOfReplication } from "@wildboar/x500/DirectoryShadowAbstractService";
 import {

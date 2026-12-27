@@ -1,3 +1,4 @@
+import { asDITDescending, getRDNFromDITDescending } from "@wildboar/dn";
 import type { Context } from "../types/index.js";
 import {
     LDAPResult_resultCode,
@@ -124,7 +125,7 @@ function ldapResponseToListResult (
                         rdnSequence: decodeLDAPDN(ctx, done.matchedDN),
                     },
                     results.map((result) => new ListResultData_listInfo_subordinates_Item(
-                        decodeLDAPDN(ctx, result.objectName).at(-1) ?? [],
+                        getRDNFromDITDescending(asDITDescending(decodeLDAPDN(ctx, result.objectName))) ?? [],
                         undefined,
                         undefined,
                     )),
@@ -155,7 +156,7 @@ function ldapResponseToListResult (
                     rdnSequence: decodeLDAPDN(ctx, done.matchedDN),
                 },
                 results.map((result) => new ListResultData_listInfo_subordinates_Item(
-                    decodeLDAPDN(ctx, result.objectName).at(-1) ?? [],
+                    getRDNFromDITDescending(asDITDescending(decodeLDAPDN(ctx, result.objectName))) ?? [],
                     undefined,
                     undefined,
                 )),

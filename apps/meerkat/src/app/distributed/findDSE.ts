@@ -41,7 +41,7 @@ import {
 } from "@wildboar/x500/DistributedOperations";
 import getDistinguishedName from "../x500/getDistinguishedName.js";
 import { compareRelativeDistinguishedName as compareRDN } from "@wildboar/dn";
-import { TRUE_BIT, TRUE, FALSE, ObjectIdentifier, OBJECT_IDENTIFIER, ASN1Construction } from "@wildboar/asn1";
+import { TRUE_BIT, TRUE, FALSE, ObjectIdentifier, OBJECT_IDENTIFIER, BERElement, ASN1Construction } from "@wildboar/asn1";
 import * as errors from "../types/index.js";
 import {
     ServiceProblem_timeLimitExceeded,
@@ -113,7 +113,9 @@ import {
     SecurityErrorData,
 } from "@wildboar/x500/DirectoryAbstractService";
 import listSubordinates from "../dit/listSubordinates.js";
-import { distinguishedValueFromDB } from "../database/getRDNFromEntryId.js";
+import {
+    AttributeTypeAndValue,
+} from "@wildboar/x500/InformationFramework";
 import getVertexById from "../database/getVertexById.js";
 import { printInvokeId } from "../utils/printInvokeId.js";
 import {
@@ -1003,8 +1005,19 @@ export
                 },
             });
 
-            // Persisted normalization keys need not agree with the naming matcher.
-            if (match && compareRDN(needleRDN, match.RDN.map(distinguishedValueFromDB), NAMING_MATCHER) === true) {
+            /**
+             * We have to check that the number of distinguished values in the
+             * entry found matches the number of RDNs we have sought, otherwise
+             * this short-circuit optimization could return a result for, say,
+             * SN=Wilbur, when we are actually searching for SN=Wilbur+GN=Jonathan.
+             *
+             * When/if Prisma implements relational counts, we will be able to
+             * remove this check.
+             *
+             * See: https://github.com/prisma/prisma/issues/8935
+             */
+            // FIXME: Persisted normalization keys can disagree with the naming matcher.
+            if (match && (match.RDN.length === needleRDN.length)) {
                 const matchedVertex = await vertexFromDatabaseEntry(ctx, dse_i, match);
                 if (matchedVertex.dse.admPoint?.accessControlScheme) {
                     accessControlScheme = matchedVertex.dse.admPoint.accessControlScheme;
@@ -1114,6 +1127,13 @@ export
                 dse_i = matchedVertex;
                 state.rdnsResolved++;
             }
+            // If we used the normalized RDN search and there was no match, we
+            // can conclude that this entry does not exist. There is no point
+            // in proceeding further.
+            if (use_normalized_rdn_search && !rdnMatched) {
+                await targetNotFoundSubprocedure();
+                return;
+            }
         }
         const getNextBatchOfSubordinates = async () => {
             if (rdnMatched) {
@@ -1162,11 +1182,25 @@ export
                     );
                 }
                 checkTimeLimit();
-                const childRDN = subordinate.RDN.map(distinguishedValueFromDB);
+                const childRDN = subordinate.RDN.map((atav) => {
+                    const type_el = new BERElement();
+                    const value_el = new BERElement();
+                    type_el.value = atav.type_oid;
+                    value_el.tagClass = atav.tag_class;
+                    value_el.construction = atav.constructed
+                        ? ASN1Construction.constructed
+                        : ASN1Construction.primitive;
+                    value_el.tagNumber = atav.tag_number;
+                    value_el.value = atav.content_octets;
+                    return new AttributeTypeAndValue(
+                        type_el.objectIdentifier,
+                        value_el,
+                    );
+                });
                 rdnMatched = compareRDN(
                     needleRDN,
                     childRDN,
-                    NAMING_MATCHER,
+                    getNamingMatcherGetter(ctx),
                 ) === true;
                 if (rdnMatched) {
                     const child = await getVertexById(ctx, dse_i, subordinate.id);

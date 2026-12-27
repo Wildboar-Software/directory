@@ -35,7 +35,7 @@ import {
 import getDistinguishedName from "../x500/getDistinguishedName.js";
 import dnToVertex from "../dit/dnToVertex.js";
 import { strict as assert } from "node:assert";
-import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
+import { asDITDescending, compareRDNSequence as compareDistinguishedName, getRDNFromDITDescending } from "@wildboar/dn";
 import removeValues from "../database/entry/removeValues.js";
 import { SecurityErrorData } from "@wildboar/x500/DirectoryAbstractService";
 import {
@@ -663,7 +663,7 @@ async function modifyDN (
     }
     const newPrefixDN = (data.newSuperior ?? targetDN.slice(0, -1));
     const oldRDN = target.dse.rdn;
-    const newRDN = data.newRDN ?? targetDN.at(-1);
+    const newRDN = data.newRDN ?? getRDNFromDITDescending(asDITDescending(targetDN));
     const destinationDN = [
         ...newPrefixDN,
         newRDN,

@@ -140,7 +140,7 @@ import {
     _encode_SuperiorToSubordinate,
 } from "@wildboar/x500/HierarchicalOperationalBindings";
 import { compareAuthenticationLevel } from "@wildboar/x500";
-import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
+import { asDITDescending, compareRDNSequence as compareDistinguishedName, getRDNFromDITDescending } from "@wildboar/dn";
 import { UserPwd } from "@wildboar/x500/PasswordPolicy";
 import {
     checkPasswordQuality,
@@ -292,7 +292,7 @@ async function addEntry (
     }
     // #endregion Signature validation
     const targetDN = data.object.rdnSequence;
-    const rdn = targetDN.at(-1);
+    const rdn = getRDNFromDITDescending(asDITDescending(targetDN));
     if (!rdn) {
         throw new errors.UpdateError(
             ctx.i18n.t("err:root_dse_may_not_be_added"),

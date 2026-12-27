@@ -1,15 +1,11 @@
 import type { Context } from "../types/index.js";
 import { ASN1Construction, OBJECT_IDENTIFIER } from "@wildboar/asn1";
-import { compareRelativeDistinguishedName } from "@wildboar/dn";
 import type {
     RelativeDistinguishedName as RDN,
 } from "@wildboar/x500/InformationFramework";
 import { getEntryExistsFilter } from "../database/entryExistsFilter.js";
-import { distinguishedValueFromDB } from "../database/getRDNFromEntryId.js";
 import getEqualityNormalizer from "../x500/getEqualityNormalizer.js";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
 import type { EntryWhereInput } from "../generated/models/Entry.js";
-import listSubordinates from "./listSubordinates.js";
 
 /**
  * @summary Determine the database ID of a subordinate by its RDN
@@ -46,6 +42,7 @@ async function rdnToID (
         }
         atav_strs.push([ atav.type_, normalized_value ]);
     }
+    // FIXME: Persisted normalization keys can disagree with the naming matcher.
     const exactMatch = await ctx.db.entry.findFirst({
         where: use_normalized_rdn_search
             ? {
@@ -77,41 +74,12 @@ async function rdnToID (
             },
         select: {
             id: true,
-            RDN: {
-                select: {
-                    type_oid: true,
-                    tag_class: true,
-                    constructed: true,
-                    tag_number: true,
-                    content_octets: true,
-                },
-            },
         },
         orderBy: {
             id: "desc", // Theory: newer IDs are more likely to be queried.
         },
     });
-    const getMatcher = getNamingMatcherGetter(ctx);
-    const matches = (entry: NonNullable<typeof exactMatch>) =>
-        compareRelativeDistinguishedName(rdn, entry.RDN.map(distinguishedValueFromDB), getMatcher) === true;
-    if (exactMatch && matches(exactMatch)) {
-        return exactMatch.id;
-    }
-
-    // The stored keys are only a fast path; some equivalent names have
-    // different keys, and different names can have the same key.
-    const where: EntryWhereInput = {
-        AND: rdn.map(({ type_ }) => ({ RDN: { some: { type_oid: type_.toBytes() } } })),
-    };
-    let cursor: number | undefined;
-    while (true) {
-        const batch = await listSubordinates(ctx, superior_id, ctx.config.entriesPerSubordinatesPage, undefined, cursor, where);
-        const match = batch.find(matches);
-        if (match || !batch.length) {
-            return match?.id;
-        }
-        cursor = batch[batch.length - 1].id;
-    }
+    return exactMatch?.id;
 }
 
 export default rdnToID;

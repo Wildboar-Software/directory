@@ -10,7 +10,7 @@ import { getServerStatistics } from "../telemetry/getServerStatistics.js";
 import sleep from "../utils/sleep.js";
 import stringifyDN from "../x500/stringifyDN.js";
 import { rdnFromJson } from "../x500/rdnFromJson.js";
-import { rdnToString, type DistinguishedName } from "@wildboar/dn";
+import { asDITDescending, getRDNFromDITDescending, rdnToString, type DistinguishedName } from "@wildboar/dn";
 import getLDAPATAVStringifier from "../ldap/getLDAPATAVStringifier.js";
 import { ASN1Element, ASN1TagClass, ASN1UniversalType, BIT_STRING, TRUE_BIT, packBits, DERElement } from "@wildboar/asn1";
 import type {
@@ -2194,7 +2194,7 @@ function getDseById(req: MeerkatReq, res: Response, next: NextFunction): void {
             : undefined;
         const superiorUUID: string | undefined = superior?.dseUUID;
         const dn: DistinguishedName = await getDNFromEntryId(req.ctx, entry.id);
-        const rdn = dn.at(-1);
+        const rdn = getRDNFromDITDescending(asDITDescending(dn));
         const vertex = await vertexFromDatabaseEntry(req.ctx, undefined, entry);
         const {
             userValues: userAttributes,

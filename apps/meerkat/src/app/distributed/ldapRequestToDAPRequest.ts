@@ -306,7 +306,7 @@ function convert_ldap_mod_to_dap_mod (ctx: Context, mod: LDAPEntryModification):
     const type = { ...description, oid: spec.id };
     const decode = (value: OCTET_STRING) => decoder(type, value);
     const languages: string[] = options
-        .filter((opt) => opt.startsWith("lang-"))
+        .filter((opt) => opt.toLowerCase().startsWith("lang-"))
         .map((opt) => opt.slice(5, 7));
     const contexts: X500Context[] = [];
     if (options.length) {
@@ -439,7 +439,7 @@ function convert_ldap_ava_to_dap_ava (ctx: Context, ava: LDAPAttributeValueAsser
         throw new errors.AttributeError(...createAttributeErrorData(ctx, desc));
     }
     const languages: string[] = options
-        .filter((opt) => opt.startsWith("lang-"))
+        .filter((opt) => opt.toLowerCase().startsWith("lang-"))
         .map((opt) => opt.slice(5, 7));
     const contextAssertions: ContextAssertion[] = [
         temporalContextAssertion,
@@ -672,7 +672,7 @@ function convertAttributeSelectiontoEIS (
                 temporalContextAssertion,
             ];
             const languages: string[] = options
-                .filter((opt) => opt.startsWith("lang-"))
+                .filter((opt) => opt.toLowerCase().startsWith("lang-"))
                 .map((opt) => opt.slice(5, 7));
             if (options.length) {
                 contextAssertions.push(new ContextAssertion(
@@ -1078,7 +1078,7 @@ function ldapRequestToDAPRequest (
                         }
                         const type = { ...description, oid: spec.id };
                         const languages: string[] = options
-                            .filter((opt) => opt.startsWith("lang-"))
+                            .filter((opt) => opt.toLowerCase().startsWith("lang-"))
                             .map((opt) => opt.slice(5, 7));
                         try {
                             if (options.length) {
@@ -1255,7 +1255,7 @@ function ldapRequestToDAPRequest (
             throw new errors.AttributeError(...createAttributeErrorData(ctx, desc));
         }
         const languages: string[] = options
-            .filter((opt) => opt.startsWith("lang-"))
+            .filter((opt) => opt.toLowerCase().startsWith("lang-"))
             .map((opt) => opt.slice(5, 7));
         const contextAssertions: ContextAssertion[] = [
             temporalContextAssertion,

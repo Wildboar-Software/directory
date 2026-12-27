@@ -27,8 +27,8 @@ import {
     ASN1UniversalType,
     ASN1Element,
 } from "@wildboar/asn1";
-import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
-import { asDITDescending, dnWithinSubtreeSpecification, getOptionallyProtectedValue, objectClassesWithinRefinement } from "@wildboar/x500";
+import { asDITDescending, compareRDNSequence as compareDistinguishedName, getRDNFromDITDescending } from "@wildboar/dn";
+import { dnWithinSubtreeSpecification, getOptionallyProtectedValue, objectClassesWithinRefinement } from "@wildboar/x500";
 import {
     id_op_binding_shadow,
 } from "@wildboar/x500/DirectoryOperationalBindingTypes";
@@ -1091,7 +1091,7 @@ async function applyContentChange (
         const newDN = ("newRDN" in change.rename)
             ? [ ...cp, ...localName.slice(0, -1), change.rename.newRDN ]
             : change.rename.newDN;
-        const newRDN = newDN.at(-1);
+        const newRDN = getRDNFromDITDescending(asDITDescending(newDN));
         if (!newRDN || (newRDN.length === 0)) {
             throw new ShadowError(
                 ctx.i18n.t("err:shadow_rename_invalid_dn"),

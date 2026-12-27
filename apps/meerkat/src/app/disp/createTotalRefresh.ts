@@ -12,7 +12,7 @@ import readSubordinates from "../dit/readSubordinates.js";
 import { map } from "@tyler/duckhawk";
 import { LocalName } from "@wildboar/x500/InformationFramework";
 import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
-import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
+import { asDITDescending, compareRDNSequence as compareDistinguishedName, getRDNFromDITDescending } from "@wildboar/dn";
 import getSDSEContent from "./getSDSEContent.js";
 import { objectClassesWithinRefinement } from "@wildboar/x500";
 import { DSEType_glue } from "@wildboar/x500/DSAOperationalAttributeTypes";
@@ -292,7 +292,7 @@ async function createTotalRefresh (
         return baseRefresh;
     }
     const baseSubtree = new Subtree(
-        base_dn.at(-1)!, // Defined, because we're not at the root.
+        getRDNFromDITDescending(asDITDescending(base_dn))!, // Defined, because we're not at the root.
         baseRefresh.sDSE,
         baseRefresh.subtree,
     );

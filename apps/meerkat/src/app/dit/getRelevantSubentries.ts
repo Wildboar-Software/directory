@@ -69,7 +69,7 @@ async function getRelevantSubentries (
         },
     });
     const relevant_sub_ids: Set<number> = new Set();
-    const admPointDN = asDITDescending(getDistinguishedName(admPoint));
+    const admPointDN = getDistinguishedName(admPoint);
     const dn = asDITDescending(entryDN);
     const getNamingRule = getNamingRuleMatcherGetter(ctx);
     for (const row of subtree_rows) {

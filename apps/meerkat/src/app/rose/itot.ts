@@ -1,3 +1,4 @@
+import { asDITDescending, getRDNFromDITDescending } from "@wildboar/x500";
 import {
     ROSETransport,
     new_rose_transport,
@@ -424,7 +425,7 @@ function break_down_ae_title (aet?: GeneralName): [ AP_title | undefined, AE_qua
             // It's not clear which is the qualifier when there are 0 or 1 RDNs.
             return [ undefined, undefined ];
         }
-        const rdn = aet.directoryName.rdnSequence.at(-1);
+        const rdn = getRDNFromDITDescending(asDITDescending(aet.directoryName.rdnSequence));
         const prefix = aet.directoryName.rdnSequence.slice(0, -1);
         return [
             {
