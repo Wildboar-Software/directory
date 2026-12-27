@@ -179,7 +179,6 @@ import type {
 import {
     Release_request_reason_normal,
 } from "@wildboar/acse";
-import { getRDN } from "@wildboar/x500";
 import { IndexableOID } from "../types/index.js";
 import {
     Associate_source_diagnostic_acse_service_user_null_,
@@ -425,7 +424,7 @@ function break_down_ae_title (aet?: GeneralName): [ AP_title | undefined, AE_qua
             // It's not clear which is the qualifier when there are 0 or 1 RDNs.
             return [ undefined, undefined ];
         }
-        const rdn = getRDN(aet.directoryName.rdnSequence);
+        const rdn = aet.directoryName.rdnSequence.at(-1);
         const prefix = aet.directoryName.rdnSequence.slice(0, -1);
         return [
             {

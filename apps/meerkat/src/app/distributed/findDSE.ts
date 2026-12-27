@@ -40,8 +40,8 @@ import {
     ReferenceType_ditBridge,
 } from "@wildboar/x500/DistributedOperations";
 import getDistinguishedName from "../x500/getDistinguishedName.js";
-import { compareRelativeDistinguishedName as compareRDN } from "@wildboar/x500";
-import { TRUE_BIT, TRUE, FALSE, ObjectIdentifier, OBJECT_IDENTIFIER, BERElement, ASN1Construction } from "@wildboar/asn1";
+import { compareRelativeDistinguishedName as compareRDN } from "@wildboar/dn";
+import { TRUE_BIT, TRUE, FALSE, ObjectIdentifier, OBJECT_IDENTIFIER, ASN1Construction } from "@wildboar/asn1";
 import * as errors from "../types/index.js";
 import {
     ServiceProblem_timeLimitExceeded,
@@ -88,7 +88,7 @@ import {
 import { getDateFromTime } from "@wildboar/x500";
 import type { OperationDispatcherState } from "./OperationDispatcher.js";
 import { id_ar_autonomousArea } from "@wildboar/x500/InformationFramework";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import {
     AbandonedData,
 } from "@wildboar/x500/DirectoryAbstractService";
@@ -113,9 +113,7 @@ import {
     SecurityErrorData,
 } from "@wildboar/x500/DirectoryAbstractService";
 import listSubordinates from "../dit/listSubordinates.js";
-import {
-    AttributeTypeAndValue,
-} from "@wildboar/x500/InformationFramework";
+import { distinguishedValueFromDB } from "../database/getRDNFromEntryId.js";
 import getVertexById from "../database/getVertexById.js";
 import { printInvokeId } from "../utils/printInvokeId.js";
 import {
@@ -350,6 +348,7 @@ export
     const NAMING_MATCHER = getNamingMatcherGetter(ctx);
     const NORMALIZER_GETTER = getEqualityNormalizer(ctx);
     const isMemberOfGroup = getIsGroupMember(ctx, NAMING_MATCHER);
+    const namingRuleMatcher = getNamingRuleMatcherGetter(ctx);
     const requestor: DistinguishedName | undefined = state.chainingArguments.originator
         ?? assn?.boundNameAndUID?.dn;
     const user = requestor
@@ -905,7 +904,7 @@ export
                         needleRDN,
                         mostRecentVertex.dse.rdn,
                         NAMING_MATCHER,
-                    );
+                    ) === true;
                     if (rdnMatched) {
                         i++;
                         dse_i = mostRecentVertex;
@@ -1004,18 +1003,8 @@ export
                 },
             });
 
-            /**
-             * We have to check that the number of distinguished values in the
-             * entry found matches the number of RDNs we have sought, otherwise
-             * this short-circuit optimization could return a result for, say,
-             * SN=Wilbur, when we are actually searching for SN=Wilbur+GN=Jonathan.
-             *
-             * When/if Prisma implements relational counts, we will be able to
-             * remove this check.
-             *
-             * See: https://github.com/prisma/prisma/issues/8935
-             */
-            if (match && (match.RDN.length === needleRDN.length)) {
+            // Persisted normalization keys need not agree with the naming matcher.
+            if (match && compareRDN(needleRDN, match.RDN.map(distinguishedValueFromDB), NAMING_MATCHER) === true) {
                 const matchedVertex = await vertexFromDatabaseEntry(ctx, dse_i, match);
                 if (matchedVertex.dse.admPoint?.accessControlScheme) {
                     accessControlScheme = matchedVertex.dse.admPoint.accessControlScheme;
@@ -1054,7 +1043,7 @@ export
                         ?? UNTRUSTED_REQ_AUTH_LEVEL,
                         childDN,
                         isMemberOfGroup,
-                        NAMING_MATCHER,
+                        namingRuleMatcher,
                     );
                     const objectClasses = Array
                         .from(matchedVertex.dse.objectClass)
@@ -1125,13 +1114,6 @@ export
                 dse_i = matchedVertex;
                 state.rdnsResolved++;
             }
-            // If we used the normalized RDN search and there was no match, we
-            // can conclude that this entry does not exist. There is no point
-            // in proceeding further.
-            if (use_normalized_rdn_search && !rdnMatched) {
-                await targetNotFoundSubprocedure();
-                return;
-            }
         }
         const getNextBatchOfSubordinates = async () => {
             if (rdnMatched) {
@@ -1180,26 +1162,12 @@ export
                     );
                 }
                 checkTimeLimit();
-                const childRDN = subordinate.RDN.map((atav) => {
-                    const type_el = new BERElement();
-                    const value_el = new BERElement();
-                    type_el.value = atav.type_oid;
-                    value_el.tagClass = atav.tag_class;
-                    value_el.construction = atav.constructed
-                        ? ASN1Construction.constructed
-                        : ASN1Construction.primitive;
-                    value_el.tagNumber = atav.tag_number;
-                    value_el.value = atav.content_octets;
-                    return new AttributeTypeAndValue(
-                        type_el.objectIdentifier,
-                        value_el,
-                    );
-                });
+                const childRDN = subordinate.RDN.map(distinguishedValueFromDB);
                 rdnMatched = compareRDN(
                     needleRDN,
                     childRDN,
-                    getNamingMatcherGetter(ctx),
-                );
+                    NAMING_MATCHER,
+                ) === true;
                 if (rdnMatched) {
                     const child = await getVertexById(ctx, dse_i, subordinate.id);
                     if (!child) {
@@ -1242,7 +1210,7 @@ export
                             ?? UNTRUSTED_REQ_AUTH_LEVEL,
                             childDN,
                             isMemberOfGroup,
-                            NAMING_MATCHER,
+                            namingRuleMatcher,
                         );
                         const objectClasses = Array.from(child.dse.objectClass).map(ObjectIdentifier.fromString);
                         const rdn_sec_labels = accessControlSchemesThatUseRBAC.has(accessControlScheme.toString())
@@ -1425,7 +1393,7 @@ export
                 ?? UNTRUSTED_REQ_AUTH_LEVEL,
                 currentDN,
                 isMemberOfGroup,
-                NAMING_MATCHER,
+                namingRuleMatcher,
             );
             const objectClasses = Array
                 .from(dse_i.dse.objectClass)

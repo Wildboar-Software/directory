@@ -85,7 +85,7 @@ const idm_abort_to_rose_abort: Map<Abort, AbortReason> = new Map([
     [ Abort_reasonNotSpecified, AbortReason.reason_not_specified ],
 ]);
 
-const rose_abort_to_idm_abort: Map<Abort, AbortReason> = new Map([
+const rose_abort_to_idm_abort: Map<AbortReason, Abort> = new Map([
     [ AbortReason.mistyped_pdu, Abort_mistypedPDU ],
     [ AbortReason.unbound_request, Abort_unboundRequest ],
     [ AbortReason.invalid_pdu, Abort_invalidPDU ],

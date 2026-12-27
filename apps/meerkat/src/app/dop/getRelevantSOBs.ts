@@ -8,8 +8,9 @@ import {
 } from "@wildboar/x500/DirectoryShadowAbstractService";
 import { BERElement, OBJECT_IDENTIFIER, ObjectIdentifier } from "@wildboar/asn1";
 import getDistinguishedName from "../x500/getDistinguishedName.js";
-import { compareDistinguishedName, dnWithinSubtreeSpecification, evaluateContextAssertion, groupByOID, objectClassesWithinRefinement } from "@wildboar/x500";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
+import { asDITDescending, dnWithinSubtreeSpecification, evaluateContextAssertion, groupByOID, objectClassesWithinRefinement } from "@wildboar/x500";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import { UnitOfReplication } from "@wildboar/x500/DirectoryShadowAbstractService";
 import {
     IncrementalStepRefresh, SubordinateChanges,
@@ -88,7 +89,7 @@ function filterByTypeAndContextAssertion (
         let everyTacaMatched: boolean = true;
         for (const taca of typeAndContextAssertions) {
             if ("all" in taca.contextAssertions) {
-                const match = taca.contextAssertions.all.every((ca): boolean => evaluateContextAssertion(
+                const match = taca.contextAssertions.all.every((ca) => evaluateContextAssertion(
                     ca,
                     contexts,
                     (contextType: OBJECT_IDENTIFIER) => ctx.contextTypes.get(contextType.toString())?.matcher,
@@ -103,7 +104,7 @@ function filterByTypeAndContextAssertion (
                 of the `preference` variant, we check that ANY context assertion
                 matches the value. This is because the preference will change as
                 values are added and removed. */
-                const match = taca.contextAssertions.preference.some((ca): boolean => evaluateContextAssertion(
+                const match = taca.contextAssertions.preference.some((ca) => evaluateContextAssertion(
                     ca,
                     contexts,
                     (contextType: OBJECT_IDENTIFIER) => ctx.contextTypes.get(contextType.toString())?.matcher,
@@ -190,7 +191,7 @@ async function getIncrementallyAddedSubtree (
         .filter((sc) => (sc.changes.sDSEChanges || sc.changes.subordinateUpdates?.length));
     const refinement = agreement.shadowSubject.area.replicationArea.specificationFilter;
     const withinRefinement: boolean = refinement
-        ? objectClassesWithinRefinement(Array.from(vertex.dse.objectClass).map(ObjectIdentifier.fromString), refinement)
+        ? objectClassesWithinRefinement(Array.from(vertex.dse.objectClass).map(ObjectIdentifier.fromString), refinement) === true
         : true;
     return new IncrementalStepRefresh(
         withinRefinement
@@ -303,13 +304,14 @@ async function getShadowIncrementalSteps (
         },
     });
     const ret: [ number, number, IncrementalStepRefresh, Vertex? ][] = [];
+    const getNamingRule = getNamingRuleMatcherGetter(ctx);
     for (const sob of sobs) {
         const el = new BERElement();
         if (el.fromBytes(sob.agreement_ber, true) !== (sob.agreement_ber).length) {
             throw new Error(ctx.i18n.t("err:trailing_data_after_asn1_element"));
         }
         const agreement = _decode_ShadowingAgreementInfo(el);
-        const cp_dn = agreement.shadowSubject.area.contextPrefix;
+        const cp_dn = asDITDescending(agreement.shadowSubject.area.contextPrefix);
         /**
          * This is named "newDN" to emphasize that, if this vertex has been
          * through a modifyDN operation, its name is already changed by this
@@ -318,8 +320,7 @@ async function getShadowIncrementalSteps (
         const newDN = getDistinguishedName(vertex);
         const objectClasses = Array.from(vertex.dse.objectClass).map(ObjectIdentifier.fromString);
         const subtree = agreement.shadowSubject.area.replicationArea;
-        const NAMING_MATCHER = getNamingMatcherGetter(ctx);
-        const subordinates = agreement.shadowSubject.subordinates ?? UnitOfReplication._default_value_for_subordinates;
+            const subordinates = agreement.shadowSubject.subordinates ?? UnitOfReplication._default_value_for_subordinates;
         const extKnowledge = agreement.shadowSubject.knowledge?.extendedKnowledge;
         let refresh!: IncrementalStepRefresh;
         const oldDN = ("rename" in change)
@@ -327,7 +328,7 @@ async function getShadowIncrementalSteps (
             : newDN;
         let selectingSubordinateInfo: boolean = false;
         let selectingOnlyExtKnowledge: boolean = false;
-        if (!dnWithinSubtreeSpecification(oldDN, objectClasses, subtree, cp_dn, NAMING_MATCHER)) {
+        if (!dnWithinSubtreeSpecification(asDITDescending(oldDN), objectClasses, subtree, cp_dn, getNamingRule)) {
             /**
              * If the old DN was not within the shadow subtree, but the new one
              * is, we treat the entry as being "added," and we must recursively
@@ -335,7 +336,7 @@ async function getShadowIncrementalSteps (
              */
             if (
                 ("rename" in change)
-                && dnWithinSubtreeSpecification(newDN, objectClasses, subtree, cp_dn, NAMING_MATCHER)
+                && dnWithinSubtreeSpecification(asDITDescending(newDN), objectClasses, subtree, cp_dn, getNamingRule)
             ) {
                 const base_dn = agreement.shadowSubject.area.replicationArea.base
                     ? [ ...cp_dn, ...agreement.shadowSubject.area.replicationArea.base ]
@@ -375,7 +376,7 @@ async function getShadowIncrementalSteps (
             while (current && (i < 100_000)) {
                 i++;
                 const currentObjectClasses = Array.from(current.dse.objectClass).map(ObjectIdentifier.fromString);
-                if (!dnWithinSubtreeSpecification(currentDN, currentObjectClasses, subtree, cp_dn, NAMING_MATCHER)) {
+                if (!dnWithinSubtreeSpecification(asDITDescending(currentDN), currentObjectClasses, subtree, cp_dn, getNamingRule)) {
                     ancestorExcluded = true;
                     break;
                 }

@@ -23,7 +23,7 @@ import {
     _decode_DistinguishedName,
     _encode_DistinguishedName,
 } from "@wildboar/x500/InformationFramework";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 import getNamingMatcherGetter from "../../x500/getNamingMatcherGetter.js";
 
 const SUBENTRY_CLASS: string = id_sc_pwdAdminSubentry.toString();

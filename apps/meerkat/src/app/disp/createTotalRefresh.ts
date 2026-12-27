@@ -12,7 +12,7 @@ import readSubordinates from "../dit/readSubordinates.js";
 import { map } from "@tyler/duckhawk";
 import { LocalName } from "@wildboar/x500/InformationFramework";
 import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
-import { compareDistinguishedName, getRDN } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 import getSDSEContent from "./getSDSEContent.js";
 import { objectClassesWithinRefinement } from "@wildboar/x500";
 import { DSEType_glue } from "@wildboar/x500/DSAOperationalAttributeTypes";
@@ -94,7 +94,7 @@ async function createTotalRefreshFromVertex (
 
     const refinement = agreement.shadowSubject.area.replicationArea.specificationFilter;
     const withinRefinement: boolean = refinement
-        ? objectClassesWithinRefinement(Array.from(vertex.dse.objectClass).map(ObjectIdentifier.fromString), refinement)
+        ? objectClassesWithinRefinement(Array.from(vertex.dse.objectClass).map(ObjectIdentifier.fromString), refinement) === true
         : true;
 
     const max = agreement.shadowSubject.area.replicationArea.maximum ?? MAX_DEPTH;
@@ -292,7 +292,7 @@ async function createTotalRefresh (
         return baseRefresh;
     }
     const baseSubtree = new Subtree(
-        getRDN(base_dn)!, // Defined, because we're not at the root.
+        base_dn.at(-1)!, // Defined, because we're not at the root.
         baseRefresh.sDSE,
         baseRefresh.subtree,
     );

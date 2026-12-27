@@ -2,7 +2,6 @@ import { _decodeSequence } from "@wildboar/asn1/functional";
 import { Buffer } from "node:buffer";
 import type { Context } from "../types/index.js";
 import { type LDAPSyntaxEncoder } from "@wildboar/ldap";
-import { ASN1Element } from "@wildboar/asn1";
 import { directoryStringToString } from "@wildboar/x500";
 import encodeLDAPDN from "./encodeLDAPDN.js";
 import type {
@@ -96,7 +95,7 @@ function au2str (au: AttributeUsage): string {
 
 
 export
-const objectClasses: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const objectClasses: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     const desc = _decode_ObjectClassDescription(value);
     const fields: string[] = [
         desc.identifier.toString(),
@@ -153,7 +152,7 @@ const objectClasses: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
  * @returns
  */
 export
-const attributeTypes: (ctx: Context) => LDAPSyntaxEncoder = (ctx: Context) => (value: ASN1Element): Uint8Array => {
+const attributeTypes: (ctx: Context) => LDAPSyntaxEncoder = (ctx: Context) => (_desc, value): Uint8Array => {
     const desc = _decode_AttributeTypeDescription(value);
     const spec = ctx.attributeTypes.get(desc.identifier.toString());
     const ldapSyntax = ctx.ldapSyntaxes.get(spec?.ldapSyntax?.toString() ?? "");
@@ -204,7 +203,7 @@ const attributeTypes: (ctx: Context) => LDAPSyntaxEncoder = (ctx: Context) => (v
 };
 
 export
-const getMatchingRulesEncoder: (ctx: Context) => LDAPSyntaxEncoder = (ctx: Context) => (value: ASN1Element): Uint8Array => {
+const getMatchingRulesEncoder: (ctx: Context) => LDAPSyntaxEncoder = (ctx: Context) => (_desc, value): Uint8Array => {
     const desc = _decode_MatchingRuleDescription(value);
     const OID: string = desc.identifier.toString();
     const spec = ctx.equalityMatchingRules.get(OID)
@@ -234,7 +233,7 @@ const getMatchingRulesEncoder: (ctx: Context) => LDAPSyntaxEncoder = (ctx: Conte
 };
 
 export
-const matchingRuleUse: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const matchingRuleUse: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     const desc = _decode_MatchingRuleUseDescription(value);
     const fields: string[] = [
         desc.identifier.toString(),
@@ -261,7 +260,7 @@ const matchingRuleUse: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
 };
 
 export
-const ldapSyntaxes: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const ldapSyntaxes: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     const desc = _decode_LdapSyntaxDescription(value);
     const fields: string[] = [
         desc.identifier.toString(),
@@ -273,7 +272,7 @@ const ldapSyntaxes: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
 };
 
 export
-const dITContentRules: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const dITContentRules: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     const desc = _decode_DITContentRuleDescription(value);
     const fields: string[] = [
         desc.structuralObjectClass.toString(),
@@ -323,7 +322,7 @@ const dITContentRules: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
 };
 
 export
-const dITStructureRules: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const dITStructureRules: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     const desc = _decode_DITStructureRuleDescription(value);
     const fields: string[] = [
         desc.ruleIdentifier.toString(),
@@ -353,7 +352,7 @@ const dITStructureRules: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array =>
 };
 
 export
-const nameForms: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const nameForms: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     const desc = _decode_NameFormDescription(value);
     const fields: string[] = [
         desc.identifier.toString(),
@@ -405,7 +404,7 @@ export
 function getSubtreeSpecificationEncoder (
     ctx: Context,
 ): LDAPSyntaxEncoder {
-    return (value: ASN1Element): Uint8Array => {
+    return (_desc, value): Uint8Array => {
         const ss = _decode_SubtreeSpecification(value);
         const fields: string[] = [];
         if (ss.base) {
@@ -451,7 +450,7 @@ function getSubtreeSpecificationEncoder (
 }
 
 export
-const telephoneNumber: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const telephoneNumber: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     const str = value.printableString;
     try {
         const pn: string | null = phone(str).phoneNumber;
@@ -470,13 +469,13 @@ const telephoneNumber: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
 // };
 
 export
-const bootParameterSyntax: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const bootParameterSyntax: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     const bps = _decode_BootParameterSyntax(value);
     return Buffer.from(`${bps.key.replace(/=/g, "")}=${bps.server.replace(/:/g, "")}:${bps.path}`);
 };
 
 export
-const nisNetgroupTripleSyntax: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const nisNetgroupTripleSyntax: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     const nts = _decode_NISNetgroupTripleSyntax(value);
     const str = [
         nts.hostname?.replace(/,/g, "") ?? "-",
@@ -492,7 +491,7 @@ const nisNetgroupTripleSyntax: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Ar
 // };
 
 export
-const null_: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const null_: LDAPSyntaxEncoder = (): Uint8Array => {
     return Buffer.from("NULL");
 };
 
@@ -503,7 +502,7 @@ const null_: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
 
 export
 function getRDNEncoder (ctx: Context): LDAPSyntaxEncoder {
-    return (value: ASN1Element): Uint8Array => {
+    return (_desc, value): Uint8Array => {
         const r = _decode_RelativeDistinguishedName(value);
         return encodeLDAPDN(ctx, [ r ]);
     };
@@ -514,7 +513,7 @@ function getRDNEncoder (ctx: Context): LDAPSyntaxEncoder {
 //     easting   NumericString,
 //     northing  NumericString }
 export
-const utmCoordinates: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const utmCoordinates: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     const components = _decodeSequence(value);
     if (components.length !== 3) {
         throw new Error("833b2654-2626-4599-b7c9-f8f073c86de3");
@@ -565,7 +564,7 @@ function uiiFilterToString (u: UiiFilter): string {
 }
 
 export
-const uiiForm: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const uiiForm: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     const substrings: string[] = [];
     const u = _decode_UiiFormat(value);
     if (u.baseObject) {
@@ -607,7 +606,7 @@ const uiiForm: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
 //     urnPrefix       UTF8String                     OPTIONAL }
 
 export
-const epcForm: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const epcForm: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     const substrings: string[] = [];
     const e = _decode_EpcFormat(value);
     const fieldSubstrings = e.fields.map((f) => {
@@ -637,26 +636,26 @@ const epcForm: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
 }
 
 export
-const countryString3c: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const countryString3c: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     return Buffer.from(value.printableString);
 }
 
 export
-const countryString3n: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const countryString3n: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     return Buffer.from(value.numericString);
 }
 
 export
-const dnsString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const dnsString: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     return Buffer.from(value.utf8String);
 }
 
 export
-const intEmailString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const intEmailString: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     return Buffer.from(value.utf8String);
 }
 
 export
-const jidString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const jidString: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     return Buffer.from(value.utf8String);
 }

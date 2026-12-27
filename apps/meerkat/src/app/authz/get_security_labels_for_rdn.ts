@@ -61,7 +61,7 @@ async function get_security_labels_for_rdn (
         },
     });
     const atavsByType = groupByOID(rdn, (atav) => atav.type_);
-    const namingMatcher = getNamingMatcherGetter(ctx);
+    const namingMatcher = getNamingMatcherGetter(ctx, false);
     const ret: [ Value, SignedSecurityLabel[] ][] = [];
     for (const dbval of rdnValuesWithContexts) {
         if (dbval.ContextValue.length === 0) {
@@ -89,7 +89,7 @@ async function get_security_labels_for_rdn (
                 }
                 return _decode_SignedSecurityLabel(el);
             });
-            const groupedContexts = groupByOID(dbval.ContextValue, (c) => c.type);
+            const groupedContexts = Map.groupBy(dbval.ContextValue, (c) => c.type);
             const contexts = Array.from(groupedContexts.entries())
                 .map(([ type_str, c ]) => {
                     return new X500Context(

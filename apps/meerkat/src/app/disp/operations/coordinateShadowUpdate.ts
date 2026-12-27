@@ -14,7 +14,8 @@ import { verifySIGNED } from "../../pki/verifySIGNED.js";
 import {
     _encode_CoordinateShadowUpdateArgumentData,
 } from "@wildboar/x500/DirectoryShadowAbstractService";
-import { compareDistinguishedName, getOptionallyProtectedValue } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
+import { getOptionallyProtectedValue } from "@wildboar/x500";
 import { id_op_binding_shadow } from "@wildboar/x500/DirectoryOperationalBindingTypes";
 import { ShadowErrorData } from "@wildboar/x500/DirectoryShadowAbstractService";
 import { ShadowProblem_invalidAgreementID, ShadowProblem_invalidSequencing, ShadowProblem_unsuitableTiming, ShadowProblem_unwillingToPerform } from "@wildboar/x500/DirectoryShadowAbstractService";

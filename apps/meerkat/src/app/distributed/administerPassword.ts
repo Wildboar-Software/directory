@@ -54,7 +54,7 @@ import {
 } from "@wildboar/x500/DirectoryAbstractService";
 import type { OperationDispatcherState } from "./OperationDispatcher.js";
 import getACIItems from "../authz/getACIItems.js";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import bacSettings from "../authz/bacSettings.js";
 import {
     NameAndOptionalUID,
@@ -236,6 +236,7 @@ async function administerPassword (
             .flatMap((aci) => getACDFTuplesFromACIItem(aci));
         const NAMING_MATCHER = getNamingMatcherGetter(ctx);
         const isMemberOfGroup = getIsGroupMember(ctx, NAMING_MATCHER);
+        const namingRuleMatcher = getNamingRuleMatcherGetter(ctx);
         const relevantTuples: ACDFTupleExtended[] = await preprocessTuples(
             accessControlScheme,
             acdfTuples,
@@ -243,7 +244,7 @@ async function administerPassword (
             state.chainingArguments.authenticationLevel ?? UNTRUSTED_REQ_AUTH_LEVEL,
             targetDN,
             isMemberOfGroup,
-            NAMING_MATCHER,
+            namingRuleMatcher,
         );
         const authorizedToModifyEntry = acdf(
             ctx,

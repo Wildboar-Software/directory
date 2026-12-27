@@ -13,10 +13,9 @@ import {
     AttributeCertificate,
     AttributeCertificationPath,
 } from "@wildboar/x500/AttributeCertificateDefinitions";
-import {
-    compareGeneralName,
-    compareName, getDateFromTime, groupByOID,
-} from "@wildboar/x500";
+import { compareGeneralName } from "@wildboar/gn";
+import { compareName } from "@wildboar/dn";
+import { getDateFromTime, groupByOID } from "@wildboar/x500";
 import { evaluateTemporalContext } from "@wildboar/x500/matching/context";
 import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
 import { Name } from "@wildboar/pki-stub";

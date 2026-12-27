@@ -63,7 +63,6 @@ import {
     TRUE_BIT,
     unpackBits,
 } from "@wildboar/asn1";
-import { getRDN } from "@wildboar/x500";
 import {
     Chained_ResultType_OPTIONALLY_PROTECTED_Parameter1 as ChainedResult,
     Chained_ResultType_OPTIONALLY_PROTECTED_Parameter1,
@@ -98,7 +97,7 @@ import getStatisticsFromCommonArguments from "../telemetry/getStatisticsFromComm
 import { naddrToURI } from "@wildboar/x500";
 import checkIfNameIsAlreadyTakenInNSSR from "./checkIfNameIsAlreadyTakenInNSSR.js";
 import valuesFromAttribute from "../x500/valuesFromAttribute.js";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import { subschema } from "@wildboar/x500/SchemaAdministration";
 import { checkNameForm } from "@wildboar/x500";
 import failover from "../utils/failover.js";
@@ -140,7 +139,8 @@ import { getEntryExistsFilter } from "../database/entryExistsFilter.js";
 import {
     _encode_SuperiorToSubordinate,
 } from "@wildboar/x500/HierarchicalOperationalBindings";
-import { compareAuthenticationLevel, compareDistinguishedName } from "@wildboar/x500";
+import { compareAuthenticationLevel } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 import { UserPwd } from "@wildboar/x500/PasswordPolicy";
 import {
     checkPasswordQuality,
@@ -292,7 +292,7 @@ async function addEntry (
     }
     // #endregion Signature validation
     const targetDN = data.object.rdnSequence;
-    const rdn = getRDN(targetDN);
+    const rdn = targetDN.at(-1);
     if (!rdn) {
         throw new errors.UpdateError(
             ctx.i18n.t("err:root_dse_may_not_be_added"),
@@ -378,6 +378,7 @@ async function addEntry (
         ? []
         : (relevantACIItems ?? []).flatMap((aci) => getACDFTuplesFromACIItem(aci));
     const isMemberOfGroup = getIsGroupMember(ctx, NAMING_MATCHER);
+    const namingRuleMatcher = getNamingRuleMatcherGetter(ctx);
     const relevantTuples: ACDFTupleExtended[] = ctx.config.bulkInsertMode
         ? []
         : await preprocessTuples(
@@ -387,7 +388,7 @@ async function addEntry (
             state.chainingArguments.authenticationLevel ?? UNTRUSTED_REQ_AUTH_LEVEL,
             targetDN,
             isMemberOfGroup,
-            NAMING_MATCHER,
+            namingRuleMatcher,
         );
     if (!ctx.config.bulkInsertMode && accessControlScheme) {
         const authorized = acdf(
@@ -471,7 +472,7 @@ async function addEntry (
                 state.chainingArguments.authenticationLevel ?? UNTRUSTED_REQ_AUTH_LEVEL,
                 targetDN.slice(0, -1),
                 isMemberOfGroup,
-                NAMING_MATCHER,
+                namingRuleMatcher,
             );
 
             const superiorObjectClasses = Array
@@ -835,7 +836,7 @@ async function addEntry (
                 state.chainingArguments.authenticationLevel ?? UNTRUSTED_REQ_AUTH_LEVEL,
                 targetDN,
                 isMemberOfGroup,
-                NAMING_MATCHER,
+                namingRuleMatcher,
             );
             const authorizedToKnowAboutExistingEntry: boolean = acdf(
                 ctx,
@@ -947,7 +948,7 @@ async function addEntry (
 
     if (!ctx.config.bulkInsertMode && accessControlScheme) {
         const maxValueCountInUse: boolean = relevantTuples
-            .some((tuple) => (tuple[2].maxValueCount !== undefined));
+            .some((tuple) => (tuple.protectedItems.maxValueCount !== undefined));
         const valueCountByAttribute: Map<IndexableOID, number> = maxValueCountInUse
             ? new Map(
                 Object.entries(groupByOID(data.entry, (d) => d.type_))

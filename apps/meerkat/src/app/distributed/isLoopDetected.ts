@@ -2,7 +2,8 @@ import type { Context } from "../types/index.js";
 import type { TraceItem } from "@wildboar/x500/DistributedOperations";
 import type { Name, RelativeDistinguishedName as RDN } from "@wildboar/x500/InformationFramework";
 import { getNamingMatcherGetter } from "../x500/getNamingMatcherGetter.js";
-import { compareDistinguishedName, type EqualityMatcher } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
+import type { GetDistinguishedValueMatcher } from "@wildboar/dn";
 import type { OBJECT_IDENTIFIER } from "@wildboar/asn1";
 
 function getTraceKeyFromRDN(rdn: RDN): string {
@@ -43,7 +44,7 @@ const MAX_GROUP_SIZE = 10;
 
 function checkForDuplicatesInMatchableGroup(
     group: TraceItem[],
-    namingMatcher: (attributeType: OBJECT_IDENTIFIER) => EqualityMatcher | undefined,
+    namingMatcher: GetDistinguishedValueMatcher,
 ): boolean {
     // To prevent denial of service. If there are more than ten trace items
     // all having the same operation progress and similar DNs, it is already

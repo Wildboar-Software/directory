@@ -1,25 +1,23 @@
-import { type EqualityMatcher } from "@wildboar/x500";
-import type { ASN1Element } from "@wildboar/asn1";
+import { createEqualityMatcher } from "@wildboar/x500";
 import { URL } from "node:url";
 
 export
-const uriMatch: EqualityMatcher = (
-    assertion: ASN1Element,
-    value: ASN1Element,
-): boolean => {
-    const a: URL = new URL(assertion.utf8String.toLowerCase());
-    const v: URL = new URL(value.utf8String.toLowerCase());
+const uriMatch = createEqualityMatcher(
+    (el) => new URL(el.utf8String.toLowerCase()),
+    (a, value) => {
+        const v: URL = new URL(value.utf8String.toLowerCase());
 
-    const portMatches: boolean = a.port !== ""
-        ? a.port === v.port
-        : true;
+        const portMatches: boolean = a.port !== ""
+            ? a.port === v.port
+            : true;
 
-    return (
-        (a.protocol.replace(/s/g, "") === v.protocol.replace(/s/g, ""))
-        && (a.hostname === v.hostname)
-        && portMatches
-        && (v.pathname.startsWith(a.pathname))
-    );
-}
+        return (
+            (a.protocol.replace(/s/g, "") === v.protocol.replace(/s/g, ""))
+            && (a.hostname === v.hostname)
+            && portMatches
+            && (v.pathname.startsWith(a.pathname))
+        );
+    },
+);
 
 export default uriMatch;

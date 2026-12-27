@@ -7,7 +7,8 @@ import { VCP_RETURN_OK, VerifyCertPathResult } from "../pki/verifyCertPath.js";
 import { SpkmCredentials } from "@wildboar/x500/DirectoryAbstractService";
 import { SPKM_REP_TI } from "@wildboar/x500/SpkmGssTokens";
 import { differenceInSeconds } from "date-fns";
-import { compareName, getDateFromTime } from "@wildboar/x500";
+import { compareName } from "@wildboar/dn";
+import { getDateFromTime } from "@wildboar/x500";
 import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
 import { BIT_STRING, DERElement, TRUE_BIT, packBits, unpackBits } from "@wildboar/asn1";
 import {

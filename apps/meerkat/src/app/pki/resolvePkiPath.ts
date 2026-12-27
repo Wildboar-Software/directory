@@ -2,7 +2,8 @@ import type { MeerkatContext } from "../ctx.js";
 import { _decode_Certificate, type Certificate, type CertificateSerialNumber, type PkiPath } from "@wildboar/x500/AuthenticationFramework";
 import type { AttributeType, Name } from "@wildboar/x500/InformationFramework";
 import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
-import { compareName, EqualityMatcher } from "@wildboar/x500";
+import { compareName } from "@wildboar/dn";
+import type { GetDistinguishedValueMatcher } from "@wildboar/dn";
 import { getInfoForNextCertInPath, type IssuerCertInfo } from "./getInfoForNextCertInPath.js";
 import { lookupPkiPathViaX500 } from "./lookupPkiPath.js";
 import certsCurl from "./certCurl.js";
@@ -24,7 +25,7 @@ async function handleNextCert(
     trustAnchors: TrustAnchorChoice[],
     recursionTTL: number,
     cert: Certificate,
-    namingMatcher: (attrType: AttributeType) => EqualityMatcher | undefined,
+    namingMatcher: GetDistinguishedValueMatcher,
 ): Promise<PkiPath | null> {
     const certIsTrusted = trustAnchors.some((ta) => isCertInTrustAnchor(cert, ta));
     const certIsSelfSigned = compareName(
@@ -75,7 +76,7 @@ export
 function sortCertsIntoPkiPath(
     certs: Certificate[],
     firstIssuerName: Name,
-    namingMatcher: (attrType: AttributeType) => EqualityMatcher | undefined,
+    namingMatcher: GetDistinguishedValueMatcher,
     recursionTTL: number,
 ): PkiPath | null {
     /* We prevent a large number of inputs, since the many-to-many

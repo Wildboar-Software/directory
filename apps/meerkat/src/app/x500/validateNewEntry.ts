@@ -826,7 +826,7 @@ async function validateEntry (
                     );
                 }
             }
-            const matcher = getNamingMatcherGetter(ctx)(atav.type_);
+            const matcher = getNamingMatcherGetter(ctx, false)(atav.type_);
             if (!matcher) {
                 cannotBeUsedInNameAFDNs.push(atav.type_);
                 continue;

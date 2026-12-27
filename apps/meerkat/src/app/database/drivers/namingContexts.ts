@@ -13,7 +13,7 @@ import type {
 import NOOP from "./NOOP.js";
 import { DER } from "@wildboar/asn1/functional";
 import { namingContexts } from "@wildboar/x500/LdapSystemSchema";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 import getNamingMatcherGetter from "../../x500/getNamingMatcherGetter.js";
 import isFirstLevelDSA from "../../dit/isFirstLevelDSA.js";
 

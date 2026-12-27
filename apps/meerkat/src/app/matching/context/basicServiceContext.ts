@@ -1,10 +1,12 @@
-import type { EqualityMatcher } from "@wildboar/x500";
-import { ASN1Element } from "@wildboar/asn1";
+import type { ContextMatcher } from "@wildboar/x500";
 
 export
-const basicServiceContext: EqualityMatcher = (
-    assertion: ASN1Element,
-    value: ASN1Element,
-): boolean => {
-    return assertion.integer === value.integer;
+const basicServiceContext: ContextMatcher = (assertion, values) => {
+    const a = assertion.integer;
+    for (const value of values) {
+        if (a === value.integer) {
+            return true;
+        }
+    }
+    return false;
 };

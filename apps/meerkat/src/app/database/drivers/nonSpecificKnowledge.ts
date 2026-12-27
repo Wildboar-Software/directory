@@ -19,7 +19,7 @@ import { Knowledge, Prisma } from "../../generated/client.js";
 import { randomInt } from "node:crypto";
 import rdnToJson from "../../x500/rdnToJson.js";
 import rdnFromJson from "../../x500/rdnFromJson.js";
-import { compareRDNSequence } from "@wildboar/x500";
+import { compareRDNSequence } from "@wildboar/dn";
 import getNamingMatcherGetter from "../../x500/getNamingMatcherGetter.js";
 import saveAccessPoint from "../saveAccessPoint.js";
 

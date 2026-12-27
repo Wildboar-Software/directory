@@ -25,8 +25,7 @@ function destringifyAttributeValue (ctx: Context, type: LDAPString | OBJECT_IDEN
     if (!ldapSyntax?.decoder) {
         return undefined;
     }
-    const decoder = ldapSyntax?.decoder;
-    return decoder(Buffer.from(value, "utf-8"));
+    return ldapSyntax.decoder({ oid: type_id }, value);
 }
 
 export default destringifyAttributeValue;

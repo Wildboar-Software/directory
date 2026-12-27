@@ -59,8 +59,8 @@ import {
 } from "@wildboar/x500/DirectoryShadowAbstractService";
 import { BERElement, ObjectIdentifier, TRUE_BIT } from "@wildboar/asn1";
 import getDistinguishedName from "../x500/getDistinguishedName.js";
-import { dnWithinSubtreeSpecification } from "@wildboar/x500";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import { asDITDescending, dnWithinSubtreeSpecification } from "@wildboar/x500";
+import { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import {
     UnitOfReplication,
 } from "@wildboar/x500/DirectoryShadowAbstractService";
@@ -160,10 +160,9 @@ async function getRelevantShadowingAgreement (
         const dn = getDistinguishedName(vertex);
         const objectClasses = Array.from(vertex.dse.objectClass).map(ObjectIdentifier.fromString);
         const subtree = agreement.shadowSubject.area.replicationArea;
-        const NAMING_MATCHER = getNamingMatcherGetter(ctx);
-        const subordinates = agreement.shadowSubject.subordinates ?? UnitOfReplication._default_value_for_subordinates;
+            const subordinates = agreement.shadowSubject.subordinates ?? UnitOfReplication._default_value_for_subordinates;
         if (
-            !dnWithinSubtreeSpecification(dn, objectClasses, subtree, cp_dn, NAMING_MATCHER)
+            !dnWithinSubtreeSpecification(asDITDescending(dn), objectClasses, subtree, asDITDescending(cp_dn), getNamingRuleMatcherGetter(ctx))
             && !(subordinates && (vertex.dse.subr || vertex.dse.nssr))
         ) {
             continue;

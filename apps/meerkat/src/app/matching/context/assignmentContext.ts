@@ -1,42 +1,21 @@
-import { Context } from "../../types/index.js";
-import { compareDistinguishedName, EqualityMatcher } from "@wildboar/x500";
-import { ASN1Element } from "@wildboar/asn1";
+import type { Context } from "../../types/index.js";
+import { compareRDNSequence } from "@wildboar/dn";
+import type { ContextMatcher } from "@wildboar/x500";
 import getNamingMatcherGetter from "../../x500/getNamingMatcherGetter.js";
 import {
     _decode_DistinguishedName,
 } from "@wildboar/x500/InformationFramework";
 
 export
-function getAssignmentContext (ctx: Context): EqualityMatcher {
+function getAssignmentContext (ctx: Context): ContextMatcher {
     const namingMatcher = getNamingMatcherGetter(ctx);
-    return (
-        assertion: ASN1Element,
-        value: ASN1Element,
-    ): boolean => {
+    return (assertion, values) => {
         const a = _decode_DistinguishedName(assertion);
-        const v = _decode_DistinguishedName(value);
-        return compareDistinguishedName(a, v, namingMatcher);
+        for (const value of values) {
+            if (compareRDNSequence(a, _decode_DistinguishedName(value), namingMatcher)) {
+                return true;
+            }
+        }
+        return false;
     };
 }
-
-// export
-// const evaluateDLAdministratorAnnotationContext: EqualityMatcher = (
-//     assertion: ASN1Element,
-//     value: ASN1Element,
-// ): boolean => {
-//     if (assertion.tagClass !== ASN1TagClass.universal) {
-//         return false;
-//     }
-//     if (value.tagClass !== ASN1TagClass.universal) {
-//         return false;
-//     }
-//     const a = assertion.tagNumber === ASN1UniversalType.bmpString
-//         ? assertion.bmpString
-//         : assertion.universalString;
-//     const v = value.tagNumber === ASN1UniversalType.bmpString
-//         ? value.bmpString
-//         : value.universalString;
-//     return (v.indexOf(a) > -1);
-// }
-
-// export default evaluateDLAdministratorAnnotationContext;

@@ -1,9 +1,13 @@
 import { Buffer } from "node:buffer";
 import type { Context } from "../types/index.js";
-import type { RDNSequence } from "@wildboar/x500/InformationFramework";
-import { AttributeTypeAndValue } from "@wildboar/x500/InformationFramework";
+import {
+    AttributeTypeAndValue,
+    atavFromStringX520,
+    ParsedAttributeTypeAndValue,
+    rdnSequenceFromStringX520,
+    type RDNSequence,
+} from "@wildboar/dn";
 import { normalizeAttributeDescription } from "@wildboar/ldap";
-import { destringifyRDNSequence } from "@wildboar/ldap";
 import { getLDAPSyntax } from "../x500/getLDAPSyntax.js";
 
 /**
@@ -30,29 +34,24 @@ function decodeLDAPDN (ctx: Context, dn: Uint8Array | string): RDNSequence {
     const dnStr: string = (typeof dn === "string")
         ? dn
         : Buffer.from(dn).toString("utf-8");
-    return Array.from(destringifyRDNSequence(
+    return rdnSequenceFromStringX520(
         dnStr,
-        (attrDesc: string) => {
-            const attrType = normalizeAttributeDescription(Buffer.from(attrDesc));
+        ({ type, value, isHexstring }) => {
+            const attrType = normalizeAttributeDescription(Buffer.from(type));
             const attr = ctx.attributeTypes.get(attrType);
             if (!attr) {
-                throw new Error(`fc4579b5-76fc-4240-affc-952206e5b343: ${attrDesc.toString()}`);
+                throw new Error(`fc4579b5-76fc-4240-affc-952206e5b343: ${type}`);
+            }
+            if (isHexstring) {
+                return atavFromStringX520(new ParsedAttributeTypeAndValue(attr.id.toString(), value, true));
             }
             const syntax_ = getLDAPSyntax(ctx, attr.id);
             if (!syntax_ || !syntax_.decoder) {
-                throw new Error(`ca45d142-f02a-4a75-9850-970868f910db: ${attrDesc.toString()}`);
+                throw new Error(`ca45d142-f02a-4a75-9850-970868f910db: ${type}`);
             }
-            return [
-                attr.id,
-                (value: string) => syntax_.decoder!(Buffer.from(value)),
-            ];
+            return new AttributeTypeAndValue(attr.id, syntax_.decoder({ oid: attr.id }, value));
         },
-    ))
-        .map((rdn) => rdn.map(([ type_, value ]) => new AttributeTypeAndValue(
-            type_,
-            value,
-        )))
-        .reverse();
+    ).reverse();
 }
 
 export default decodeLDAPDN;

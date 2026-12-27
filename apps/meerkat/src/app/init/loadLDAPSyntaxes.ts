@@ -1,7 +1,6 @@
-import { Buffer } from "node:buffer";
 import type { Context } from "../types/index.js";
 import type { ASN1Element } from "@wildboar/asn1";
-import { DER, _encodeObjectIdentifier } from "@wildboar/asn1/functional";
+import { DER } from "@wildboar/asn1/functional";
 import ldapSyntaxFromInformationObject from "./ldapSyntaxFromInformationObject.js";
 import { attributeTypeDescription } from "@wildboar/x500/SelectedAttributeTypes";
 import { bitString } from "@wildboar/x500/SelectedAttributeTypes";
@@ -48,7 +47,6 @@ import { intEmailString } from "@wildboar/x500/SelectedAttributeTypes";
 import { jidString } from "@wildboar/x500/SelectedAttributeTypes";
 import { syntaxDecoders as decoders } from "@wildboar/ldap";
 import { syntaxEncoders as encoders } from "@wildboar/ldap";
-import { normalizeAttributeDescription } from "@wildboar/ldap";
 import decodeLDAPDN from "../ldap/decodeLDAPDN.js";
 import encodeLDAPDN from "../ldap/encodeLDAPDN.js";
 import {
@@ -258,11 +256,11 @@ function loadLDAPSyntaxes (ctx: Context): void {
     ctx.ldapSyntaxes.get(boolean_["&id"]!.toString())!.encoder = encoders.boolean_;
     ctx.ldapSyntaxes.get(countryString["&id"]!.toString())!.decoder = decoders.countryString;
     ctx.ldapSyntaxes.get(countryString["&id"]!.toString())!.encoder = encoders.countryString;
-    ctx.ldapSyntaxes.get(dn["&id"]!.toString())!.decoder = (value: Uint8Array): ASN1Element => {
+    ctx.ldapSyntaxes.get(dn["&id"]!.toString())!.decoder = (_desc, value): ASN1Element => {
         const dn: DistinguishedName = decodeLDAPDN(ctx, value);
         return _encode_DistinguishedName(dn, DER);
     };
-    ctx.ldapSyntaxes.get(dn["&id"]!.toString())!.encoder = (value: ASN1Element): Uint8Array => {
+    ctx.ldapSyntaxes.get(dn["&id"]!.toString())!.encoder = (_desc, value): Uint8Array => {
         const dn: DistinguishedName = _decode_DistinguishedName(value);
         return encodeLDAPDN(ctx, dn);
     };
@@ -298,22 +296,15 @@ function loadLDAPSyntaxes (ctx: Context): void {
     ctx.ldapSyntaxes.get(numericString["&id"]!.toString())!.encoder = encoders.numericString;
     ctx.ldapSyntaxes.get(objectClassDescription["&id"]!.toString())!.decoder = localDecoders.getObjectClassesDecoder(ctx);
     ctx.ldapSyntaxes.get(objectClassDescription["&id"]!.toString())!.encoder = localEncoders.objectClasses;
-    ctx.ldapSyntaxes.get(oid["&id"]!.toString())!.decoder = (value: Uint8Array): ASN1Element => {
-        const desc = normalizeAttributeDescription(value);
-        const id = ctx.nameToObjectIdentifier.get(desc);
-        if (!id) {
-            throw new Error(desc);
-        }
-        return _encodeObjectIdentifier(id, DER);
-    };
-    ctx.ldapSyntaxes.get(oid["&id"]!.toString())!.encoder = (value: ASN1Element): Uint8Array => {
-        const name = ctx.objectIdentifierToName.get(value.objectIdentifier.toString());
-        if (name) {
-            return Buffer.from(name);
-        } else {
-            return encoders.oid(value);
-        }
-    };
+    ctx.ldapSyntaxes.get(oid["&id"]!.toString())!.decoder = (desc, value, options) => decoders.oid(desc, value, {
+        ...options,
+        resolveOID: options?.resolveOID ?? ((name) =>
+            ctx.nameToObjectIdentifier.get(name.toLowerCase()) ?? ctx.nameToObjectIdentifier.get(name)),
+    });
+    ctx.ldapSyntaxes.get(oid["&id"]!.toString())!.encoder = (desc, value, options) => encoders.oid(desc, value, {
+        ...options,
+        nameOID: options?.nameOID ?? ((identifier) => ctx.objectIdentifierToName.get(identifier.toString())),
+    });
     ctx.ldapSyntaxes.get(otherMailbox["&id"]!.toString())!.decoder = decoders.otherMailbox;
     ctx.ldapSyntaxes.get(otherMailbox["&id"]!.toString())!.encoder = encoders.otherMailbox;
     ctx.ldapSyntaxes.get(octetString["&id"]!.toString())!.decoder = decoders.octetString;

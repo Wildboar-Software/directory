@@ -6,15 +6,14 @@ import type {
     CONTEXT,
 } from "@wildboar/x500/InformationFramework";
 import { type ContextMatcher } from "@wildboar/x500";
-import { evaluateLanguageContext } from "@wildboar/x500/matching/context";
-import { evaluateLDAPAttributeOptionContext } from "@wildboar/x500/matching/context";
-import { evaluateLocaleContext } from "@wildboar/x500/matching/context";
-import { evaluateTemporalContext } from "@wildboar/x500/matching/context";
 import {
-    distinguishedNameMatch as distinguishedNameMatcher,
-    caseIgnoreMatch as caseIgnoreMatcher,
-} from "@wildboar/x500/matching/equality";
-import { compareElements } from "@wildboar/x500";
+    languageContext,
+    ldapAttributeOptionContext,
+    localeContext,
+    temporalContext,
+} from "@wildboar/x500/matching/context";
+import { distinguishedNameMatch as distinguishedNameMatcher } from "@wildboar/x500/matching/equality";
+import { matchContextByEncoding } from "../matching/context/matchContextByEncoding.js";
 import {
     dl_administrator_annotation,
 } from "@wildboar/x400/MHSDirectoryObjectsAndAttributes";
@@ -71,10 +70,10 @@ IsdnAddress{SCF-SSF-BOUNDS:b2} ::= Digits{b2}`;
 export
 async function loadContextTypes (ctx: Context, useDB: boolean = true): Promise<void> {
     const contextTypes: [ CONTEXT, ContextMatcher, string, string?, EqualityMatcher? ][] = [
-        [ x500c.languageContext, evaluateLanguageContext, "LanguageContextSyntax" ],
-        [ x500c.ldapAttributeOptionContext, evaluateLDAPAttributeOptionContext, "AttributeOptionList" ],
-        [ x500c.localeContext, evaluateLocaleContext, "LocaleContextSyntax" ],
-        [ x500c.temporalContext, evaluateTemporalContext, "TimeSpecification", "TimeAssertion", timeSpecificationMatch ],
+        [ x500c.languageContext, languageContext, "LanguageContextSyntax" ],
+        [ x500c.ldapAttributeOptionContext, ldapAttributeOptionContext, "AttributeOptionList" ],
+        [ x500c.localeContext, localeContext, "LocaleContextSyntax" ],
+        [ x500c.temporalContext, temporalContext, "TimeSpecification", "TimeAssertion", timeSpecificationMatch ],
         [
             dl_administrator_annotation,
             evaluateDLAdministratorAnnotationContext,
@@ -135,7 +134,7 @@ async function loadContextTypes (ctx: Context, useDB: boolean = true): Promise<v
             validator: undefined,
             syntax: ct.syntax,
             assertionSyntax: ct.assertionSyntax ?? undefined,
-            matcher: compareElements,
+            matcher: matchContextByEncoding,
         });
     }
 }

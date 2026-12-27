@@ -17,7 +17,7 @@ import {
 } from "@wildboar/x500/DSAOperationalAttributeTypes";
 import { Knowledge } from "../../generated/client.js";
 import rdnToJson from "../../x500/rdnToJson.js";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 import saveAccessPoint from "../saveAccessPoint.js";
 import getNamingMatcherGetter from "../../x500/getNamingMatcherGetter.js";
 

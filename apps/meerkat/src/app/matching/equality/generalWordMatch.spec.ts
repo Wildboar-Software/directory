@@ -1,4 +1,4 @@
-import { Attribute } from "@wildboar/x500/InformationFramework";
+import { Attribute, AttributeTypeAndValue } from "@wildboar/x500/InformationFramework";
 import {
     _encode_SubstringAssertion,
     _encode_UnboundedDirectoryString,
@@ -15,10 +15,19 @@ import {
     wordMatchTypes,
     characterMatchTypes,
     SequenceMatchType_sequenceExact,
+    commonName,
 } from "@wildboar/x500/SelectedAttributeTypes";
-import { matcher as generalWordMatch } from "./generalWordMatch.js";
+import { matcher } from "./generalWordMatch.js";
 import { DER } from "@wildboar/asn1/functional";
-import { ObjectIdentifier } from "@wildboar/asn1";
+import { type ASN1Element, ObjectIdentifier } from "@wildboar/asn1";
+
+function generalWordMatch(assertion: ASN1Element, value: ASN1Element) {
+    return matcher(assertion, new AttributeTypeAndValue(commonName["&id"], value));
+}
+
+// Keep assertions far larger than the stored value without making ASN.1
+// encoding/decoding of the fixture itself dominate the stress tests.
+const largeAssertionSize = 100_000;
 
 describe("generalWordMatch", () => {
     it("should match the most basic matching case with no control attributes", () => {
@@ -737,7 +746,7 @@ describe("generalWordMatch", () => {
             {
                 any_: { printableString: "wei" },
             },
-            ...Array.from({ length: 1000000 }, () => ({
+            ...Array.from({ length: largeAssertionSize }, () => ({
                 any_: { printableString: "pon" },
             })),
         ];
@@ -747,7 +756,7 @@ describe("generalWordMatch", () => {
         const encodedAssertion = _encode_SubstringAssertion(assertion, DER);
         const encodedValue = _encode_UnboundedDirectoryString(value, DER);
         expect(generalWordMatch(encodedAssertion, encodedValue)).toBe(false);
-    }, 15_000); // 15 seconds only needed when running all tests at once.
+    });
 
     it("should handle huge strings gracefully", () => {
         const assertion: SubstringAssertion = [
@@ -785,7 +794,7 @@ describe("generalWordMatch", () => {
             {
                 any_: { printableString: "wei" },
             },
-            ...Array.from({ length: 1000000 }, () => ({
+            ...Array.from({ length: largeAssertionSize }, () => ({
                 any_: { printableString: "pon" },
             })),
         ];
@@ -795,7 +804,7 @@ describe("generalWordMatch", () => {
         const encodedAssertion = _encode_SubstringAssertion(assertion, DER);
         const encodedValue = _encode_UnboundedDirectoryString(value, DER);
         expect(generalWordMatch(encodedAssertion, encodedValue)).toBe(false);
-    }, 15_000); // 15 seconds only needed when running all tests at once.
+    });
 
     it("should handle huge strings with deletions gracefully", () => {
         const assertion: SubstringAssertion = [
@@ -841,7 +850,7 @@ describe("generalWordMatch", () => {
             {
                 any_: { printableString: "wei" },
             },
-            ...Array.from({ length: 1000000 }, () => ({
+            ...Array.from({ length: largeAssertionSize }, () => ({
                 any_: { printableString: "pon" },
             })),
         ];
@@ -851,7 +860,7 @@ describe("generalWordMatch", () => {
         const encodedAssertion = _encode_SubstringAssertion(assertion, DER);
         const encodedValue = _encode_UnboundedDirectoryString(value, DER);
         expect(generalWordMatch(encodedAssertion, encodedValue)).toBe(true);
-    }, 15_000); // 15 seconds only needed when running all tests at once.
+    });
 
     it("should handle huge permuted strings gracefully", () => {
         const assertion: SubstringAssertion = [
@@ -897,7 +906,7 @@ describe("generalWordMatch", () => {
             {
                 any_: { printableString: "wei" },
             },
-            ...Array.from({ length: 1000000 }, () => ({
+            ...Array.from({ length: largeAssertionSize }, () => ({
                 any_: { printableString: "pon" },
             })),
         ];
@@ -907,7 +916,7 @@ describe("generalWordMatch", () => {
         const encodedAssertion = _encode_SubstringAssertion(assertion, DER);
         const encodedValue = _encode_UnboundedDirectoryString(value, DER);
         expect(generalWordMatch(encodedAssertion, encodedValue)).toBe(true);
-    }, 15_000); // 15 seconds only needed when running all tests at once.
+    });
 
     it("should handle huge permuted strings with deletions gracefully", () => {
         const assertion: SubstringAssertion = [

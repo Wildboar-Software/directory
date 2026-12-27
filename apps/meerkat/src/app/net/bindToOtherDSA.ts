@@ -20,7 +20,9 @@ import {
     DSABindArgument,
 } from "@wildboar/x500/DistributedOperations";
 import { versions } from "../versions.js";
-import { compareDistinguishedName, compareGeneralName, naddrToURI } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
+import { compareGeneralName } from "@wildboar/gn";
+import { naddrToURI } from "@wildboar/x500";
 import { BOOLEAN, OBJECT_IDENTIFIER } from "@wildboar/asn1";
 import {
     AccessPoint,
@@ -33,7 +35,7 @@ import {
     BindReturn,
 } from "../types/index.js";
 import createSecurityParameters from "../x500/createSecurityParameters.js";
-import { PresentationAddress } from "@wildboar/pki-stub";
+import { PresentationAddress } from "@wildboar/presentation-address";
 import {
     AbandonedData,
     SimpleCredentials,
@@ -497,7 +499,7 @@ async function dsa_bind <ClientType extends AsyncROSEClient<DSABindArgument, DSA
                             reverse_bind_outcome.boundNameAndUID.dn,
                             ae_title,
                             namingMatcher,
-                        );
+                        ) === true;
                         if (!bound_name_matches_ae_title) {
                             ctx.log.warn(ctx.i18n.t("log:reverse_dsa_bind_bound_name_mismatch"), logInfo);
                             rose.write_abort(AbortReason.authentication_failure);

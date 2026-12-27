@@ -111,7 +111,7 @@ import {
     PERMISSION_CATEGORY_READ,
 } from "@wildboar/x500";
 import { getACDFTuplesFromACIItem } from "@wildboar/x500";
-import { type EqualityMatcher } from "@wildboar/x500";
+import type { DistinguishedValueMatcher } from "@wildboar/dn";
 import getIsGroupMember from "../authz/getIsGroupMember.js";
 import {
     AttributeTypeAndValue,
@@ -217,7 +217,7 @@ import {
 import { compareElements } from "@wildboar/x500";
 import readValuesOfType from "../utils/readValuesOfType.js";
 import rdnToJson from "../x500/rdnToJson.js";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import { id_aca_subentryACI } from "@wildboar/x500/BasicAccessControl";
 import { id_aca_prescriptiveACI } from "@wildboar/x500/BasicAccessControl";
 import {
@@ -879,7 +879,7 @@ function addValuesToPatch (
     patch: Patch,
     type_: AttributeType,
     toAdd: Value[],
-    equalityMatcher?: EqualityMatcher,
+    equalityMatcher?: DistinguishedValueMatcher,
 ): void {
     const TYPE_OID: IndexableOID = type_.toString();
     const addedValues = patch.addedValues.get(TYPE_OID);
@@ -930,7 +930,7 @@ function removeValuesFromPatch (
     patch: Patch,
     type_: AttributeType,
     toRemove: Value[],
-    equalityMatcher?: EqualityMatcher,
+    equalityMatcher?: DistinguishedValueMatcher,
 ): void {
     const TYPE_OID: IndexableOID = type_.toString();
     const removedValues = patch.removedValues.get(TYPE_OID);
@@ -1058,7 +1058,7 @@ async function executeAddAttribute (
         );
     }
     const values = valuesFromAttribute(mod);
-    addValuesToPatch(patch, mod.type_, values, getNamingMatcherGetter(ctx)(mod.type_));
+    addValuesToPatch(patch, mod.type_, values, getNamingMatcherGetter(ctx, false)(mod.type_));
     return addValues(ctx, entry, values, undefined, true, signErrors);
 }
 
@@ -1293,7 +1293,7 @@ async function executeAddValues (
         signErrors,
     );
     const values = valuesFromAttribute(mod);
-    addValuesToPatch(patch, mod.type_, values, getNamingMatcherGetter(ctx)(mod.type_));
+    addValuesToPatch(patch, mod.type_, values, getNamingMatcherGetter(ctx, false)(mod.type_));
     return addValues(ctx, entry, values, undefined, true, signErrors);
 }
 
@@ -1374,7 +1374,7 @@ async function executeRemoveValues (
             signErrors,
         );
     }
-    const EQUALITY_MATCHER = getNamingMatcherGetter(ctx)(mod.type_);
+    const EQUALITY_MATCHER = getNamingMatcherGetter(ctx, false)(mod.type_);
     const values = valuesFromAttribute(mod);
     const rdnValueOfType = entry.dse.rdn.find((atav) => atav.type_.isEqualTo(mod.type_));
     if (
@@ -1905,7 +1905,7 @@ async function executeReplaceValues (
     }
     const oldValues = await readValuesOfType(ctx, entry, mod.type_);
     patch.removedValues.set(TYPE_OID, oldValues);
-    addValuesToPatch(patch, mod.type_, values, getNamingMatcherGetter(ctx)(mod.type_));
+    addValuesToPatch(patch, mod.type_, values, getNamingMatcherGetter(ctx, false)(mod.type_));
     return [
         ...(await removeAttribute(ctx, entry, mod.type_)),
         // Second to last argument to addValues() is false, because we don't want to check
@@ -2667,7 +2667,6 @@ async function modifyEntry (
     )
         ? Number(data.serviceControls!.attributeSizeLimit)
         : undefined;
-    const EQUALITY_MATCHER = getNamingMatcherGetter(ctx);
     const NAMING_MATCHER = getNamingMatcherGetter(ctx);
     const targetDN = getDistinguishedName(target);
     const user = requestor
@@ -2695,6 +2694,7 @@ async function modifyEntry (
         ? []
         : (relevantACIItems ?? []).flatMap((aci) => getACDFTuplesFromACIItem(aci));
     const isMemberOfGroup = getIsGroupMember(ctx, NAMING_MATCHER);
+    const namingRuleMatcher = getNamingRuleMatcherGetter(ctx);
     const relevantTuples: ACDFTupleExtended[] = ctx.config.bulkInsertMode
         ? []
         : await preprocessTuples(
@@ -2704,7 +2704,7 @@ async function modifyEntry (
             state.chainingArguments.authenticationLevel ?? UNTRUSTED_REQ_AUTH_LEVEL,
             targetDN,
             isMemberOfGroup,
-            NAMING_MATCHER,
+            namingRuleMatcher,
         );
 
     const authorizedToEntry = (permissions: number[]): boolean => !accessControlScheme || acdf(
@@ -2915,13 +2915,11 @@ async function modifyEntry (
             }
         } else {
             const typeOID = ObjectIdentifier.fromString(type_);
-            const matcher = EQUALITY_MATCHER(typeOID);
+            const matcher = NAMING_MATCHER(typeOID) ?? compareElements;
             const existingValues = await readValuesOfType(ctx, target, typeOID);
             const everyValueDeleted: boolean = existingValues
                 .every((v) => removedValues
-                    .some((rv) => matcher
-                        ? matcher(v.value, rv.value)
-                        : compareElements(v.value, rv.value)));
+                    .some((rv) => matcher(v.value, rv.value)));
             if (everyValueDeleted) {
                 attributesThatWillBeRemoved.add(type_);
             }

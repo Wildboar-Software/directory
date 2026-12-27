@@ -24,6 +24,7 @@ import {
 } from "@wildboar/x500/SelectedAttributeTypes";
 import { evaluateTemporalContext } from "@wildboar/x500/matching/context";
 import getLDAPEncoder from "./getLDAPEncoder.js";
+import parseLDAPAttributeDescription from "./parseLDAPAttributeDescription.js";
 
 const now: TimeAssertion = {
     now: null,
@@ -151,27 +152,33 @@ function getPartialAttributesFromEntryInformation (
             const descriptor: Uint8Array = nonDupedName
                 ? Buffer.from(nonDupedName, "utf-8")
                 : encodeLDAPOID(attrType);
+            const type = { oid: attrType, descriptor: nonDupedName };
             return [
                 new PartialAttribute(
                     descriptor,
                     [
                         ...einfo.attribute.values
-                            .map(encoder)
+                            .map((value) => encoder(type, value))
                             .filter((v): v is Uint8Array => !!v),
                         ...valuesWithoutOptions
-                            .map((vwc) => encoder(vwc.value))
+                            .map((vwc) => encoder(type, vwc.value))
                             .filter((v): v is Uint8Array => !!v),
                     ],
                 ),
                 ...Array.from(valuesByOptions.entries())
-                    .map(([ options, values ]) => new PartialAttribute(
-                        Buffer.concat([
+                    .map(([ options, values ]) => {
+                        const description = Buffer.concat([
                             descriptor,
                             Buffer.from(";", "utf-8"),
                             Buffer.from(options, "utf-8"),
-                        ]),
-                        values.map(encoder).filter((v): v is Uint8Array => !!v),
-                    )),
+                        ]);
+                        const optionedType = { ...parseLDAPAttributeDescription(description), oid: attrType };
+                        return new PartialAttribute(
+                            description,
+                            values.map((value) => encoder(optionedType, value))
+                                .filter((v): v is Uint8Array => !!v),
+                        );
+                    }),
             ];
         } else {
             return undefined;

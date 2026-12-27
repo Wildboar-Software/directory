@@ -16,7 +16,7 @@ import { commonName } from "@wildboar/x500/SelectedAttributeTypes";
 import { person, organization } from "@wildboar/x500/SelectedObjectClasses";
 import { BER } from "@wildboar/asn1/functional";
 import { strict as assert, strictEqual as assertEqual } from "node:assert";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 import getNamingMatcherGetter from "./getNamingMatcherGetter.js";
 
 const root1: DistinguishedName = [

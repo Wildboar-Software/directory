@@ -41,7 +41,7 @@ import {
 import type {
     DistinguishedName,
 } from "@wildboar/x500/InformationFramework";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 import terminateByTypeAndBindingID from "../dop/terminateByTypeAndBindingID.js";
 import { SecurityErrorData } from "@wildboar/x500/DirectoryAbstractService";
 import {
@@ -75,7 +75,7 @@ import type { OperationDispatcherState } from "./OperationDispatcher.js";
 import { DER } from "@wildboar/asn1/functional";
 import { codeToString } from "@wildboar/x500";
 import getStatisticsFromCommonArguments from "../telemetry/getStatisticsFromCommonArguments.js";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import failover from "../utils/failover.js";
 import {
     AbandonedData,
@@ -283,6 +283,7 @@ async function removeEntry (
             .flatMap((aci) => getACDFTuplesFromACIItem(aci));
         const NAMING_MATCHER = getNamingMatcherGetter(ctx);
         const isMemberOfGroup = getIsGroupMember(ctx, NAMING_MATCHER);
+        const namingRuleMatcher = getNamingRuleMatcherGetter(ctx);
         const relevantTuples: ACDFTupleExtended[] = await preprocessTuples(
             accessControlScheme,
             acdfTuples,
@@ -290,7 +291,7 @@ async function removeEntry (
             state.chainingArguments.authenticationLevel ?? UNTRUSTED_REQ_AUTH_LEVEL,
             targetDN,
             isMemberOfGroup,
-            NAMING_MATCHER,
+            namingRuleMatcher,
         );
         const authorizedToRemoveEntry = acdf(
             ctx,

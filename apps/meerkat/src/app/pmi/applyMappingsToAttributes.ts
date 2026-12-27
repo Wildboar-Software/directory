@@ -1,3 +1,4 @@
+import { AttributeTypeAndValue } from "@wildboar/dn";
 import type { IndexableOID } from "../types/index.js";
 import {
     Attribute,
@@ -152,14 +153,18 @@ function* applyMappingsToAttributes (
             const mappedValue = remoteToLocal
                 ? valueMapping.local.value
                 : valueMapping.remote.value;
-            const matcher = getEqualityMatcher(unmappedType) ?? compareElements;
+            const matcher = getEqualityMatcher(unmappedType);
+            const atav = new AttributeTypeAndValue(unmappedType, unmappedValue);
+            const matches = (value: ASN1Element) => matcher
+                ? matcher(value, atav, getEqualityMatcher)
+                : compareElements(value, unmappedValue);
             let newValue: ASN1Element | undefined;
             const newValuesWithContext: Attribute_valuesWithContext_Item[] = [];
             for (const attr of attrs) {
                 if (!newValue) { // Idempotence.
                     for (const value of attr.values) {
                         try {
-                            if (matcher(value, unmappedValue, getEqualityMatcher)) {
+                            if (matches(value)) {
                                 newValue = mappedValue;
                                 break;
                             }
@@ -174,7 +179,7 @@ function* applyMappingsToAttributes (
                 not match the same value but with a context attached. */
                 for (const vwc of attr.valuesWithContext ?? []) {
                     try {
-                        if (matcher(vwc.value, unmappedValue, getEqualityMatcher)) {
+                        if (matches(vwc.value)) {
                             const newVWC = new Attribute_valuesWithContext_Item(
                                 mappedValue,
                                 vwc.contextList,

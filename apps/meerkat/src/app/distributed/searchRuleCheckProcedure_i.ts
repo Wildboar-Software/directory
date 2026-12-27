@@ -82,7 +82,7 @@ import getAdministrativePoints from "../dit/getAdministrativePoints.js";
 import { ID_AC_SPECIFIC, ID_AUTONOMOUS } from "../../oidstr.js";
 import getACIItems from "../authz/getACIItems.js";
 import getIsGroupMember from "../authz/getIsGroupMember.js";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import preprocessTuples from "../authz/preprocessTuples.js";
 import { UNTRUSTED_REQ_AUTH_LEVEL } from "../constants.js";
 import { bacSettings } from "../authz/bacSettings.js";
@@ -521,6 +521,7 @@ async function searchRuleCheckProcedure_i (
         .find((ap) => ap.dse.admPoint!.accessControlScheme)?.dse.admPoint!.accessControlScheme;
     const namingMatcher = getNamingMatcherGetter(ctx);
     const isMemberOfGroup = getIsGroupMember(ctx, namingMatcher);
+    const namingRuleMatcher = getNamingRuleMatcherGetter(ctx);
 
     const db_subentries = await ctx.db.entry.findMany({
         where: {
@@ -622,7 +623,7 @@ async function searchRuleCheckProcedure_i (
                     ?? UNTRUSTED_REQ_AUTH_LEVEL,
                 subentryDN,
                 isMemberOfGroup,
-                namingMatcher,
+                namingRuleMatcher,
             );
             const search_rules = search_rules_by_subentry_id.get(subentry.dse.id);
             if (!search_rules?.length) {

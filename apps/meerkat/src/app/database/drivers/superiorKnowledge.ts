@@ -18,11 +18,11 @@ import {
     superiorKnowledge,
 } from "@wildboar/x500/DSAOperationalAttributeTypes";
 import rdnToJson from "../../x500/rdnToJson.js";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 import getNamingMatcherGetter from "../../x500/getNamingMatcherGetter.js";
 import isFirstLevelDSA from "../../dit/isFirstLevelDSA.js";
 import saveAccessPoint from "../saveAccessPoint.js";
-import { compareRDNSequence } from "@wildboar/x500";
+import { compareRDNSequence } from "@wildboar/dn";
 
 export
 const readValues: SpecialAttributeDatabaseReader = async (

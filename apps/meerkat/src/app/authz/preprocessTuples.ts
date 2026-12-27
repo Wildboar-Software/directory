@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import { OBJECT_IDENTIFIER, ASN1Element, packBits, EXTERNAL } from "@wildboar/asn1";
+import { asDITDescending } from "@wildboar/dn";
 import type { AttributeType, DistinguishedName } from "@wildboar/x500/InformationFramework";
 import type {
     NameAndOptionalUID,
@@ -9,9 +10,9 @@ import type {
 } from "@wildboar/x500/BasicAccessControl";
 import accessControlSchemesThatUseACIItems from "../authz/accessControlSchemesThatUseACIItems.js";
 import {
-    type ACDFTuple,
-    type ACDFTupleExtended,
-    type EqualityMatcher,
+    ACDFTuple,
+    ACDFTupleExtended,
+    type Matcher,
     compareElements,
     splitGrantsAndDenials,
     userWithinACIUserClass,
@@ -93,7 +94,7 @@ async function preprocessTuples (
     authLevel: AuthenticationLevel,
     targetDN: DistinguishedName,
     isMemberOfGroup: (userGroup: NameAndOptionalUID, user: NameAndOptionalUID) => Promise<boolean | undefined>,
-    namingMatcherGetter: (attributeType: AttributeType) => EqualityMatcher | undefined,
+    namingMatcherGetter: (attributeType: AttributeType) => Matcher | undefined,
 ): Promise<ACDFTupleExtended[]> {
     // We short-circuit to avoid needlessly performing these expensive computations.
     if (!accessControlScheme || !accessControlSchemesThatUseACIItems.has(accessControlScheme.toString())) {
@@ -101,7 +102,7 @@ async function preprocessTuples (
     }
     const tuplesSplitByGrantOrDenial: ACDFTuple[] = tuples
         .filter((tuple) => {
-            const requiredAuthLevel = tuple[1];
+            const requiredAuthLevel = tuple.authenticationLevel;
             if (("basicLevels" in requiredAuthLevel) && ("basicLevels" in authLevel)) {
                 return !compareAuthenticationLevel(requiredAuthLevel.basicLevels, authLevel.basicLevels);
             } else if (("other" in requiredAuthLevel) && ("other" in authLevel)) {
@@ -110,23 +111,30 @@ async function preprocessTuples (
                 return false;
             }
         })
-        .flatMap((tuple) => splitGrantsAndDenials(tuple[3])
-            .map((gad): ACDFTuple => [ tuple[0], tuple[1], tuple[2], gad, tuple[4] ]));
-    const tuplesThatApplyToUser: ACDFTupleExtended[] = (await Promise.all(
-        tuplesSplitByGrantOrDenial.map(async (tuple): Promise<ACDFTupleExtended> => [
-                ...tuple,
-                await userWithinACIUserClass(
-                    tuple,
-                    user,
-                    authLevel,
-                    targetDN,
-                    namingMatcherGetter,
-                    isMemberOfGroup,
-                ),
-            ]),
-        ))
-            .filter((tuple) => (tuple[5] > 0));
-    return tuplesThatApplyToUser;
+        .flatMap((tuple) => splitGrantsAndDenials(tuple.grantsAndDenials)
+            .map((mask) => mask === tuple.grantsAndDenials
+                ? tuple
+                : new ACDFTuple(
+                    tuple.userClasses,
+                    tuple.authenticationLevel,
+                    tuple.protectedItems,
+                    mask,
+                    tuple.precedence,
+                )));
+    const entryDN = asDITDescending(targetDN);
+    return (await Promise.all(
+        tuplesSplitByGrantOrDenial.map(async (tuple) => new ACDFTupleExtended(
+            tuple,
+            await userWithinACIUserClass(
+                tuple,
+                user,
+                authLevel,
+                entryDN,
+                namingMatcherGetter,
+                isMemberOfGroup,
+            ),
+        )),
+    )).filter((tuple) => (tuple.userClassSpecificity > 0));
 }
 
 export default preprocessTuples;

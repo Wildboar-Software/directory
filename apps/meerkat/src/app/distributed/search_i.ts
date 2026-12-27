@@ -56,7 +56,7 @@ import {
 } from "@wildboar/x500/InformationFramework";
 import { type ContextMatcher } from "@wildboar/x500";
 import getDistinguishedName from "../x500/getDistinguishedName.js";
-import { evaluateFilter, EvaluateFilterSettings } from "@wildboar/x500";
+import { evaluateFilter, type EvaluateFilterSettings } from "@wildboar/x500";
 import { CannotPerformExactly } from "@wildboar/x500";
 import { EntryInformation } from "@wildboar/x500/DirectoryAbstractService";
 import {
@@ -137,7 +137,6 @@ import {
     securityError,
 } from "@wildboar/x500/DirectoryAbstractService";
 import { AttributeTypeAndValue } from "@wildboar/pki-stub";
-import attributesFromValues from "../x500/attributesFromValues.js";
 import {
     id_at_aliasedEntryName,
 } from "@wildboar/x500/InformationFramework";
@@ -260,10 +259,9 @@ import {
 import {
     ErrorProtectionRequest_signed,
 } from "@wildboar/x500/DirectoryAbstractService";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import { id_ar_autonomousArea } from "@wildboar/x500/InformationFramework";
 import { strict as assert } from "node:assert";
-import _ from "lodash";
 import keepSubsetOfDITById from "../dit/keepSubsetOfDITById.js";
 import walkMemory from "../dit/walkMemory.js";
 import bacSettings from "../authz/bacSettings.js";
@@ -352,7 +350,6 @@ import {
 //     octetStringMatch,
 // } from "@wildboar/x500/SelectedAttributeTypes";
 import {
-    RequestAttribute,
     ResultAttribute,
     SearchRule,
 } from "@wildboar/x500/ServiceAdministration";
@@ -930,6 +927,33 @@ function convertFilterToPrismaSelect (
     } else {
         return undefined;
     }
+}
+
+/**
+ * In v2, contextPresent contributed to the match but did not report values.
+ * A true contextPresent can be replaced by an always-true filter when
+ * collecting values, without altering which other filter items match.
+ */
+function getMatchedValueFilterProjection (filter: Filter): ((matched: Set<Filter>) => Filter) | undefined {
+    if ("item" in filter && "contextPresent" in filter.item) {
+        return (matched) => matched.has(filter) ? { and: [] } : filter;
+    }
+    if (!("and" in filter) && !("or" in filter)) {
+        // Negated branches do not report matched values.
+        return undefined;
+    }
+    const children = "and" in filter ? filter.and : filter.or;
+    const projections = children.map(getMatchedValueFilterProjection);
+    if (!projections.some(Boolean)) {
+        return undefined;
+    }
+    return (matched) => {
+        const projected = children.map((child, i) => projections[i]?.(matched) ?? child);
+        if (projected.every((child, i) => child === children[i])) {
+            return filter;
+        }
+        return "and" in filter ? { and: projected } : { or: projected };
+    };
 }
 
 /**
@@ -1623,6 +1647,7 @@ async function search_i_ex (
     const acdfTuples: ACDFTuple[] = (targetACI ?? [])
         .flatMap((aci) => getACDFTuplesFromACIItem(aci));
     const isMemberOfGroup = getIsGroupMember(ctx, NAMING_MATCHER);
+    const namingRuleMatcher = getNamingRuleMatcherGetter(ctx);
     const user = requestor
         ? new NameAndOptionalUID(
             requestor,
@@ -1636,7 +1661,7 @@ async function search_i_ex (
         state.chainingArguments.authenticationLevel ?? UNTRUSTED_REQ_AUTH_LEVEL,
         targetDN,
         isMemberOfGroup,
-        NAMING_MATCHER,
+        namingRuleMatcher,
     );
     let cursorId: number | undefined = searchState.paging?.[1].cursorIds[searchState.depth];
     const manageDSAIT: boolean = (searchState.effectiveServiceControls?.[manageDSAITBit] === TRUE_BIT);
@@ -2128,15 +2153,33 @@ async function search_i_ex (
         matchedValuesOnly: matchedValuesOnly || searchRuleReturnsMatchedValuesOnly,
         dnAttribute,
         requestAttributes: searchState.governingSearchRule?.inputAttributeTypes?.length
-            ? (() => {
-                const ret: Map<string, RequestAttribute> =
-                new Map();
-                for (const iat of searchState.governingSearchRule.inputAttributeTypes) {
-                    ret.set(iat.attributeType.toString(), iat);
-                }
-                return ret;
-            })()
+            ? new Map(searchState.governingSearchRule.inputAttributeTypes
+                .map((iat) => [ iat.attributeType.toString(), iat ]))
             : undefined,
+    };
+
+    const projectMatchedValueFilter = filterOptions.matchedValuesOnly
+        ? getMatchedValueFilterProjection(filter)
+        : undefined;
+    const evaluateFamilyFilter = (familySubset: Vertex[], familyInfos: EntryInformation[]) => {
+        const options: EvaluateFilterSettings = {
+            ...filterOptions,
+            entryHasObjectClass: (oid, _entry, index) =>
+                familySubset[index].dse.objectClass.has(oid.toString()),
+        };
+        if (!projectMatchedValueFilter) {
+            return evaluateFilter(filter, familyInfos, options);
+        }
+        const matchedFilters = new Set<Filter>();
+        const result = evaluateFilter(filter, familyInfos, { ...options, matchedFilters });
+        if (!result.matchedValues?.length) {
+            return result;
+        }
+        const projectedFilter = projectMatchedValueFilter(matchedFilters);
+        if (projectedFilter !== filter) {
+            result.matchedValues = evaluateFilter(projectedFilter, familyInfos, options).matchedValues;
+        }
+        return result;
     };
 
     if (target.dse.cp) {
@@ -2387,7 +2430,7 @@ async function search_i_ex (
                 familySubset.map((member) => readFamilyMemberInfo(member)),
             );
             try {
-                filterResult = evaluateFilter(filter, familyInfos, filterOptions);
+                filterResult = evaluateFamilyFilter(familySubset, familyInfos);
             } catch (e: any) {
                 if (process.env.MEERKAT_LOG_JSON !== "1") {
                     ctx.log.error(util.inspect(e));
@@ -2496,16 +2539,12 @@ async function search_i_ex (
                 && filterResult.matchedValues?.length
                 && !typesOnly // This option would make no sense with matchedValuesOnly.
             ) {
-                const matchedValuesByEntryId = filterResult.matchedValues?.length
-                    ? _.groupBy(filterResult.matchedValues, (mv) => matchedFamilySubset![mv.entryIndex].dse.id)
-                    : {};
-                for (const [ id, result ] of resultsById.entries()) {
-                    const [ , , einfo ] = result;
-                    // We create new attributes from the matched values for the member...
-                    const matchedValuesAttributes = attributesFromValues(matchedValuesByEntryId[id] ?? []);
-                    if (!matchedValuesAttributes.length) {
+                for (const { entryIndex, attributes: matchedValuesAttributes } of filterResult.matchedValues) {
+                    const result = resultsById.get(matchedFamilySubset[entryIndex].dse.id);
+                    if (!result || !matchedValuesAttributes.length) {
                         continue;
                     }
+                    const [ , , einfo ] = result;
                     // Then we index these attributes by their type OIDs.
                     const matchedValuesTypes: Set<IndexableOID> = new Set(
                         matchedValuesAttributes.map((mva) => mva.type_.toString()),
@@ -2710,7 +2749,7 @@ async function search_i_ex (
                 familySubset.map((member) => readFamilyMemberInfo(member)),
             );
             try {
-                filterResult = evaluateFilter(filter, familyInfos, filterOptions);
+                filterResult = evaluateFamilyFilter(familySubset, familyInfos);
             } catch (e: any) {
                 if (process.env.MEERKAT_LOG_JSON !== "1") {
                     ctx.log.error(util.inspect(e));
@@ -2819,16 +2858,12 @@ async function search_i_ex (
                 && filterResult.matchedValues?.length
                 && !typesOnly // This option would make no sense with matchedValuesOnly.
             ) {
-                const matchedValuesByEntryId = filterResult.matchedValues?.length
-                    ? _.groupBy(filterResult.matchedValues, (mv) => matchedFamilySubset![mv.entryIndex].dse.id)
-                    : {};
-                for (const [ id, result ] of resultsById.entries()) {
-                    const [ , , einfo ] = result;
-                    // We create new attributes from the matched values for the member...
-                    const matchedValuesAttributes = attributesFromValues(matchedValuesByEntryId[id] ?? []);
-                    if (!matchedValuesAttributes.length) {
+                for (const { entryIndex, attributes: matchedValuesAttributes } of filterResult.matchedValues) {
+                    const result = resultsById.get(matchedFamilySubset[entryIndex].dse.id);
+                    if (!result || !matchedValuesAttributes.length) {
                         continue;
                     }
+                    const [ , , einfo ] = result;
                     // Then we index these attributes by their type OIDs.
                     const matchedValuesTypes: Set<IndexableOID> = new Set(
                         matchedValuesAttributes.map((mva) => mva.type_.toString()),
@@ -3253,7 +3288,7 @@ async function search_i_ex (
                         state.chainingArguments.authenticationLevel ?? UNTRUSTED_REQ_AUTH_LEVEL,
                         [ ...targetDN, subordinate.dse.rdn ],
                         isMemberOfGroup,
-                        NAMING_MATCHER,
+                        namingRuleMatcher,
                     );
                     const rdn_sec_labels = (
                         accessControlScheme

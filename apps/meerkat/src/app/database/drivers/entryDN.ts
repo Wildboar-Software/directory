@@ -21,7 +21,7 @@ import {
     _encode_DistinguishedName,
 } from "@wildboar/x500/InformationFramework";
 import getNamingMatcherGetter from "../../x500/getNamingMatcherGetter.js";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 
 export
 const readValues: SpecialAttributeDatabaseReader = async (
@@ -65,7 +65,7 @@ const hasValue: SpecialAttributeValueDetector = async (
     const asserted = _decode_DistinguishedName(value.value);
     const present = getDistinguishedName(vertex);
     const namingMatcher = getNamingMatcherGetter(ctx);
-    return compareDistinguishedName(asserted, present, namingMatcher);
+    return compareDistinguishedName(asserted, present, namingMatcher) === true;
 };
 
 export

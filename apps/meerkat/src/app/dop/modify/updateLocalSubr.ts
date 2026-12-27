@@ -24,7 +24,7 @@ import {
     securityError,
 } from "@wildboar/x500/DirectoryAbstractService";
 import createEntry from "../../database/createEntry.js";
-import { compareRelativeDistinguishedName as compareRDN } from "@wildboar/x500";
+import { compareRelativeDistinguishedName as compareRDN } from "@wildboar/dn";
 import getNamingMatcherGetter from "../../x500/getNamingMatcherGetter.js";
 import addAttributes from "../../database/entry/addAttributes.js";
 import removeAttribute from "../../database/entry/removeAttribute.js";

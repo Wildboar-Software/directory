@@ -36,16 +36,16 @@ import {
 
 // These exist to save on the computing expense of recalculating their string
 // values every time they are used.
-export const ID_OC: string = objectClass["&id"].toString();
-export const ID_AEN: string = aliasedEntryName["&id"].toString();
+export const ID_OC = objectClass["&id"].toString();
+export const ID_AEN = aliasedEntryName["&id"].toString();
 export const ID_SUBENTRY: string = subentry["&id"].toString();
 export const ID_PARENT: string = parent["&id"].toString();
 export const ID_CHILD: string = child["&id"].toString();
-export const ID_ADMIN_ROLE: string = administrativeRole["&id"].toString();
+export const ID_ADMIN_ROLE = administrativeRole["&id"].toString();
 export const ID_ALIAS: string = alias["&id"].toString();
 export const ID_DYNOBJ: string = id_oc_dynamicObject.toString();
-export const ID_TTL: string = entryTtl["&id"].toString();
-export const ID_ACS: string = accessControlScheme["&id"].toString();
+export const ID_TTL = entryTtl["&id"].toString();
+export const ID_ACS = accessControlScheme["&id"].toString();
 export const ID_SUBSCHEMA: string = subschema["&id"].toString();
 export const ID_PWD_ADMIN_SUB: string = pwdAdminSubentry["&id"].toString();
 export const ID_AC_SUB: string = accessControlSubentry["&id"].toString();

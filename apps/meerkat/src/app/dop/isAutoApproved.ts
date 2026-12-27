@@ -4,7 +4,8 @@ import type {
     PkiPath,
 } from "@wildboar/x500/AuthenticationFramework";
 import * as types from "../types/types.js";
-import { compareDistinguishedName, EqualityMatcher } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
+import type { GetDistinguishedValueMatcher } from "@wildboar/dn";
 import type { OBJECT_IDENTIFIER } from "@wildboar/asn1";
 
 export default
@@ -12,7 +13,7 @@ function isAutoApproved(
     autoAcceptSetting: types.OBAutoAcceptSetting,
     your: CertificationPath | undefined,
     my: PkiPath | undefined,
-    namingMatcher: (attributeType: OBJECT_IDENTIFIER) => EqualityMatcher | undefined,
+    namingMatcher: GetDistinguishedValueMatcher,
 ): boolean {
     const yourcert = your?.userCertificate;
     // TODO: Make sure you are using issuedToThisCA for the CA certs

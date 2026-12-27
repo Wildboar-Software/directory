@@ -6,7 +6,6 @@ import {
     ASN1TagClass,
     ASN1UniversalType,
     ASN1Construction,
-    OBJECT_IDENTIFIER,
 } from "@wildboar/asn1";
 import { getSubtreeSpecLexer } from "./lexSubtreeSpec.js";
 import {
@@ -19,7 +18,7 @@ import type {
 import {
     AttributeTypeAndValue,
 } from "@wildboar/x500/InformationFramework";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 
 const ctx: Context = {
     attributeTypes: {
@@ -40,16 +39,6 @@ const ctx: Context = {
             };
         },
     },
-    equalityMatchingRules: {
-        get: (key: string) => {
-            return {
-                id: ObjectIdentifier.fromParts([ 1, 1, 1, 1 ]),
-                matcher: (assertion: ASN1Element, value: ASN1Element): boolean => {
-                    return (assertion.utf8String === value.utf8String);
-                },
-            };
-        },
-    }
 } as Context;
 
 function utf8 (str: string): DERElement {
@@ -252,7 +241,7 @@ const testCases: TestCase[] = [
 ];
 
 const parser = getSubtreeSpecLexer(ctx);
-const equalityMatcher = (attr: OBJECT_IDENTIFIER) => ctx.equalityMatchingRules.get(attr.toString())?.matcher;
+const equalityMatcher = () => (a: ASN1Element, b: ASN1Element) => a.utf8String === b.utf8String;
 
 describe("The subtreeSpec parser", () => {
     test.each(testCases)("Passes test case %s", (input, base, spex, min, max, filter) => {
