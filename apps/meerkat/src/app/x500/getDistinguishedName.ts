@@ -1,5 +1,5 @@
 import type { Vertex } from "../types/index.js";
-import { asDITDescending, type DITDescending } from "@wildboar/dn";
+import { asDITDescending, type RDNSequenceDescending } from "@wildboar/dn";
 
 /**
  * @summary Given a vertex, recurses up the internal DIT to produce its distinguished name
@@ -14,7 +14,7 @@ import { asDITDescending, type DITDescending } from "@wildboar/dn";
  * @function
  */
 export
-function getDistinguishedName (entry: Vertex): DITDescending {
+function getDistinguishedName (entry: Vertex): RDNSequenceDescending {
     if (entry.dse.rdn.length === 0 || !entry.immediateSuperior) {
         return asDITDescending([]);
     }
