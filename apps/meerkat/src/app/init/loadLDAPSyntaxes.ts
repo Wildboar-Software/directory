@@ -1,6 +1,7 @@
 import type { Context } from "../types/index.js";
 import type { ASN1Element } from "@wildboar/asn1";
 import { DER } from "@wildboar/asn1/functional";
+import { parseLDAPSubtreeSpecification } from "@wildboar/x500-client-ts";
 import ldapSyntaxFromInformationObject from "./ldapSyntaxFromInformationObject.js";
 import { attributeTypeDescription } from "@wildboar/x500/SelectedAttributeTypes";
 import { bitString } from "@wildboar/x500/SelectedAttributeTypes";
@@ -53,6 +54,7 @@ import {
     DistinguishedName,
     _decode_DistinguishedName,
     _encode_DistinguishedName,
+    _encode_SubtreeSpecification,
 } from "@wildboar/x500/InformationFramework";
 import * as localEncoders from "../ldap/syntaxEncoders.js";
 import * as localDecoders from "../ldap/syntaxDecoders.js";
@@ -256,6 +258,7 @@ function loadLDAPSyntaxes (ctx: Context): void {
     ctx.ldapSyntaxes.get(boolean_["&id"]!.toString())!.encoder = encoders.boolean_;
     ctx.ldapSyntaxes.get(countryString["&id"]!.toString())!.decoder = decoders.countryString;
     ctx.ldapSyntaxes.get(countryString["&id"]!.toString())!.encoder = encoders.countryString;
+    // The upstream DN syntax codecs do not consult the directory's attribute schema.
     ctx.ldapSyntaxes.get(dn["&id"]!.toString())!.decoder = (_desc, value): ASN1Element => {
         const dn: DistinguishedName = decodeLDAPDN(ctx, value);
         return _encode_DistinguishedName(dn, DER);
@@ -314,10 +317,26 @@ function loadLDAPSyntaxes (ctx: Context): void {
     // presentationAddr
     ctx.ldapSyntaxes.get(printableString["&id"]!.toString())!.decoder = decoders.printableString;
     ctx.ldapSyntaxes.get(printableString["&id"]!.toString())!.encoder = encoders.printableString;
-    ctx.ldapSyntaxes.get(subtreeSpec["&id"]!.toString())!.decoder = localDecoders.getSubtreeSpecificationDecoder(ctx);
-    ctx.ldapSyntaxes.get(subtreeSpec["&id"]!.toString())!.encoder = localEncoders.getSubtreeSpecificationEncoder(ctx);
-    ctx.ldapSyntaxes.get(telephoneNr["&id"]!.toString())!.decoder = localDecoders.telephoneNumber;
-    ctx.ldapSyntaxes.get(telephoneNr["&id"]!.toString())!.encoder = localEncoders.telephoneNumber;
+    ctx.ldapSyntaxes.get(subtreeSpec["&id"]!.toString())!.decoder = (_desc, value, options) => {
+        const text = typeof value === "string" ? value : new TextDecoder("utf-8", { fatal: true }).decode(value);
+        const resolveObjectClass = (name: string) => {
+            const key = name.toLowerCase();
+            const id = ctx.nameToObjectIdentifier.get(key);
+            return ctx.objectClasses.get(key)?.id
+                ?? (id && ctx.objectClasses.get(id.toString())?.id);
+        };
+        const spec = parseLDAPSubtreeSpecification(
+            text,
+            (name) => decodeLDAPDN(ctx, name),
+            options?.resolveOID
+                ? (name) => options.resolveOID!(name, "OBJECT-CLASS")
+                : resolveObjectClass,
+        );
+        return _encode_SubtreeSpecification(spec, DER);
+    };
+    ctx.ldapSyntaxes.get(subtreeSpec["&id"]!.toString())!.encoder = encoders.subtreeSpec;
+    ctx.ldapSyntaxes.get(telephoneNr["&id"]!.toString())!.decoder = decoders.telephoneNumber;
+    ctx.ldapSyntaxes.get(telephoneNr["&id"]!.toString())!.encoder = encoders.telephoneNumber;
     // telexNr
     ctx.ldapSyntaxes.get(utcTime["&id"]!.toString())!.decoder = decoders.utcTime;
     ctx.ldapSyntaxes.get(utcTime["&id"]!.toString())!.encoder = encoders.utcTime;
@@ -330,22 +349,30 @@ function loadLDAPSyntaxes (ctx: Context): void {
     ctx.ldapSyntaxes.set("surname", ctx.ldapSyntaxes.get(directoryString["&id"]!.toString())!);
     ctx.ldapSyntaxes.set("sn", ctx.ldapSyntaxes.get(directoryString["&id"]!.toString())!);
 
-    ctx.ldapSyntaxes.get(utmCoords["&id"].toString())!.decoder = localDecoders.utmCoords;
-    ctx.ldapSyntaxes.get(utmCoords["&id"].toString())!.encoder = localEncoders.utmCoordinates;
+    ctx.ldapSyntaxes.get(bootParameterSyntax["&id"].toString())!.decoder = decoders.bootParameterSyntax;
+    ctx.ldapSyntaxes.get(bootParameterSyntax["&id"].toString())!.encoder = encoders.bootParameterSyntax;
+    ctx.ldapSyntaxes.get(nisNetgroupTripleSyntax["&id"].toString())!.decoder = decoders.nisNetgroupTripleSyntax;
+    ctx.ldapSyntaxes.get(nisNetgroupTripleSyntax["&id"].toString())!.encoder = encoders.nisNetgroupTripleSyntax;
+    ctx.ldapSyntaxes.get(null_["&id"].toString())!.decoder = decoders.null_;
+    ctx.ldapSyntaxes.get(null_["&id"].toString())!.encoder = encoders.null_;
+    ctx.ldapSyntaxes.get(rdn["&id"].toString())!.decoder = decoders.rdn;
+    ctx.ldapSyntaxes.get(rdn["&id"].toString())!.encoder = encoders.rdn;
+    ctx.ldapSyntaxes.get(utmCoords["&id"].toString())!.decoder = decoders.utmCoords;
+    ctx.ldapSyntaxes.get(utmCoords["&id"].toString())!.encoder = encoders.utmCoords;
     ctx.ldapSyntaxes.get(uiiForm["&id"].toString())!.decoder = localDecoders.getUIIFormDecoder(ctx);
     ctx.ldapSyntaxes.get(uiiForm["&id"].toString())!.encoder = localEncoders.uiiForm;
     ctx.ldapSyntaxes.get(epcForm["&id"].toString())!.decoder = localDecoders.epcForm;
     ctx.ldapSyntaxes.get(epcForm["&id"].toString())!.encoder = localEncoders.epcForm;
-    ctx.ldapSyntaxes.get(countryString3c["&id"].toString())!.decoder = localDecoders.countryString3c;
-    ctx.ldapSyntaxes.get(countryString3c["&id"].toString())!.encoder = localEncoders.countryString3c;
-    ctx.ldapSyntaxes.get(countryString3n["&id"].toString())!.decoder = localDecoders.countryString3n;
-    ctx.ldapSyntaxes.get(countryString3n["&id"].toString())!.encoder = localEncoders.countryString3n;
-    ctx.ldapSyntaxes.get(dnsString["&id"].toString())!.decoder = localDecoders.dnsString;
-    ctx.ldapSyntaxes.get(dnsString["&id"].toString())!.encoder = localEncoders.dnsString;
+    ctx.ldapSyntaxes.get(countryString3c["&id"].toString())!.decoder = decoders.countryString3c;
+    ctx.ldapSyntaxes.get(countryString3c["&id"].toString())!.encoder = encoders.countryString3c;
+    ctx.ldapSyntaxes.get(countryString3n["&id"].toString())!.decoder = decoders.countryString3n;
+    ctx.ldapSyntaxes.get(countryString3n["&id"].toString())!.encoder = encoders.countryString3n;
+    ctx.ldapSyntaxes.get(dnsString["&id"].toString())!.decoder = decoders.dnsString;
+    ctx.ldapSyntaxes.get(dnsString["&id"].toString())!.encoder = encoders.dnsString;
     ctx.ldapSyntaxes.get(intEmailString["&id"].toString())!.decoder = localDecoders.intEmailString;
-    ctx.ldapSyntaxes.get(intEmailString["&id"].toString())!.encoder = localEncoders.intEmailString;
+    ctx.ldapSyntaxes.get(intEmailString["&id"].toString())!.encoder = encoders.intEmailString;
     ctx.ldapSyntaxes.get(jidString["&id"].toString())!.decoder = localDecoders.jidString;
-    ctx.ldapSyntaxes.get(jidString["&id"].toString())!.encoder = localEncoders.jidString;
+    ctx.ldapSyntaxes.get(jidString["&id"].toString())!.encoder = encoders.jidString;
 
     Object.entries(ldapSyntaxes).forEach(([ name, ldapSyntax ]) => {
         ctx.nameToObjectIdentifier.set(name, ldapSyntax["&id"]);

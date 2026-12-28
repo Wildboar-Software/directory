@@ -1,12 +1,12 @@
 import { Buffer } from "node:buffer";
-import type { Context } from "../types/index.js";
+import type { AttributeInfo, Context } from "../types/index.js";
 import {
     getObjectClassesDecoder,
-    utmCoords,
     getUIIFormDecoder,
     epcForm,
 } from "./syntaxDecoders.js";
 import { ObjectIdentifier } from "@wildboar/asn1";
+import loadLDAPSyntaxes from "../init/loadLDAPSyntaxes.js";
 import {
     ObjectClassDescription,
     _decode_ObjectClassDescription,
@@ -16,10 +16,25 @@ import {
 } from "@wildboar/x500/SchemaAdministration";
 import {
     ObjectClassKind_abstract,
+    _decode_DistinguishedName,
+    _decode_SubtreeSpecification,
 } from "@wildboar/x500/InformationFramework";
 import {
-    _decode_UtmCoordinates,
+    countryString3c,
+    countryString3n,
+    directoryString,
+    dn,
+    dnsString,
+    intEmailString,
+    jidString,
+    subtreeSpec,
+    telephoneNr,
+    utmCoords,
 } from "@wildboar/x500/SelectedAttributeTypes";
+import { bootParameterSyntax } from "@wildboar/parity-schema/src/lib/modules/NIS/bootParameterSyntax.oa.js";
+import { nisNetgroupTripleSyntax } from "@wildboar/parity-schema/src/lib/modules/NIS/nisNetgroupTripleSyntax.oa.js";
+import { null_ } from "@wildboar/parity-schema/src/lib/modules/RFC3687ComponentMatching/null.oa.js";
+import { rdn } from "@wildboar/parity-schema/src/lib/modules/RFC3687ComponentMatching/rdn.oa.js";
 import {
     _decode_EpcFormat,
 } from "@wildboar/x500/SelectedAttributeTypes";
@@ -88,30 +103,67 @@ describe("getObjectClassesDecoder", () => {
 
 });
 
-describe("utmCoords decoder", () => {
+describe("registered LDAP syntax codecs", () => {
+    const attributeID = ObjectIdentifier.fromString("1.2.3.4");
+    const objectClassID = ObjectIdentifier.fromString("1.2.3.5");
+    const attr = {
+        id: attributeID,
+        ldapNames: ["testAttribute"],
+        ldapSyntax: directoryString["&id"],
+    } as AttributeInfo;
+    const registry = {
+        ldapSyntaxes: new Map(),
+        ldapSyntaxToASN1Syntax: new Map(),
+        nameToObjectIdentifier: new Map([["testclass", objectClassID]]),
+        objectIdentifierToName: new Map(),
+        attributeTypes: new Map([["testattribute", attr], [attributeID.toString(), attr]]),
+        objectClasses: new Map([[objectClassID.toString(), { id: objectClassID }]]),
+    } as Context;
+    loadLDAPSyntaxes(registry);
 
-    test("works", () => {
-        const str = `{ zone "ASDF", easting "288484", northing "569363" }`;
-        const value = utmCoords({ descriptor: "utmCoordinates" }, Buffer.from(str, "utf-8"));
-        const decoded = _decode_UtmCoordinates(value);
-        expect(decoded.zone).toEqual("ASDF");
-        expect(decoded.easting).toEqual("288484");
-        expect(decoded.northing).toEqual("569363");
+    test.each([
+        ["telephone number", telephoneNr, "+1 512 315 0280"],
+        ["UTM coordinates", utmCoords, '{ zone "U31", easting "288484", northing "569363" }'],
+        ["alphabetic country code", countryString3c, "USA"],
+        ["numeric country code", countryString3n, "840"],
+        ["DNS string", dnsString, "example.org"],
+        ["international email address", intEmailString, "jane@example.org"],
+        ["JID", jidString, "jane@example.org"],
+        ["NIS boot parameter", bootParameterSyntax, "root=fileserver:/export/root"],
+        ["NIS netgroup triple", nisNetgroupTripleSyntax, "(host01,,example.org)"],
+        ["NULL", null_, "NULL"],
+        ["relative distinguished name", rdn, "cn=Example"],
+    ] as const)("round-trips %s through the registry", (_name, syntax, text) => {
+        const oid = syntax["&id"];
+        const { decoder, encoder } = registry.ldapSyntaxes.get(oid.toString())!;
+        const value = decoder!({ oid }, Buffer.from(text));
+        const encoded = encoder!({ oid }, value);
+        expect(decoder!({ oid }, encoded).toBytes()).toEqual(value.toBytes());
     });
 
-});
-
-describe("utmCoords decoder", () => {
-
-    test("works", () => {
-        const str = `{ zone "ASDF", easting "288484", northing "569363" }`;
-        const value = utmCoords({ descriptor: "utmCoordinates" }, Buffer.from(str, "utf-8"));
-        const decoded = _decode_UtmCoordinates(value);
-        expect(decoded.zone).toEqual("ASDF");
-        expect(decoded.easting).toEqual("288484");
-        expect(decoded.northing).toEqual("569363");
+    test("uses configured attribute syntax and X.500 ordering for DN values", () => {
+        const oid = dn["&id"];
+        const { decoder, encoder } = registry.ldapSyntaxes.get(oid.toString())!;
+        const text = "testAttribute=Leaf,testAttribute=Root";
+        const encodedDN = decoder!({ oid }, text);
+        const decodedDN = _decode_DistinguishedName(encodedDN);
+        expect(decodedDN.map(([atav]) => atav.value.utf8String)).toEqual(["Root", "Leaf"]);
+        expect(Buffer.from(encoder!({ oid }, encodedDN)).toString()).toBe(text);
     });
 
+    test("round-trips a subtree with schema-defined names and nested refinements", () => {
+        const oid = subtreeSpec["&id"];
+        const { decoder, encoder } = registry.ldapSyntaxes.get(oid.toString())!;
+        const value = decoder!({ oid }, '{ base "testAttribute=Base", '
+            + 'specificExclusions {chopBefore:"testAttribute=Child"}, maximum 2, '
+            + 'specificationFilter not:item:TestClass }');
+        const subtree = _decode_SubtreeSpecification(value);
+        expect(subtree.base?.[0][0].value.utf8String).toBe("Base");
+        expect(subtree.maximum).toBe(2);
+        expect(subtree.specificationFilter).toEqual({ not: { item: objectClassID } });
+        const encoded = encoder!({ oid }, value);
+        expect(decoder!({ oid }, encoded).toBytes()).toEqual(value.toBytes());
+    });
 });
 
 // UiiFormat ::= SEQUENCE {

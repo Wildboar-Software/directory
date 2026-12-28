@@ -53,7 +53,7 @@ import {
 import {
     NameAndOptionalUID,
 } from "@wildboar/x500/SelectedAttributeTypes";
-import { lexSubtreeSpec } from "../../../../parsers/lexSubtreeSpec.js";
+import { parseLDAPSubtreeSpecification } from "@wildboar/x500-client-ts";
 import {
     MaxValueCount,
 } from "@wildboar/x500/BasicAccessControl";
@@ -397,7 +397,12 @@ async function do_modify_add_aci (
                     argv.thisEntry ? null : undefined,
                     argv.userName?.map(nameAndUidFromStringGetter(ctx)),
                     argv.userGroup?.map(nameAndUidFromStringGetter(ctx)),
-                    argv.subtree?.map(lexSubtreeSpec),
+                    argv.subtree?.map((text) => parseLDAPSubtreeSpecification(
+                        text,
+                        (name) => destringifyDN(ctx, name),
+                        (name) => Array.from(ctx.objectClasses.values())
+                            .find((oc) => oc.name?.toLowerCase() === name.toLowerCase())?.id,
+                    )),
                 ),
                 [
                     new UserPermission(
