@@ -82,23 +82,31 @@ async function searchAliases (
     chaining: ChainingArguments,
     ret: SearchState,
 ): Promise<void> {
-    assert(target.dse.alias?.aliasedEntryName);
-    const aen = target.dse.alias?.aliasedEntryName;
+    const aliasedEntryName = target.dse.alias?.aliasedEntryName;
+    assert(aliasedEntryName);
+    const aen = asDITDescending(aliasedEntryName);
     const data = getOptionallyProtectedValue(argument);
     const namingMatcher = getNamingMatcherGetter(ctx);
     const subset = data.subset ?? SearchArgumentData._default_value_for_subset;
     if (subset === SearchArgumentData_subset_wholeSubtree) { // Same as !== baseObject or oneLevel
-        if (dnStartsWith(asDITDescending(data.baseObject.rdnSequence), asDITDescending(aen), namingMatcher) === true) {
+        const baseObject = asDITDescending(data.baseObject.rdnSequence);
+        if (dnStartsWith(baseObject, aen, namingMatcher) === true) {
             return;
         }
-        if (chaining.targetObject && dnStartsWith(asDITDescending(chaining.targetObject), asDITDescending(aen), namingMatcher) === true) {
-            return;
+        if (chaining.targetObject) {
+            const chainingTarget = asDITDescending(chaining.targetObject);
+            if (dnStartsWith(chainingTarget, aen, namingMatcher) === true) {
+                return;
+            }
         }
         const prefixFoundInTrace = chaining.traceInformation
-            .some((ti) => (
-                ti.targetObject
-                && dnStartsWith(asDITDescending(ti.targetObject.rdnSequence), asDITDescending(aen), namingMatcher) === true
-            ));
+            .some((ti) => {
+                if (!ti.targetObject) {
+                    return false;
+                }
+                const traceTarget = asDITDescending(ti.targetObject.rdnSequence);
+                return dnStartsWith(traceTarget, aen, namingMatcher) === true;
+            });
         if (prefixFoundInTrace) {
             return;
         }
@@ -120,7 +128,7 @@ async function searchAliases (
         const serviceSpecAdminPoint = getServiceAdminPoint(target);
         if (serviceSpecAdminPoint) {
             const ssapDN = getDistinguishedName(serviceSpecAdminPoint);
-            if (dnStartsWith(asDITDescending(aen), ssapDN, namingMatcher) !== true) {
+            if (dnStartsWith(aen, ssapDN, namingMatcher) !== true) {
                 return;
             }
         }

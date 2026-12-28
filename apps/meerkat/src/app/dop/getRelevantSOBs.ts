@@ -323,12 +323,12 @@ async function getShadowIncrementalSteps (
             const subordinates = agreement.shadowSubject.subordinates ?? UnitOfReplication._default_value_for_subordinates;
         const extKnowledge = agreement.shadowSubject.knowledge?.extendedKnowledge;
         let refresh!: IncrementalStepRefresh;
-        const oldDN = ("rename" in change)
+        const oldDN = asDITDescending(("rename" in change)
             ? change.oldDN
-            : newDN;
+            : newDN);
         let selectingSubordinateInfo: boolean = false;
         let selectingOnlyExtKnowledge: boolean = false;
-        if (!dnWithinSubtreeSpecification(asDITDescending(oldDN), objectClasses, subtree, cp_dn, getNamingRule)) {
+        if (!dnWithinSubtreeSpecification(oldDN, objectClasses, subtree, cp_dn, getNamingRule)) {
             /**
              * If the old DN was not within the shadow subtree, but the new one
              * is, we treat the entry as being "added," and we must recursively
@@ -350,7 +350,7 @@ async function getShadowIncrementalSteps (
             if (
                 (subordinates || extKnowledge)
                 && (vertex.dse.subr || vertex.dse.nssr)
-                && dnStartsWith(asDITDescending(oldDN), cp_dn, namingMatcher) === true
+                && dnStartsWith(oldDN, cp_dn, namingMatcher) === true
             ) {
                 if (extKnowledge) {
                     selectingOnlyExtKnowledge = true;

@@ -136,10 +136,16 @@ function isAcceptableCrossReference (
     xr: CrossReference,
 ): boolean {
     const namingMatcher = getNamingMatcherGetter(ctx);
+    const targetObject = asDITDescending(cref.targetObject.rdnSequence);
+    const contextPrefix = asDITDescending(xr.contextPrefix);
     return (
-        dnStartsWith(asDITDescending(cref.targetObject.rdnSequence), asDITDescending(xr.contextPrefix), namingMatcher) === true
+        dnStartsWith(targetObject, contextPrefix, namingMatcher) === true
         && !ctx.dsa.namingContexts
-            .some((nc) => (nc.length > 0) && dnStartsWith(asDITDescending(nc), asDITDescending(xr.contextPrefix), namingMatcher) === true)
+            .some((nc) => {
+                const namingContext = asDITDescending(nc);
+                return (namingContext.length > 0)
+                    && dnStartsWith(namingContext, contextPrefix, namingMatcher) === true;
+            })
         && isAcceptableAccessPoint(xr.accessPoint)
     );
 }

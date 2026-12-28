@@ -994,10 +994,11 @@ async function* verifyAttrCertPath2 (
                     // that the group is the subtree of the DIT.
                     const groups = (current_ac!.toBeSigned.holder.entityName ?? [])
                         .filter((n) => "directoryName" in n)
-                        .map((n) => n.directoryName.rdnSequence)
+                        .map((n) => asDITDescending(n.directoryName.rdnSequence))
                         ;
+                    const eeSubjectDN = asDITDescending(eeCert.toBeSigned.subject.rdnSequence);
                     const matched = groups
-                        .some((group) => dnStartsWith(asDITDescending(eeCert.toBeSigned.subject.rdnSequence), asDITDescending(group), namingMatcher) === true);
+                        .some((group) => dnStartsWith(eeSubjectDN, group, namingMatcher) === true);
                     if (!matched) {
                         return VAC_NOT_GROUP_MEMBER;
                     }

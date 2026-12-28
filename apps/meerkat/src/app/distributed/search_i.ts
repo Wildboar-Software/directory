@@ -2183,7 +2183,10 @@ async function search_i_ex (
     };
 
     if (target.dse.cp) {
-        if (data.exclusions?.some((x) => dnStartsWith(targetDN, asDITDescending(x), NAMING_MATCHER) === true)) {
+        if (data.exclusions?.some((x) => {
+            const exclusion = asDITDescending(x);
+            return dnStartsWith(targetDN, exclusion, NAMING_MATCHER) === true;
+        })) {
             return;
         } else {
             const suitable: boolean = await checkSuitabilityProcedure(
