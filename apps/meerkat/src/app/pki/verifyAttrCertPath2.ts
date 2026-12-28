@@ -57,7 +57,7 @@ import {
     prepString,
     type EqualityMatcher,
 } from "@wildboar/x500";
-import { compareIssuerSerial } from "@wildboar/pki-stub";
+import { compareContextLists, compareIssuerSerial } from "@wildboar/pki-stub";
 import { compareGeneralName, compareGeneralNames } from "@wildboar/gn";
 import { asDITDescending, compareName, dnStartsWith } from "@wildboar/dn";
 import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
@@ -551,76 +551,6 @@ function attributeCertificateWithinNameConstraints(
         }
     }
     return true;
-}
-
-// TODO: Move to @wildboar/x500 or perhaps @wildboar/pki-stub?
-function compareContextLists(
-    a: X500Context[],
-    b: X500Context[],
-): boolean {
-    if (a.length !== b.length) {
-        return false; // The contexts did not match exactly.
-    }
-    const asorted = [ ...a ]
-        .sort((a, b) => a.contextType.toString().localeCompare(b.contextType.toString()));
-    const bsorted = [ ...b ]
-        .sort((a, b) => a.contextType.toString().localeCompare(b.contextType.toString()));
-    for (let i = 0; i < asorted.length; i++) {
-        const ctxa = asorted[i];
-        const ctxb = bsorted[i];
-        if (!ctxa.contextType.isEqualTo(ctxb.contextType)) {
-            return false; // The contexts did not match exactly.
-        }
-        // Actually, they could differ in length if they have
-        // duplicate values, too, which is not semantically a problem,
-        // but it is not technically allowed. Since this code is
-        // expected to be used in verifying PMI delegation (and the
-        // usage of contexts is likely to be rare anyway), we are going
-        // to be virtuously strict, so incorrectness of this sort is not
-        // allowed to propagate through the AA delegation path.
-        if (ctxa.contextValues.length !== ctxb.contextValues.length) {
-            return false; // The contexts did not match exactly.
-        }
-        const fallbacka = ctxa.fallback ?? X500Context._default_value_for_fallback;
-        const fallbackb = ctxb.fallback ?? X500Context._default_value_for_fallback;
-        if (fallbacka !== fallbackb) {   
-            return false; // The fallback did not match exactly.
-        }
-        const avalues: Set<string> = new Set();
-        for (const v of ctxa.contextValues) {
-            const buf = v.toBytes();
-            // latin1 is fastest: it basically turns the bytes directly into a string.
-            // I'm not sure if it allocates a new buffer under the hood or not.
-            // TODO: Refactor this whole ternary + toString() trick into a function.
-            const key = (Buffer.isBuffer(buf)
-                ? buf
-                : Buffer.from(
-                    buf.buffer,
-                    buf.byteOffset,
-                    buf.byteLength,
-                )).toString("latin1");
-            avalues.add(key);
-        }
-        for (const v of ctxb.contextValues) {
-            const buf = v.toBytes();
-            const key = (Buffer.isBuffer(buf)
-                ? buf
-                : Buffer.from(
-                    buf.buffer,
-                    buf.byteOffset,
-                    buf.byteLength,
-                )).toString("latin1");
-            if (!avalues.has(key)) {
-                return false; // The context values did not match exactly.
-            }
-            // Remove this so duplicates fail.
-            avalues.delete(key);
-        }
-        if (avalues.size > 0) {
-            return false; // The context values did not match exactly.
-        }
-    }
-    return true; // No differences were found.
 }
 
 // TODO: Move to @wildboar/x500 or perhaps @wildboar/pki-stub?

@@ -6,6 +6,7 @@ import {
     OfflinePKIConfig,
 } from "../types/index.js";
 import {
+    compareIssuerSerial,
     PkiPath,
 } from "@wildboar/pki-stub";
 import {
@@ -141,47 +142,6 @@ const extensionMandatoryCriticality: Map<IndexableOID, BOOLEAN> = new Map([
     [ authorityInfoAccess["&id"]!.toString(), false ], // Always non-critical.
     [ subjectInfoAccess["&id"]!.toString(), false ], // Always non-critical.
 ]);
-
-// TODO: Move this to @wildboar/x500
-/**
- * @summary Compare two `IssuerSerial`s
- * @description
- *
- * This function compares two `IssuerSerial`s for equality, returning `true` if
- * they match.
- *
- * @param ctx The context object
- * @param a An IssuerSerial
- * @param b The other `IssuerSerial`
- * @returns A `boolean` indicating whether the two `IssuerSerial`s match.
- *
- * @function
- */
-function compare_issuer_serial (ctx: Context, a: IssuerSerial, b: IssuerSerial): boolean {
-    if (!Buffer.compare(a.serial, b.serial)) {
-        return false;
-    }
-    if (
-        a.issuerUID
-        && b.issuerUID
-        && !Buffer.compare(packBits(a.issuerUID), packBits(b.issuerUID))
-    ) {
-        return false;
-    }
-    const namingMatcher = getNamingMatcherGetter(ctx);
-    const nameMatched = a.issuer.some((agn) => {
-        for (const bgn of b.issuer) {
-            if (compareGeneralName(agn, bgn, namingMatcher)) {
-                return true;
-            }
-        }
-        return false;
-    });
-    if (!nameMatched) {
-        return false;
-    }
-    return true;
-}
 
 /**
  * @summary Create an `IssuerSerial` from a public key certificate
@@ -1302,7 +1262,11 @@ async function verifyAttrCert (
                         const tname = target.targetCert.targetName;
                         if (
                             tcert
-                            && compare_issuer_serial(ctx, tcert, get_issuer_serial_from_cert(signing_cert))
+                            && compareIssuerSerial(
+                                tcert,
+                                get_issuer_serial_from_cert(signing_cert),
+                                getNamingMatcherGetter(ctx),
+                            )
                         ) {
                             matched_target = true;
                         }

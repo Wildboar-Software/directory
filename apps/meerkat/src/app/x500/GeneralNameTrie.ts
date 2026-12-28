@@ -1,6 +1,5 @@
 import type { GeneralName } from "@wildboar/pki-stub";
 import { domainToASCII } from "node:url";
-import { getDistinguishedValueKey } from "../x500/getDistinguishedValueKey.js";
 
 // In my opinion, this is the appropriate ASCII character for separating
 // hierarchical elements.
@@ -33,11 +32,7 @@ export class GeneralNameTrie<V> {
             for (const rdn of rdns) {
                 const s: string[] = [];
                 for (const atav of rdn) {
-                    const v = getDistinguishedValueKey(atav.type_, atav.value);
-                    if (!v) {
-                        return null;
-                    }
-                    s.push(`${atav.type_.toString()}=${v}`);
+                    s.push(atav.toKey());
                 }
                 s.sort();
                 needle.push(JSON.stringify(s));

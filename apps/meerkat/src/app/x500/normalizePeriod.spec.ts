@@ -3,7 +3,7 @@ import {
     Period,
     _encode_Period,
 } from "@wildboar/x500/SelectedAttributeTypes";
-import { normalizePeriod } from "./normalizePeriod.js";
+import { normalizePeriod } from "@wildboar/x500";
 import { DER } from "@wildboar/asn1/functional";
 
 describe("normalizePeriod", () => {
