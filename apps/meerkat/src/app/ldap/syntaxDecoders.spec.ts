@@ -116,7 +116,11 @@ describe("registered LDAP syntax codecs", () => {
         ldapSyntaxToASN1Syntax: new Map(),
         nameToObjectIdentifier: new Map([["testclass", objectClassID]]),
         objectIdentifierToName: new Map(),
-        attributeTypes: new Map([["testattribute", attr], [attributeID.toString(), attr]]),
+        attributeTypes: new Map([
+            ["testAttribute", attr],
+            ["testattribute", attr],
+            [attributeID.toString(), attr],
+        ]),
         objectClasses: new Map([[objectClassID.toString(), { id: objectClassID }]]),
     } as Context;
     loadLDAPSyntaxes(registry);
