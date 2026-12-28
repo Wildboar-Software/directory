@@ -165,7 +165,12 @@ describe("registered LDAP syntax codecs", () => {
         const subtree = _decode_SubtreeSpecification(value);
         expect(subtree.base?.[0][0].value.utf8String).toBe("Base");
         expect(subtree.maximum).toBe(2);
-        expect(subtree.specificationFilter).toEqual({ not: { item: objectClassID } });
+        const exclusion = subtree.specificExclusions?.[0];
+        assert(exclusion && "chopBefore" in exclusion);
+        expect(exclusion.chopBefore[0][0].value.utf8String).toBe("Child");
+        const refinement = subtree.specificationFilter;
+        assert(refinement && "not" in refinement && "item" in refinement.not);
+        expect(refinement.not.item.toString()).toBe(objectClassID.toString());
         const encoded = encoder!({ oid }, value);
         expect(decoder!({ oid }, encoded).toBytes()).toEqual(value.toBytes());
     });
