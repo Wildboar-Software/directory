@@ -1,11 +1,7 @@
-import { type EqualityMatcher } from "@wildboar/x500";
-import type { ASN1Element } from "@wildboar/asn1";
+import { type Matcher } from "@wildboar/x500";
 
 export
-const matcher: EqualityMatcher = (
-    assertion: ASN1Element,
-    value: ASN1Element,
-): boolean => {
+const matcher: Matcher = (): boolean => {
     return false; // FIXME: Not implemented.
 };
 

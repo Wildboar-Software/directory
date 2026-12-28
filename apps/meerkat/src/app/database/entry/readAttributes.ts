@@ -1,12 +1,13 @@
 import type { Context, IndexableOID, Vertex } from "../../types/index.js";
 import {
     Attribute,
+    AttributeTypeAndValue,
 } from "@wildboar/x500/InformationFramework";
 import readValues, { ReadValuesOptions } from "./readValues.js";
 import attributesFromValues from "../../x500/attributesFromValues.js";
 import getAttributeSizeFilter from "../../x500/getAttributeSizeFilter.js";
 import getEqualityMatcherGetter from "../../x500/getEqualityMatcherGetter.js";
-import getNamingMatcherGetter from "../../x500/getNamingMatcherGetter.js";
+import { getNamingRuleMatcherGetter } from "../../x500/getNamingMatcherGetter.js";
 import { ContextProfile } from "@wildboar/x500/ServiceAdministration";
 import { ResultAttribute } from "@wildboar/x500/ServiceAdministration";
 import { ASN1Element, ObjectIdentifier } from "@wildboar/asn1";
@@ -47,11 +48,12 @@ function getAttributeMap (
             if ("selectedValues" in profile.outputValues) {
                 values = [];
                 valuesWithContext = [];
-                const namingMatcher = getNamingMatcherGetter(ctx);
-                const selectedValues = profile.outputValues.selectedValues;
+                const namingMatcher = getNamingRuleMatcherGetter(ctx);
+                const selectedValues = profile.outputValues.selectedValues
+                    .map((value) => new AttributeTypeAndValue(attr.type_, value));
                 for (const value of attr.values) {
                     for (const sel_value of selectedValues) {
-                        const matched: boolean = matcher(value, sel_value, namingMatcher);
+                        const matched = matcher(value, sel_value, namingMatcher);
                         if (matched) {
                             values.push(value);
                         }
@@ -59,7 +61,7 @@ function getAttributeMap (
                 }
                 for (const vwc of attr.valuesWithContext ?? []) {
                     for (const sel_value of selectedValues) {
-                        const matched: boolean = matcher(vwc.value, sel_value, namingMatcher);
+                        const matched = matcher(vwc.value, sel_value, namingMatcher);
                         if (matched) {
                             valuesWithContext.push(vwc);
                         }

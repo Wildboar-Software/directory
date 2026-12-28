@@ -79,7 +79,7 @@ import {
     SearchRequest_scope_wholeSubtree,
 } from "@wildboar/ldap";
 import decodeLDAPDN from "./decodeLDAPDN.js";
-import { stringifyFilter } from "@wildboar/ldap";
+import { filterToString as stringifyFilter } from "@wildboar/ldap";
 import { createSecurityParameters } from "../x500/createSecurityParameters.js";
 import { compareCode } from "@wildboar/x500";
 import {

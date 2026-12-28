@@ -1,23 +1,22 @@
 import type { Context } from "../../types/index.js";
-import { type EqualityMatcher } from "@wildboar/x500";
-import type { ASN1Element } from "@wildboar/asn1";
+import { createEqualityMatcher } from "@wildboar/x500";
 import {
     _decode_RelativeDistinguishedName,
 } from "@wildboar/x500/InformationFramework";
-import { compareRelativeDistinguishedName } from "@wildboar/x500";
+import { compareRelativeDistinguishedName } from "@wildboar/dn";
 import getNamingMatcherGetter from "../../x500/getNamingMatcherGetter.js";
 
 export
-function getRDNMatcher (ctx: Context): EqualityMatcher {
+function getRDNMatcher (ctx: Context) {
     const namingMandatories = getNamingMatcherGetter(ctx);
-    return (
-        assertion: ASN1Element,
-        value: ASN1Element,
-    ): boolean => {
-        const a = _decode_RelativeDistinguishedName(assertion);
-        const v = _decode_RelativeDistinguishedName(value);
-        return compareRelativeDistinguishedName(a, v, namingMandatories);
-    };
+    return createEqualityMatcher(
+        _decode_RelativeDistinguishedName,
+        (assertion, value) => compareRelativeDistinguishedName(
+            assertion,
+            _decode_RelativeDistinguishedName(value),
+            namingMandatories,
+        ),
+    );
 }
 
 export default getRDNMatcher;

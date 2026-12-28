@@ -55,9 +55,7 @@ import { rdnFromJson } from "../../x500/rdnFromJson.js";
 import type {
     DistinguishedName,
 } from "@wildboar/x500/InformationFramework";
-import {
-    compareDistinguishedName,
-} from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 import {
     SecurityErrorData,
 } from "@wildboar/x500/DirectoryAbstractService";
@@ -363,7 +361,7 @@ async function terminateOperationalBinding (
                 authorized_ae_title,
                 assn.boundNameAndUID!.dn,
                 NAMING_MATCHER,
-            );
+            ) === true;
             if (!modifier_is_originator) {
                 const logInfo = {
                     type: data.bindingType.toString(),

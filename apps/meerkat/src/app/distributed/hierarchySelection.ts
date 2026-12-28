@@ -73,7 +73,8 @@ import { DER } from "@wildboar/asn1/functional";
 import { family_information } from "@wildboar/x500/DirectoryAbstractService";
 import { FamilyEntries, FamilyEntry } from "@wildboar/x500/DirectoryAbstractService";
 import iterateOverSearchResults from "../x500/iterateOverSearchResults.js";
-import { compareDistinguishedName, getOptionallyProtectedValue } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
+import { getOptionallyProtectedValue } from "@wildboar/x500";
 import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
 
 export

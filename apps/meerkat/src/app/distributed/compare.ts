@@ -89,7 +89,7 @@ import getAttributeSubtypes from "../x500/getAttributeSubtypes.js";
 import {
     ServiceControlOptions_noSubtypeMatch,
 } from "@wildboar/x500/DirectoryAbstractService";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import {
     FamilyGrouping_entryOnly,
     FamilyGrouping_compoundEntry,
@@ -277,6 +277,7 @@ async function compare (
     const acdfTuples: ACDFTuple[] = (relevantACIItems ?? [])
         .flatMap((aci) => getACDFTuplesFromACIItem(aci));
     const isMemberOfGroup = getIsGroupMember(ctx, NAMING_MATCHER);
+    const namingRuleMatcher = getNamingRuleMatcherGetter(ctx);
     const relevantTuples: ACDFTupleExtended[] = await preprocessTuples(
         accessControlScheme,
         acdfTuples,
@@ -284,7 +285,7 @@ async function compare (
         state.chainingArguments.authenticationLevel ?? UNTRUSTED_REQ_AUTH_LEVEL,
         targetDN,
         isMemberOfGroup,
-        NAMING_MATCHER,
+        namingRuleMatcher,
     );
     if (accessControlScheme) {
         const authorizedToEntry = acdf(
@@ -621,7 +622,11 @@ async function compare (
                 if (pwd_result.pwdResponse) {
                     pwdResponse = pwd_result.pwdResponse;
                 }
-            } else if (!matcher(data.purported.assertion, value.value)) {
+            } else if (!matcher(
+                data.purported.assertion,
+                new AttributeTypeAndValue(value.type, value.value),
+                EQUALITY_MATCHER,
+            )) {
                 continue;
             }
 
@@ -666,11 +671,12 @@ async function compare (
                 // assertedContexts is true if:
                 // each ContextAssertion in selectedContexts is true...
                 matched = acs.selectedContexts
-                    .every((sc): boolean => evaluateContextAssertion(
+                    .every((sc): boolean => !!evaluateContextAssertion(
                         sc,
                         Object.values(value.contexts ?? {}),
                         (ctype: OBJECT_IDENTIFIER) => ctx.contextTypes.get(ctype.toString())?.matcher,
                         (ctype: OBJECT_IDENTIFIER) => ctx.contextTypes.get(ctype.toString())?.absentMatch ?? true,
+                        EQUALITY_MATCHER,
                     ));
                 if (matched) {
                     matchedType = value.type;
@@ -701,19 +707,21 @@ async function compare (
                         .every((sc): boolean => {
                             if ("all" in sc.contextAssertions) {
                                 return sc.contextAssertions.all
-                                    .every((ca): boolean => evaluateContextAssertion(
+                                    .every((ca): boolean => !!evaluateContextAssertion(
                                         ca,
                                         Object.values(value.contexts ?? {}),
                                         (ctype: OBJECT_IDENTIFIER) => ctx.contextTypes.get(ctype.toString())?.matcher,
                                         (ctype: OBJECT_IDENTIFIER) => ctx.contextTypes.get(ctype.toString())?.absentMatch ?? true,
+                                        EQUALITY_MATCHER,
                                     ));
                             } else if ("preference" in sc.contextAssertions) {
                                 return sc.contextAssertions.preference
-                                    .some((ca): boolean => evaluateContextAssertion(
+                                    .some((ca): boolean => !!evaluateContextAssertion(
                                         ca,
                                         Object.values(value.contexts ?? {}),
                                         (ctype: OBJECT_IDENTIFIER) => ctx.contextTypes.get(ctype.toString())?.matcher,
                                         (ctype: OBJECT_IDENTIFIER) => ctx.contextTypes.get(ctype.toString())?.absentMatch ?? true,
+                                        EQUALITY_MATCHER,
                                     ));
                             } else {
                                 return false;

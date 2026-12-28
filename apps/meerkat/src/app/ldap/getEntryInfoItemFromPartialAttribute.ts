@@ -32,7 +32,7 @@ function getEntryInfoItemFromPartialAttribute (
 ): EntryInformation_information_Item | undefined {
     if (typesOnly) {
         const desc = normalizeAttributeDescription(partattr.type_);
-        const spec = ctx.attributeTypes.get(desc);
+        const spec = ctx.attributeTypes.get(desc.toLowerCase());
         return spec?.id
             ? {
                 attributeType: spec.id,

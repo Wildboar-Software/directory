@@ -33,10 +33,9 @@ import {
     UpdateProblem_noSuchSuperior,
 } from "@wildboar/x500/DirectoryAbstractService";
 import getDistinguishedName from "../x500/getDistinguishedName.js";
-import { getRDN } from "@wildboar/x500";
 import dnToVertex from "../dit/dnToVertex.js";
 import { strict as assert } from "node:assert";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { asDITDescending, compareRDNSequence as compareDistinguishedName, getRDNFromDITDescending } from "@wildboar/dn";
 import removeValues from "../database/entry/removeValues.js";
 import { SecurityErrorData } from "@wildboar/x500/DirectoryAbstractService";
 import {
@@ -82,7 +81,7 @@ import { codeToString } from "@wildboar/x500";
 import getStatisticsFromCommonArguments from "../telemetry/getStatisticsFromCommonArguments.js";
 import checkIfNameIsAlreadyTakenInNSSR from "./checkIfNameIsAlreadyTakenInNSSR.js";
 import getEqualityMatcherGetter from "../x500/getEqualityMatcherGetter.js";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import { checkNameForm } from "@wildboar/x500";
 import {
     ObjectClassKind_auxiliary,
@@ -484,6 +483,7 @@ async function modifyDN (
     const acdfTuples: ACDFTuple[] = (relevantACIItems ?? [])
         .flatMap((aci) => getACDFTuplesFromACIItem(aci));
     const isMemberOfGroup = getIsGroupMember(ctx, NAMING_MATCHER);
+    const namingRuleMatcher = getNamingRuleMatcherGetter(ctx);
     const user = requestor
         ? new NameAndOptionalUID(
             requestor,
@@ -497,7 +497,7 @@ async function modifyDN (
         state.chainingArguments.authenticationLevel ?? UNTRUSTED_REQ_AUTH_LEVEL,
         targetDN,
         isMemberOfGroup,
-        NAMING_MATCHER,
+        namingRuleMatcher,
     );
     if (accessControlScheme) {
         if (data.newRDN) {
@@ -663,7 +663,7 @@ async function modifyDN (
     }
     const newPrefixDN = (data.newSuperior ?? targetDN.slice(0, -1));
     const oldRDN = target.dse.rdn;
-    const newRDN = data.newRDN ?? getRDN(targetDN);
+    const newRDN = data.newRDN ?? getRDNFromDITDescending(asDITDescending(targetDN));
     const destinationDN = [
         ...newPrefixDN,
         newRDN,
@@ -745,7 +745,7 @@ async function modifyDN (
                 state.chainingArguments.authenticationLevel ?? UNTRUSTED_REQ_AUTH_LEVEL,
                 targetDN,
                 isMemberOfGroup,
-                NAMING_MATCHER,
+                namingRuleMatcher,
             );
             const authorizedToEntry = acdf(
                 ctx,
@@ -926,7 +926,7 @@ async function modifyDN (
                 state.chainingArguments.authenticationLevel ?? UNTRUSTED_REQ_AUTH_LEVEL,
                 targetDN.slice(0, -1),
                 isMemberOfGroup,
-                NAMING_MATCHER,
+                namingRuleMatcher,
             );
 
             const superiorObjectClasses = Array
@@ -1802,7 +1802,7 @@ async function modifyDN (
                     : undefined;
                 const matcher = matchingRule?.matcher;
                 const values = await readValuesOfType(ctx, target, atav.type_);
-                if (values.some((v) => matcher && matcher(v.value, atav.value))) {
+                if (values.some((v) => matcher?.(v.value, atav, EQUALITY_MATCHER))) {
                     hasValue = true;
                 }
             }
@@ -1907,7 +1907,7 @@ async function modifyDN (
             const allValuesDeleted: boolean = matcher
                 ? values
                     .filter((value) => (!value.contexts || (value.contexts.length === 0)))
-                    .every((value) => matcher(value.value, atav.value))
+                    .every((value) => matcher(value.value, atav, EQUALITY_MATCHER))
                 : (values.length <= 1);
             if (allValuesDeleted) {
                 throw new errors.UpdateError(
@@ -2011,7 +2011,7 @@ async function modifyDN (
             const valueInNewRDN = newRDN
                 .find((newATAV) => newATAV.type_.isEqualTo(oldATAV.type_));
             if (valueInNewRDN) {
-                const namingMatcher = NAMING_MATCHER(oldATAV.type_);
+                const namingMatcher = getNamingMatcherGetter(ctx, false)(oldATAV.type_);
                 if (namingMatcher?.(oldATAV.value, valueInNewRDN.value)) {
                     continue;
                 }

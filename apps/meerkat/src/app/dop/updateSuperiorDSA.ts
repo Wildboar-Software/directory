@@ -20,7 +20,7 @@ import { OperationalBindingID } from "@wildboar/x500/OperationalBindingManagemen
 import type {
     DistinguishedName,
 } from "@wildboar/x500/InformationFramework";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
 import { addMilliseconds, addMinutes, differenceInMilliseconds } from "date-fns";
 import {

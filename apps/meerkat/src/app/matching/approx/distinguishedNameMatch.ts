@@ -1,20 +1,17 @@
-import { type EqualityMatcher } from "@wildboar/x500";
-import type { ASN1Element, OBJECT_IDENTIFIER } from "@wildboar/asn1";
-import { compareDistinguishedName } from "@wildboar/x500";
-import {
-    DistinguishedName,
-    _decode_DistinguishedName,
-} from "@wildboar/x500/InformationFramework";
+import { createEqualityMatcher, MATCH_FLAG_APPROXIMATE } from "@wildboar/x500";
+import { _decode_DistinguishedName } from "@wildboar/x500/InformationFramework";
+import { distinguishedNameMatchTyped } from "@wildboar/x500/matching/equality";
 
+// Approximate DN matching ignores the last RDN.
 export
-const distinguishedNameMatch: EqualityMatcher = (
-    assertion: ASN1Element,
-    value: ASN1Element,
-    getEqualityMatcher?: (attributeType: OBJECT_IDENTIFIER) => EqualityMatcher | undefined,
-): boolean => {
-    const a: DistinguishedName = _decode_DistinguishedName(assertion).slice(0, -1);
-    const v: DistinguishedName = _decode_DistinguishedName(value).slice(0, -1);
-    return compareDistinguishedName(a, v, getEqualityMatcher ?? (() => undefined));
-}
+const distinguishedNameMatch = createEqualityMatcher(
+    (el) => _decode_DistinguishedName(el).slice(0, -1),
+    (assertion, value, getEqualityMatcher, flags = 0) => distinguishedNameMatchTyped(
+        assertion,
+        _decode_DistinguishedName(value).slice(0, -1),
+        getEqualityMatcher,
+        flags & ~MATCH_FLAG_APPROXIMATE,
+    ),
+);
 
 export default distinguishedNameMatch;

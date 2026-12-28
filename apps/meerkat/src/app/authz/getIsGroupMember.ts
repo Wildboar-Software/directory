@@ -11,10 +11,8 @@ import { groupOfUniqueNames } from "@wildboar/x500/SelectedObjectClasses";
 import {
     _decode_DistinguishedName,
 } from "@wildboar/x500/InformationFramework";
-import { type EqualityMatcher } from "@wildboar/x500";
-import type { OBJECT_IDENTIFIER } from "@wildboar/asn1";
 import dnToVertex from "../dit/dnToVertex.js";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName, type GetDistinguishedValueMatcher } from "@wildboar/dn";
 import readValues from "../database/entry/readValues.js";
 import {
     EntryInformationSelection,
@@ -61,7 +59,7 @@ const selectMemberships = new EntryInformationSelection(
 export
 function getIsGroupMember (
     ctx: Context,
-    getEqualityMatcher: (attributeType: OBJECT_IDENTIFIER) => EqualityMatcher | undefined,
+    getEqualityMatcher: GetDistinguishedValueMatcher,
 ): (
     userGroup: NameAndOptionalUID,
     user: NameAndOptionalUID,

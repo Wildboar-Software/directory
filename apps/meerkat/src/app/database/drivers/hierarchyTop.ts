@@ -15,7 +15,7 @@ import {
 } from "@wildboar/x500/InformationFramework";
 import NOOP from "./NOOP.js";
 import { DER } from "@wildboar/asn1/functional";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 import getNamingMatcherGetter from "../../x500/getNamingMatcherGetter.js";
 
 
@@ -83,7 +83,7 @@ const hasValue: SpecialAttributeValueDetector = async (
         vertex.dse.hierarchy.top,
         hierarchyTop.decoderFor["&Type"]!(value.value),
         getNamingMatcherGetter(ctx),
-    );
+    ) === true;
 };
 
 export

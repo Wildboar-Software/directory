@@ -1,3 +1,4 @@
+import { asDITDescending, getRDNFromDITDescending } from "@wildboar/dn";
 import type { Context } from "../types/index.js";
 import {
     LDAPResult_resultCode,
@@ -67,7 +68,6 @@ import {
 } from "@wildboar/x500/DirectoryAbstractService";
 import getEntryInfoFromSearchResultEntry from "../ldap/getEntryInfoFromSearchResultEntry.js";
 import ldapReferenceToContinuationReference from "../ldap/ldapReferenceToContinuationReference.js";
-import { getRDN } from "@wildboar/x500";
 
 function ldapResultCodeToLimitProblem (code: LDAPResult_resultCode): LimitProblem | undefined {
     return ({
@@ -125,7 +125,7 @@ function ldapResponseToListResult (
                         rdnSequence: decodeLDAPDN(ctx, done.matchedDN),
                     },
                     results.map((result) => new ListResultData_listInfo_subordinates_Item(
-                        getRDN(decodeLDAPDN(ctx, result.objectName)) ?? [],
+                        getRDNFromDITDescending(asDITDescending(decodeLDAPDN(ctx, result.objectName))) ?? [],
                         undefined,
                         undefined,
                     )),
@@ -156,7 +156,7 @@ function ldapResponseToListResult (
                     rdnSequence: decodeLDAPDN(ctx, done.matchedDN),
                 },
                 results.map((result) => new ListResultData_listInfo_subordinates_Item(
-                    getRDN(decodeLDAPDN(ctx, result.objectName)) ?? [],
+                    getRDNFromDITDescending(asDITDescending(decodeLDAPDN(ctx, result.objectName))) ?? [],
                     undefined,
                     undefined,
                 )),

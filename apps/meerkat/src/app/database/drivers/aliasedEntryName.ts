@@ -21,7 +21,7 @@ import rdnToJson from "../../x500/rdnToJson.js";
 import dnToID from "../../dit/dnToID.js";
 import { DbNull } from "../../generated/internal/prismaNamespace.js";
 import getNamingMatcherGetter from "../../x500/getNamingMatcherGetter.js";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 
 export
 const readValues: SpecialAttributeDatabaseReader = async (
@@ -119,7 +119,7 @@ const hasValue: SpecialAttributeValueDetector = async (
     const storedName = vertex.dse.alias?.aliasedEntryName;
     const assertedName = _decode_DistinguishedName(value.value);
     const namingMatcher = getNamingMatcherGetter(ctx);
-    return compareDistinguishedName(assertedName, storedName, namingMatcher);
+    return compareDistinguishedName(assertedName, storedName, namingMatcher) === true;
 };
 
 export

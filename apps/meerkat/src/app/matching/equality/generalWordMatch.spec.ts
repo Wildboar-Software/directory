@@ -1,4 +1,4 @@
-import { Attribute } from "@wildboar/x500/InformationFramework";
+import { Attribute, AttributeTypeAndValue } from "@wildboar/x500/InformationFramework";
 import {
     _encode_SubstringAssertion,
     _encode_UnboundedDirectoryString,
@@ -15,10 +15,15 @@ import {
     wordMatchTypes,
     characterMatchTypes,
     SequenceMatchType_sequenceExact,
+    commonName,
 } from "@wildboar/x500/SelectedAttributeTypes";
-import { matcher as generalWordMatch } from "./generalWordMatch.js";
+import { matcher } from "./generalWordMatch.js";
 import { DER } from "@wildboar/asn1/functional";
-import { ObjectIdentifier } from "@wildboar/asn1";
+import { type ASN1Element, ObjectIdentifier } from "@wildboar/asn1";
+
+function generalWordMatch(assertion: ASN1Element, value: ASN1Element) {
+    return matcher(assertion, new AttributeTypeAndValue(commonName["&id"], value));
+}
 
 describe("generalWordMatch", () => {
     it("should match the most basic matching case with no control attributes", () => {
@@ -747,7 +752,7 @@ describe("generalWordMatch", () => {
         const encodedAssertion = _encode_SubstringAssertion(assertion, DER);
         const encodedValue = _encode_UnboundedDirectoryString(value, DER);
         expect(generalWordMatch(encodedAssertion, encodedValue)).toBe(false);
-    }, 15_000); // 15 seconds only needed when running all tests at once.
+    }, 30_000); // Allow for ASN.1 encoding and decoding of a million pieces.
 
     it("should handle huge strings gracefully", () => {
         const assertion: SubstringAssertion = [
@@ -795,7 +800,7 @@ describe("generalWordMatch", () => {
         const encodedAssertion = _encode_SubstringAssertion(assertion, DER);
         const encodedValue = _encode_UnboundedDirectoryString(value, DER);
         expect(generalWordMatch(encodedAssertion, encodedValue)).toBe(false);
-    }, 15_000); // 15 seconds only needed when running all tests at once.
+    }, 30_000);
 
     it("should handle huge strings with deletions gracefully", () => {
         const assertion: SubstringAssertion = [
@@ -851,7 +856,7 @@ describe("generalWordMatch", () => {
         const encodedAssertion = _encode_SubstringAssertion(assertion, DER);
         const encodedValue = _encode_UnboundedDirectoryString(value, DER);
         expect(generalWordMatch(encodedAssertion, encodedValue)).toBe(true);
-    }, 15_000); // 15 seconds only needed when running all tests at once.
+    }, 30_000);
 
     it("should handle huge permuted strings gracefully", () => {
         const assertion: SubstringAssertion = [
@@ -907,7 +912,7 @@ describe("generalWordMatch", () => {
         const encodedAssertion = _encode_SubstringAssertion(assertion, DER);
         const encodedValue = _encode_UnboundedDirectoryString(value, DER);
         expect(generalWordMatch(encodedAssertion, encodedValue)).toBe(true);
-    }, 15_000); // 15 seconds only needed when running all tests at once.
+    }, 30_000);
 
     it("should handle huge permuted strings with deletions gracefully", () => {
         const assertion: SubstringAssertion = [

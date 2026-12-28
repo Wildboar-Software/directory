@@ -35,7 +35,7 @@ import {
     CertificationPath,
 } from "@wildboar/x500/AuthenticationFramework";
 import { compareAlgorithmIdentifier } from "@wildboar/x500";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
 import { getDateFromTime } from "@wildboar/x500";
 import {

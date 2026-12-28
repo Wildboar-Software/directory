@@ -5,6 +5,7 @@ import {
 import { SearchArgumentData } from "@wildboar/x500/DirectoryAbstractService";
 import { RequestAttribute } from "@wildboar/x500/ServiceAdministration";
 import { compareElements } from "@wildboar/x500";
+import { AttributeTypeAndValue } from "@wildboar/dn";
 import {
     ASN1Element, ObjectIdentifier,
     OBJECT_IDENTIFIER
@@ -204,9 +205,11 @@ export function check_of_request_attribute_profile_in_filter(
         // Step 2
         if (profile.selectedValues?.length && asserted_value) {
             let matched: boolean = false;
-            const matcher = getEqualityMatcherGetter(ctx)(type_oid) ?? (() => true);
+            const getEqualityMatcher = getEqualityMatcherGetter(ctx);
+            const matcher = getEqualityMatcher(type_oid) ?? (() => true);
+            const atav = new AttributeTypeAndValue(type_oid, asserted_value);
             for (const permitted_value of profile.selectedValues) {
-                matched = matcher(permitted_value, asserted_value);
+                matched = matcher(permitted_value, atav, getEqualityMatcher) === true;
                 if (matched) {
                     break;
                 }
@@ -291,12 +294,14 @@ export function check_of_request_attribute_profile_in_filter(
                         return;
                     }
                     // Step 6
-                    const matcher = ctx.contextTypes.get(key)?.matcher ?? compareElements;
+                    const matcher = ctx.contextTypes.get(key)?.matcher;
                     const non_matching_assertions: ASN1Element[] = [];
                     for (const context_value of asserted_context.contextValues) {
                         let matched: boolean = false;
                         for (const permitted_value of profile.contextValue) {
-                            matched = matcher(permitted_value, context_value);
+                            matched = matcher
+                                ? matcher(permitted_value, [context_value].values())
+                                : compareElements(permitted_value, context_value);
                             if (matched) {
                                 break;
                             }

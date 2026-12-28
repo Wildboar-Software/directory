@@ -10,10 +10,9 @@ import { getServerStatistics } from "../telemetry/getServerStatistics.js";
 import sleep from "../utils/sleep.js";
 import stringifyDN from "../x500/stringifyDN.js";
 import { rdnFromJson } from "../x500/rdnFromJson.js";
-import { stringifyRelativeDistinguishedName as rdnToString } from "@wildboar/ldap";
-import { type StringEncoderGetter } from "@wildboar/ldap";
-import { type StringEncoder } from "@wildboar/ldap";
-import { OBJECT_IDENTIFIER, ASN1Element, ASN1TagClass, ASN1UniversalType, BIT_STRING, TRUE_BIT, packBits, DERElement } from "@wildboar/asn1";
+import { asDITDescending, getRDNFromDITDescending, rdnToString, type DistinguishedName } from "@wildboar/dn";
+import getLDAPATAVStringifier from "../ldap/getLDAPATAVStringifier.js";
+import { ASN1Element, ASN1TagClass, ASN1UniversalType, BIT_STRING, TRUE_BIT, packBits, DERElement } from "@wildboar/asn1";
 import type {
     RelativeDistinguishedName
 } from "@wildboar/x500/InformationFramework";
@@ -39,7 +38,6 @@ import vertexFromDatabaseEntry from "../database/vertexFromDatabaseEntry.js";
 import readValues from "../database/entry/readValues.js";
 import deleteEntry from "../database/deleteEntry.js";
 import { escape } from "@std/html";
-import type { DistinguishedName } from "@wildboar/pki-stub";
 import dnToVertex from "../dit/dnToVertex.js";
 import {
     EntryInformationSelection,
@@ -75,7 +73,6 @@ import {
     DSEType_supr,
     DSEType_xr,
 } from "@wildboar/x500/DSAOperationalAttributeTypes";
-import { getRDN } from "@wildboar/x500";
 import { Context, Vertex, RemoteCRLCheckiness } from "../types/index.js";
 import type { Entry } from "../generated/client.js";
 import { DER } from "@wildboar/asn1/functional";
@@ -425,33 +422,7 @@ const parent: string = id_oc_parent.toString();
 const child: string = id_oc_child.toString();
 
 function encodeRDN (ctx: Context, rdn: RelativeDistinguishedName): string {
-    const stringEncoderGetter: StringEncoderGetter = (syntax: OBJECT_IDENTIFIER): StringEncoder | undefined => {
-        const attrSpec = ctx.attributeTypes.get(syntax.toString());
-        if (!attrSpec) {
-            return undefined;
-        }
-        const ldapSyntax = getLDAPSyntax(ctx, attrSpec.id);
-        if (!ldapSyntax?.encoder) {
-            return undefined;
-        }
-        const encoder = ldapSyntax.encoder;
-        return (value: ASN1Element): string => {
-            return Buffer.from(encoder(value)).toString("utf-8");
-        };
-    };
-
-    const typeNameGetter = (type: OBJECT_IDENTIFIER): string | undefined => {
-        const attrSpec = ctx.attributeTypes.get(type.toString());
-        if (!attrSpec?.ldapNames || (attrSpec.ldapNames.length === 0)) {
-            return undefined;
-        }
-        return attrSpec.ldapNames[0];
-    };
-    return rdnToString(
-        rdn.map((atav) => [ atav.type_, atav.value ]),
-        stringEncoderGetter,
-        typeNameGetter,
-    );
+    return rdnToString(rdn, getLDAPATAVStringifier(ctx));
 }
 
 const CYAN: string = "#00FFFF";
@@ -2223,7 +2194,7 @@ function getDseById(req: MeerkatReq, res: Response, next: NextFunction): void {
             : undefined;
         const superiorUUID: string | undefined = superior?.dseUUID;
         const dn: DistinguishedName = await getDNFromEntryId(req.ctx, entry.id);
-        const rdn = getRDN(dn);
+        const rdn = getRDNFromDITDescending(asDITDescending(dn));
         const vertex = await vertexFromDatabaseEntry(req.ctx, undefined, entry);
         const {
             userValues: userAttributes,
@@ -2278,7 +2249,7 @@ function getDseById(req: MeerkatReq, res: Response, next: NextFunction): void {
                     }
                     const encoder = ldapSyntax.encoder;
                     try {
-                        return Buffer.from(encoder(attr.value)).toString("utf-8");
+                        return Buffer.from(encoder({ oid: attr.type }, attr.value)).toString("utf-8");
                     } catch {
                         return "COULD NOT DISPLAY";
                     }

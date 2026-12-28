@@ -2,7 +2,7 @@ import type { Context } from "../types/index.js";
 import type {
     DistinguishedName,
 } from "@wildboar/x500/InformationFramework";
-import { compareRDNSequence } from "@wildboar/x500";
+import { compareRDNSequence } from "@wildboar/dn";
 import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
 
 /**
@@ -27,7 +27,7 @@ function isPrefix (
     name: DistinguishedName,
 ): boolean {
     const NAMING_MATCHER = getNamingMatcherGetter(ctx);
-    return compareRDNSequence(prefix, name.slice(0, prefix.length), NAMING_MATCHER);
+    return compareRDNSequence(prefix, name.slice(0, prefix.length), NAMING_MATCHER) === true;
 }
 
 export default isPrefix;

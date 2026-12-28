@@ -8,9 +8,10 @@ import {
     _decode_Certificate,
 } from "@wildboar/x500/AuthenticationFramework";
 import { PEMObject } from "@wildboar/pem";
-import { DERElement, ObjectIdentifier } from "@wildboar/asn1";
+import { DERElement } from "@wildboar/asn1";
 import type { TrustAnchorList } from "@wildboar/tal";
 import { caseIgnoreMatch } from "@wildboar/x500/SelectedAttributeTypes";
+import { caseIgnoreMatch as matchCaseIgnore } from "@wildboar/x500/matching/equality";
 
 const ctx: MeerkatContext = {
     attributeTypes: {
@@ -23,10 +24,8 @@ const ctx: MeerkatContext = {
     equalityMatchingRules: {
         get: (key: string) => {
             return {
-                id: ObjectIdentifier.fromParts([ 2, 5, 17, 3 ]),
-                matcher: (a, b) => {
-                    return a.utf8String.toUpperCase() === b.utf8String.toUpperCase();
-                },
+                id: caseIgnoreMatch["&id"],
+                matcher: matchCaseIgnore,
             };
         },
     },

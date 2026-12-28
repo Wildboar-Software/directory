@@ -67,7 +67,7 @@ import type {
 import {
     OperationalBindingID,
 } from "@wildboar/x500/OperationalBindingManagement";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 import { ASN1Element, packBits } from "@wildboar/asn1";
 import becomeSubordinate from "../establish/becomeSubordinate.js";
 import { OperationalBindingInitiator, Knowledge } from "../../generated/client.js";

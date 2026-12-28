@@ -40,7 +40,7 @@ import {
     ReferenceType_ditBridge,
 } from "@wildboar/x500/DistributedOperations";
 import getDistinguishedName from "../x500/getDistinguishedName.js";
-import { compareRelativeDistinguishedName as compareRDN } from "@wildboar/x500";
+import { compareRelativeDistinguishedName as compareRDN } from "@wildboar/dn";
 import { TRUE_BIT, TRUE, FALSE, ObjectIdentifier, OBJECT_IDENTIFIER, BERElement, ASN1Construction } from "@wildboar/asn1";
 import * as errors from "../types/index.js";
 import {
@@ -88,7 +88,7 @@ import {
 import { getDateFromTime } from "@wildboar/x500";
 import type { OperationDispatcherState } from "./OperationDispatcher.js";
 import { id_ar_autonomousArea } from "@wildboar/x500/InformationFramework";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import {
     AbandonedData,
 } from "@wildboar/x500/DirectoryAbstractService";
@@ -350,6 +350,7 @@ export
     const NAMING_MATCHER = getNamingMatcherGetter(ctx);
     const NORMALIZER_GETTER = getEqualityNormalizer(ctx);
     const isMemberOfGroup = getIsGroupMember(ctx, NAMING_MATCHER);
+    const namingRuleMatcher = getNamingRuleMatcherGetter(ctx);
     const requestor: DistinguishedName | undefined = state.chainingArguments.originator
         ?? assn?.boundNameAndUID?.dn;
     const user = requestor
@@ -905,7 +906,7 @@ export
                         needleRDN,
                         mostRecentVertex.dse.rdn,
                         NAMING_MATCHER,
-                    );
+                    ) === true;
                     if (rdnMatched) {
                         i++;
                         dse_i = mostRecentVertex;
@@ -1015,6 +1016,7 @@ export
              *
              * See: https://github.com/prisma/prisma/issues/8935
              */
+            // FIXME: Persisted normalization keys can disagree with the naming matcher.
             if (match && (match.RDN.length === needleRDN.length)) {
                 const matchedVertex = await vertexFromDatabaseEntry(ctx, dse_i, match);
                 if (matchedVertex.dse.admPoint?.accessControlScheme) {
@@ -1054,7 +1056,7 @@ export
                         ?? UNTRUSTED_REQ_AUTH_LEVEL,
                         childDN,
                         isMemberOfGroup,
-                        NAMING_MATCHER,
+                        namingRuleMatcher,
                     );
                     const objectClasses = Array
                         .from(matchedVertex.dse.objectClass)
@@ -1199,7 +1201,7 @@ export
                     needleRDN,
                     childRDN,
                     getNamingMatcherGetter(ctx),
-                );
+                ) === true;
                 if (rdnMatched) {
                     const child = await getVertexById(ctx, dse_i, subordinate.id);
                     if (!child) {
@@ -1242,7 +1244,7 @@ export
                             ?? UNTRUSTED_REQ_AUTH_LEVEL,
                             childDN,
                             isMemberOfGroup,
-                            NAMING_MATCHER,
+                            namingRuleMatcher,
                         );
                         const objectClasses = Array.from(child.dse.objectClass).map(ObjectIdentifier.fromString);
                         const rdn_sec_labels = accessControlSchemesThatUseRBAC.has(accessControlScheme.toString())
@@ -1425,7 +1427,7 @@ export
                 ?? UNTRUSTED_REQ_AUTH_LEVEL,
                 currentDN,
                 isMemberOfGroup,
-                NAMING_MATCHER,
+                namingRuleMatcher,
             );
             const objectClasses = Array
                 .from(dse_i.dse.objectClass)

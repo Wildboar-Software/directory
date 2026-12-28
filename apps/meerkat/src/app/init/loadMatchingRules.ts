@@ -8,10 +8,13 @@ import type {
 import type {
     MATCHING_RULE,
 } from "@wildboar/x500/InformationFramework";
-import { type EqualityMatcher } from "@wildboar/x500";
-import { type OrderingMatcher } from "@wildboar/x500";
-import { type SubstringsMatcher } from "@wildboar/x500";
-import { matchingRules as x500mr } from "@wildboar/x500";
+import {
+    createEqualityMatcher,
+    directoryStringToString,
+    matchingRules as x500mr,
+    MATCH_FLAG_APPROXIMATE,
+    type Matcher,
+} from "@wildboar/x500";
 import {
     caseIgnoreMatch,
     caseExactMatch,
@@ -43,13 +46,13 @@ import {
     enhancedCertificateMatch,
     extensionPresenceMatch,
     facsimileNumberMatch,
-//     generalWordMatch,
     generalizedTimeMatch,
     holderIssuerMatch,
     intEmailMatch,
     integerFirstComponentMatch,
     integerMatch,
     jidMatch,
+    keywordMatch,
     masterAndShadowAccessPointsMatch,
     numericStringMatch,
     objectIdentifierFirstComponentMatch,
@@ -70,12 +73,10 @@ import {
     uUIDPairMatch,
     uniqueMemberMatch,
     uriMatch,
+    wordMatch,
 //     userPwdHistoryMatch,
 //     userPwdMatch,
 } from "@wildboar/x500/matching/equality";
-import {
-    wordMatch,
-} from "../matching/equality/wordMatch.js";
 import {
     caseExactOrderingMatch,
     caseIgnoreOrderingMatch,
@@ -93,7 +94,7 @@ import {
     octetStringSubstringsMatch,
     telephoneNumberSubstringsMatch,
     caseIgnoreListSubstringsMatch,
-    storedPrefixMatch,
+    storedPrefixMatchTyped,
 } from "@wildboar/x500/matching/substring";
 import approx_acceptableCertPoliciesMatch from "../matching/approx/acceptableCertPoliciesMatch.js";
 import approx_algorithmIdentifierMatch from "../matching/approx/algorithmIdentifierMatch.js";
@@ -115,283 +116,112 @@ import approx_pwdEncAlgMatch from "../matching/approx/pwdEncAlgMatch.js";
 import approx_uniqueMemberMatch from "../matching/approx/uniqueMemberMatch.js";
 import approx_uriMatch from "../matching/approx/uriMatch.js";
 import approx_uTCTimeMatch from "../matching/approx/uTCTimeMatch.js";
-import { uuidMatch as uuidMatcher } from "../matching/equality/uuidMatch.js";
-import { uuidOrderingMatch as uuidOrderingMatcher } from "../matching/ordering/uuidOrderingMatch.js";
 import type { ASN1Element, OBJECT_IDENTIFIER } from "@wildboar/asn1";
-import { directoryStringToString } from "@wildboar/x500";
 import {
     _decode_UnboundedDirectoryString,
 } from "@wildboar/x500/SelectedAttributeTypes";
 
-// X.400 Matching Rules
+// X.400 matching-rule definitions and implementations.
 import {
     addressCapabilitiesMatch,
-} from "@wildboar/x400/MHSDirectoryObjectsAndAttributes";
-import {
     capabilityMatch,
-} from "@wildboar/x400/MHSDirectoryObjectsAndAttributes";
-import {
     oRNameExactMatch,
 } from "@wildboar/x400/MHSDirectoryObjectsAndAttributes";
 import {
     mSStringMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     mSStringOrderingMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     mSSubstringsMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     mSSingleSubstringMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     mSStringCaseSensitiveMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     mSStringListMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     mSStringListElementsMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     mSSingleSubstringListMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     mSSingleSubstringListElementsMatch,
-} from "@wildboar/x400/MSMatchingRules";
-// import {
-//     valueCountMatch,
-// } from "@wildboar/x400/MSMatchingRules";
-import {
     oRAddressMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     oRAddressElementsMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     oRAddressSubstringElementsMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     oRNameMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     oRNameElementsMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     oRNameSubstringElementsMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     oRNameSingleElementMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     redirectionOrDLExpansionMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     redirectionOrDLExpansionElementsMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     redirectionOrDLExpansionSingleElementMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     redirectionOrDLExpansionSubstringElementsMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     redirectionReasonMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     mTSIdentifierMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     contentCorrelatorMatch,
-} from "@wildboar/x400/MSMatchingRules";
-import {
     contentIdentifierMatch,
 } from "@wildboar/x400/MSMatchingRules";
 import {
     iPMIdentifierMatch,
-} from "@wildboar/x400/IPMSMessageStoreAttributes";
-import {
     iPMLocationMatch,
-} from "@wildboar/x400/IPMSMessageStoreAttributes";
-import {
     oRDescriptorMatch,
-} from "@wildboar/x400/IPMSMessageStoreAttributes";
-import {
     oRDescriptorElementsMatch,
-} from "@wildboar/x400/IPMSMessageStoreAttributes";
-import {
     oRDescriptorSubstringElementsMatch,
-} from "@wildboar/x400/IPMSMessageStoreAttributes";
-import {
     oRDescriptorSingleElementMatch,
-} from "@wildboar/x400/IPMSMessageStoreAttributes";
-import {
     recipientSpecifierMatch,
-} from "@wildboar/x400/IPMSMessageStoreAttributes";
-import {
     recipientSpecifierElementsMatch,
-} from "@wildboar/x400/IPMSMessageStoreAttributes";
-import {
     recipientSpecifierSubstringElementsMatch,
-} from "@wildboar/x400/IPMSMessageStoreAttributes";
-import {
     recipientSpecifierSingleElementMatch,
-} from "@wildboar/x400/IPMSMessageStoreAttributes";
-import {
     circulationMemberMatch,
-} from "@wildboar/x400/IPMSMessageStoreAttributes";
-import {
     circulationMemberElementsMatch,
-} from "@wildboar/x400/IPMSMessageStoreAttributes";
-import {
     circulationMemberSubstringElementsMatch,
-} from "@wildboar/x400/IPMSMessageStoreAttributes";
-import {
     circulationMemberSingleElementMatch,
-} from "@wildboar/x400/IPMSMessageStoreAttributes";
-import {
     circulationMemberCheckmarkMatch,
-} from "@wildboar/x400/IPMSMessageStoreAttributes";
-import {
     distributionCodeMatch,
-} from "@wildboar/x400/IPMSMessageStoreAttributes";
-import {
     informationCategoryMatch,
 } from "@wildboar/x400/IPMSMessageStoreAttributes";
 import {
-    policySpecificationMatch,
-} from "@wildboar/parity-schema/src/lib/modules/TraderDefinitions/policySpecificationMatch.oa.js";
-import {
     addressCapabilitiesMatch as addressCapabilitiesMatchMatcher,
-} from "../matching/equality/addressCapabilitiesMatch.js";
-import {
     capabilityMatch as capabilityMatchMatcher,
-} from "../matching/equality/capabilityMatch.js";
-import {
-    circulationMemberCheckmarkMatch as circulationMemberCheckmarkMatchMatcher,
-} from "../matching/equality/circulationMemberCheckmarkMatch.js";
-import {
-    circulationMemberElementsMatcher,
-} from "../matching/equality/circulationMemberElementsMatch.js";
-import {
-    getCirculationMemberMatcher,
-} from "../matching/equality/circulationMemberMatch.js";
-import {
-    circulationMemberSingleElementMatch as circulationMemberSingleElementMatchMatcher,
-} from "../matching/equality/circulationMemberSingleElementMatch.js";
-import {
-    getCirculationMemberSubstringElementsMatcher,
-} from "../matching/equality/circulationMemberSubstringElementsMatch.js";
-import {
-    contentCorrelatorMatch as contentCorrelatorMatchMatcher,
-} from "../matching/equality/contentCorrelatorMatch.js";
-import {
-    contentIdentifierMatch as contentIdentifierMatchMatcher,
-} from "../matching/equality/contentIdentifierMatch.js";
-import {
-    distributionCodeMatch as distributionCodeMatchMatcher,
-} from "../matching/equality/distributionCodeMatch.js";
-import {
-    informationCategoryMatch as informationCategoryMatchMatcher,
-} from "../matching/equality/informationCategoryMatch.js";
-import {
-    getIPMIdentifierMatcher,
-} from "../matching/equality/iPMIdentifierMatch.js";
-import {
-    iPMLocationMatch as iPMLocationMatchMatcher,
-} from "../matching/equality/iPMLocationMatch.js";
-import {
-    mSSingleSubstringListElementsMatch as mSSingleSubstringListElementsMatchMatcher,
-} from "../matching/equality/mSSingleSubstringListElementsMatch.js";
-import {
-    mSSingleSubstringListMatch as mSSingleSubstringListMatchMatcher,
-} from "../matching/equality/mSSingleSubstringListMatch.js";
-import {
-    mSStringCaseSensitiveMatch as mSStringCaseSensitiveMatchMatcher,
-} from "../matching/equality/msStringCaseSensitiveMatch.js";
-import {
-    mSStringListElementsMatch as mSStringListElementsMatchMatcher,
-} from "../matching/equality/msStringListElementsMatch.js";
-import {
-    mSStringListMatch as mSStringListMatchMatcher,
-} from "../matching/equality/mSStringListMatch.js";
-import {
+    oRNameExactMatch as oRNameExactMatchMatcher,
     mSStringMatch as mSStringMatchMatcher,
-} from "../matching/equality/mSStringMatch.js";
-import {
     mSSubstringsMatch as mSSubstringsMatchMatcher,
-} from "../matching/equality/mSSubstringsMatch.js";
-import {
-    mTSIdentifierMatch as mTSIdentifierMatchMatcher,
-} from "../matching/equality/mTSIdentifierMatch.js";
-import { oRAddressElementsMatch as oRAddressElementsMatchMatcher } from "../matching/equality/oRAddressElementsMatch.js";
-import {
+    mSStringCaseSensitiveMatch as mSStringCaseSensitiveMatchMatcher,
+    mSStringListMatch as mSStringListMatchMatcher,
+    mSStringListElementsMatch as mSStringListElementsMatchMatcher,
+    mSSingleSubstringListMatch as mSSingleSubstringListMatchMatcher,
+    mSSingleSubstringListElementsMatch as mSSingleSubstringListElementsMatchMatcher,
     oRAddressMatch as oRAddressMatchMatcher,
-} from "../matching/equality/oRAddressMatch.js";
-import {
+    oRAddressElementsMatch as oRAddressElementsMatchMatcher,
     oRAddressSubstringElementsMatch as oRAddressSubstringElementsMatchMatcher,
-} from "../matching/equality/oRAddressSubstringElementsMatch.js";
-import {
-    orDescriptorElementsMatcher,
-} from "../matching/equality/oRDescriptorElementsMatch.js";
-import {
-    getORDescriptorMatcher,
-} from "../matching/equality/oRDescriptorMatch.js";
-import {
-    oRDescriptorSingleElementMatch as oRDescriptorSingleElementMatchMatcher,
-} from "../matching/equality/oRDescriptorSingleElementMatch.js";
-import {
-    getORDescriptorSubstringElementsMatcher,
-} from "../matching/equality/oRDescriptorSubstringElementsMatch.js";
-import {
-    orNameElementsMatcher,
-} from "../matching/equality/oRNameElementsMatch.js";
-import {
-    getORNameExactMatcher,
-} from "../matching/equality/oRNameExactMatch.js";
-import {
-    getORNameMatcher
-} from "../matching/equality/oRNameMatch.js";
-import {
+    oRNameMatch as oRNameMatchMatcher,
+    oRNameElementsMatch as oRNameElementsMatchMatcher,
+    oRNameSubstringElementsMatch as oRNameSubstringElementsMatchMatcher,
     oRNameSingleElementMatch as oRNameSingleElementMatchMatcher,
-} from "../matching/equality/oRNameSingleElementMatch.js";
-import {
-    getORNameSubstringElementsMatcher,
-} from "../matching/equality/oRNameSubstringElementsMatch.js";
-import {
-    recipientSpecifierElementsMatcher,
-} from "../matching/equality/recipientSpecifierElementsMatch.js";
-import {
-    getRecipientSpecifierMatcher,
-} from "../matching/equality/recipientSpecifierMatch.js";
-import {
-    recipientSpecifierSingleElementMatch as recipientSpecifierSingleElementMatchMatcher,
-} from "../matching/equality/recipientSpecifierSingleElementMatch.js";
-import {
-    getRecipientSpecifierSubstringElementsMatcher,
-} from "../matching/equality/recipientSpecifierSubstringElementsMatch.js";
-import {
-    redirectionOrDLExpansionElementsMatcher
-} from "../matching/equality/redirectionOrDLExpansionElementsMatch.js";
-import {
-    redirectionOrDLExpansionMatcher,
-} from "../matching/equality/redirectionOrDLExpansionMatch.js";
-import {
-    redirectionOrDLExpansionSingleElementMatcher,
-} from "../matching/equality/redirectionOrDLExpansionSingleElementMatch.js";
-import {
-    getRedirectionOrDLExpansionSubstringElementsMatch,
-} from "../matching/equality/redirectionOrDLExpansionSubstringElementsMatch.js";
-import {
+    redirectionOrDLExpansionMatch as redirectionOrDLExpansionMatchMatcher,
+    redirectionOrDLExpansionElementsMatch as redirectionOrDLExpansionElementsMatchMatcher,
+    redirectionOrDLExpansionSingleElementMatch as redirectionOrDLExpansionSingleElementMatchMatcher,
+    redirectionOrDLExpansionSubstringElementsMatch as redirectionOrDLExpansionSubstringElementsMatchMatcher,
     redirectionReasonMatch as redirectionReasonMatchMatcher,
-} from "../matching/equality/redirectionReasonMatch.js";
+    mTSIdentifierMatch as mTSIdentifierMatchMatcher,
+    contentCorrelatorMatch as contentCorrelatorMatchMatcher,
+    contentIdentifierMatch as contentIdentifierMatchMatcher,
+    iPMIdentifierMatch as iPMIdentifierMatchMatcher,
+    iPMLocationMatch as iPMLocationMatchMatcher,
+    oRDescriptorMatch as oRDescriptorMatchMatcher,
+    oRDescriptorElementsMatch as oRDescriptorElementsMatchMatcher,
+    oRDescriptorSubstringElementsMatch as oRDescriptorSubstringElementsMatchMatcher,
+    oRDescriptorSingleElementMatch as oRDescriptorSingleElementMatchMatcher,
+    recipientSpecifierMatch as recipientSpecifierMatchMatcher,
+    recipientSpecifierElementsMatch as recipientSpecifierElementsMatchMatcher,
+    recipientSpecifierSubstringElementsMatch as recipientSpecifierSubstringElementsMatchMatcher,
+    recipientSpecifierSingleElementMatch as recipientSpecifierSingleElementMatchMatcher,
+    circulationMemberMatch as circulationMemberMatchMatcher,
+    circulationMemberElementsMatch as circulationMemberElementsMatchMatcher,
+    circulationMemberSubstringElementsMatch as circulationMemberSubstringElementsMatchMatcher,
+    circulationMemberSingleElementMatch as circulationMemberSingleElementMatchMatcher,
+    circulationMemberCheckmarkMatch as circulationMemberCheckmarkMatchMatcher,
+    distributionCodeMatch as distributionCodeMatchMatcher,
+    informationCategoryMatch as informationCategoryMatchMatcher,
+} from "@wildboar/x400/matching/equality";
 import {
     mSStringOrderingMatch as mSStringOrderingMatchMatcher,
-} from "../matching/ordering/mSStringOrderingMatch.js";
+} from "@wildboar/x400/matching/ordering";
 import {
     mSSingleSubstringMatch as mSSingleSubstringMatchMatcher,
-} from "../matching/substring/mSSingleSubstringMatch.js";
+} from "@wildboar/x400/matching/substring";
 
 // PKCS #9 Matching Rules
 import {
@@ -465,6 +295,9 @@ import {
 } from "../matching/equality/integerBitOrMatch.js";
 import { getRDNMatcher } from "../matching/equality/rdnMatch.js";
 import {
+    policySpecificationMatch,
+} from "@wildboar/parity-schema/src/lib/modules/TraderDefinitions/policySpecificationMatch.oa.js";
+import {
     getPolicySpecificationMatcher,
 } from "../matching/equality/policySpecificationMatch.js";
 import {
@@ -490,7 +323,11 @@ const caseExactSortKeyGetter: SortKeyGetter = (element: ASN1Element): SortKey | 
 
 // A separate UUID sort key getter is not necessary, because it does the same thing as OCTET STRING.
 
-function toInfo <Matcher> (
+// UUIDs use octet equality, including when an approximate filter falls back to this rule.
+const uuidMatcher: Matcher = (assertion, value, getEqualityMatcher, flags = 0, matchedValues) =>
+    octetStringMatch(assertion, value, getEqualityMatcher, flags & ~MATCH_FLAG_APPROXIMATE, matchedValues);
+
+function toInfo (
     mr: MATCHING_RULE,
     matcher: Matcher,
 ): MatchingRuleInfo<Matcher> {
@@ -524,7 +361,7 @@ const relaxations: [ OBJECT_IDENTIFIER, OBJECT_IDENTIFIER ][] = [
  */
 export
 function loadMatchingRules (ctx: Context): void {
-    const equalityInfo: [ MATCHING_RULE, EqualityMatcher ][] = [
+    const equalityInfo: [ MATCHING_RULE, Matcher ][] = [
         [ x500mr.acceptableCertPoliciesMatch, acceptableCertPoliciesMatch ],
         [ x500mr.accessPointMatch, accessPointMatch ],
         [ x500mr.algorithmIdentifierMatch, algorithmIdentifierMatch ],
@@ -564,7 +401,7 @@ function loadMatchingRules (ctx: Context): void {
         [ x500mr.integerFirstComponentMatch, integerFirstComponentMatch ],
         [ x500mr.integerMatch, integerMatch ],
         [ x500mr.jidMatch, jidMatch ],
-        [ x500mr.keywordMatch, wordMatch ],
+        [ x500mr.keywordMatch, keywordMatch ],
         [ x500mr.masterAndShadowAccessPointsMatch, masterAndShadowAccessPointsMatch ],
         // [ x500mr.nullMatch, nullMatch ], // Supported by @wildboar/x500#evaluateFilter().
         [ x500mr.numericStringMatch, numericStringMatch ],
@@ -578,6 +415,14 @@ function loadMatchingRules (ctx: Context): void {
         [ x500mr.pwdEncAlgMatch, pwdEncAlgMatch ],
         [ x500mr.roleSpecCertIdMatch, roleSpecCertIdMatch ],
         [ x500mr.sOAIdentifierMatch, sOAIdentifierMatch ],
+        [ x500mr.storedPrefixMatch, createEqualityMatcher(
+            (el) => directoryStringToString(_decode_UnboundedDirectoryString(el)),
+            (assertion, value, _getMatcher, flags) => storedPrefixMatchTyped(
+                assertion,
+                directoryStringToString(_decode_UnboundedDirectoryString(value)),
+                flags,
+            ),
+        ) ],
         [ x500mr.supplierAndConsumersMatch, supplierAndConsumersMatch ],
         [ x500mr.supplierOrConsumerInformationMatch, supplierOrConsumerInformationMatch ],
         [ x500mr.telephoneNumberMatch, telephoneNumberMatch ],
@@ -592,7 +437,7 @@ function loadMatchingRules (ctx: Context): void {
         // [ x500mr.zonalMatch, zonalMatch ],
         [ addressCapabilitiesMatch, addressCapabilitiesMatchMatcher ],
         [ capabilityMatch, capabilityMatchMatcher ],
-        [ oRNameExactMatch, getORNameExactMatcher(ctx) ],
+        [ oRNameExactMatch, oRNameExactMatchMatcher ],
         [ mSStringMatch, mSStringMatchMatcher ],
         [ mSSubstringsMatch, mSSubstringsMatchMatcher ],
         [ mSStringCaseSensitiveMatch, mSStringCaseSensitiveMatchMatcher ],
@@ -603,31 +448,31 @@ function loadMatchingRules (ctx: Context): void {
         [ oRAddressMatch, oRAddressMatchMatcher ],
         [ oRAddressElementsMatch, oRAddressElementsMatchMatcher ],
         [ oRAddressSubstringElementsMatch, oRAddressSubstringElementsMatchMatcher ],
-        [ oRNameMatch, getORNameMatcher(ctx) ],
-        [ oRNameElementsMatch, orNameElementsMatcher ],
-        [ oRNameSubstringElementsMatch, getORNameSubstringElementsMatcher(ctx) ],
+        [ oRNameMatch, oRNameMatchMatcher ],
+        [ oRNameElementsMatch, oRNameElementsMatchMatcher ],
+        [ oRNameSubstringElementsMatch, oRNameSubstringElementsMatchMatcher ],
         [ oRNameSingleElementMatch, oRNameSingleElementMatchMatcher ],
-        [ redirectionOrDLExpansionMatch, redirectionOrDLExpansionElementsMatcher(ctx) ],
-        [ redirectionOrDLExpansionElementsMatch, redirectionOrDLExpansionMatcher(ctx) ],
-        [ redirectionOrDLExpansionSingleElementMatch, redirectionOrDLExpansionSingleElementMatcher(ctx) ],
-        [ redirectionOrDLExpansionSubstringElementsMatch, getRedirectionOrDLExpansionSubstringElementsMatch(ctx) ],
+        [ redirectionOrDLExpansionMatch, redirectionOrDLExpansionMatchMatcher ],
+        [ redirectionOrDLExpansionElementsMatch, redirectionOrDLExpansionElementsMatchMatcher ],
+        [ redirectionOrDLExpansionSingleElementMatch, redirectionOrDLExpansionSingleElementMatchMatcher ],
+        [ redirectionOrDLExpansionSubstringElementsMatch, redirectionOrDLExpansionSubstringElementsMatchMatcher ],
         [ redirectionReasonMatch, redirectionReasonMatchMatcher ],
         [ mTSIdentifierMatch, mTSIdentifierMatchMatcher ],
         [ contentCorrelatorMatch, contentCorrelatorMatchMatcher ],
         [ contentIdentifierMatch, contentIdentifierMatchMatcher ],
-        [ iPMIdentifierMatch, getIPMIdentifierMatcher(ctx) ],
+        [ iPMIdentifierMatch, iPMIdentifierMatchMatcher ],
         [ iPMLocationMatch, iPMLocationMatchMatcher ],
-        [ oRDescriptorMatch, getORDescriptorMatcher(ctx) ],
-        [ oRDescriptorElementsMatch, orDescriptorElementsMatcher ],
-        [ oRDescriptorSubstringElementsMatch, getORDescriptorSubstringElementsMatcher(ctx) ],
+        [ oRDescriptorMatch, oRDescriptorMatchMatcher ],
+        [ oRDescriptorElementsMatch, oRDescriptorElementsMatchMatcher ],
+        [ oRDescriptorSubstringElementsMatch, oRDescriptorSubstringElementsMatchMatcher ],
         [ oRDescriptorSingleElementMatch, oRDescriptorSingleElementMatchMatcher ],
-        [ recipientSpecifierMatch, getRecipientSpecifierMatcher(ctx) ],
-        [ recipientSpecifierElementsMatch, recipientSpecifierElementsMatcher ],
-        [ recipientSpecifierSubstringElementsMatch, getRecipientSpecifierSubstringElementsMatcher(ctx) ],
+        [ recipientSpecifierMatch, recipientSpecifierMatchMatcher ],
+        [ recipientSpecifierElementsMatch, recipientSpecifierElementsMatchMatcher ],
+        [ recipientSpecifierSubstringElementsMatch, recipientSpecifierSubstringElementsMatchMatcher ],
         [ recipientSpecifierSingleElementMatch, recipientSpecifierSingleElementMatchMatcher ],
-        [ circulationMemberMatch, getCirculationMemberMatcher(ctx) ],
-        [ circulationMemberElementsMatch, circulationMemberElementsMatcher ],
-        [ circulationMemberSubstringElementsMatch, getCirculationMemberSubstringElementsMatcher(ctx) ],
+        [ circulationMemberMatch, circulationMemberMatchMatcher ],
+        [ circulationMemberElementsMatch, circulationMemberElementsMatchMatcher ],
+        [ circulationMemberSubstringElementsMatch, circulationMemberSubstringElementsMatchMatcher ],
         [ circulationMemberSingleElementMatch, circulationMemberSingleElementMatchMatcher ],
         [ circulationMemberCheckmarkMatch, circulationMemberCheckmarkMatchMatcher ],
         [ distributionCodeMatch, distributionCodeMatchMatcher ],
@@ -645,7 +490,7 @@ function loadMatchingRules (ctx: Context): void {
         // vague, and it is not defined as the equality matching rule for any
         // attribute type.
     ];
-    const orderingInfo: [ MATCHING_RULE, OrderingMatcher ][] = [
+    const orderingInfo: [ MATCHING_RULE, Matcher ][] = [
         [ x500mr.caseExactOrderingMatch, caseExactOrderingMatch ],
         [ x500mr.caseIgnoreOrderingMatch, caseIgnoreOrderingMatch ],
         [ x500mr.generalizedTimeOrderingMatch, generalizedTimeOrderingMatch ],
@@ -654,9 +499,9 @@ function loadMatchingRules (ctx: Context): void {
         [ x500mr.octetStringOrderingMatch, octetStringOrderingMatch ],
         [ x500mr.uTCTimeOrderingMatch, uTCTimeOrderingMatch ],
         [ mSStringOrderingMatch, mSStringOrderingMatchMatcher ],
-        [ uuidOrderingMatch, uuidOrderingMatcher ],
+        [ uuidOrderingMatch, octetStringOrderingMatch ],
     ];
-    const substringsInfo: [ MATCHING_RULE, SubstringsMatcher ][] = [
+    const substringsInfo: [ MATCHING_RULE, Matcher ][] = [
         [ x500mr.caseExactSubstringsMatch, caseExactSubstringsMatch ],
         [ x500mr.caseIgnoreIA5SubstringsMatch, caseIgnoreIA5SubstringsMatch ],
         [ x500mr.caseIgnoreListSubstringsMatch, caseIgnoreListSubstringsMatch ],
@@ -664,7 +509,6 @@ function loadMatchingRules (ctx: Context): void {
         [ x500mr.numericStringSubstringsMatch, numericStringSubstringsMatch ],
         [ x500mr.octetStringSubstringsMatch, octetStringSubstringsMatch ],
         [ x500mr.telephoneNumberSubstringsMatch, telephoneNumberSubstringsMatch ],
-        [ x500mr.storedPrefixMatch, storedPrefixMatch ],
         [ mSSingleSubstringMatch, mSSingleSubstringMatchMatcher ],
         [ caseExactIA5SubstringsMatch, caseExactIA5SubstringsMatcher ],
     ];

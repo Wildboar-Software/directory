@@ -8,7 +8,7 @@ import {
 import type { Name, DistinguishedName } from "@wildboar/pki-stub";
 import type { Context } from "../types/index.js";
 import { compare } from "@wildboar/iso3166";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 import getNamingMatcherGetter from "./getNamingMatcherGetter.js";
 
 /**
@@ -209,7 +209,7 @@ export function isLocalScope(
         return isSameCountry(dn1, dn2);
     }
     const namingMatcher = getNamingMatcherGetter(ctx);
-    return compareDistinguishedName(prefixdn1, prefixdn2, namingMatcher);
+    return compareDistinguishedName(prefixdn1, prefixdn2, namingMatcher) === true;
 }
 
 export default isLocalScope;

@@ -81,7 +81,7 @@ describe("getObjectClassesDecoder", () => {
         [ oc1, oc1desc ]
     ])("works on test $#", (oc, desc) => {
         const decoder = getObjectClassesDecoder(ctx);
-        const value = decoder(Buffer.from(oc, "utf-8"));
+        const value = decoder({ descriptor: "objectClasses" }, Buffer.from(oc, "utf-8"));
         const decoded = _decode_ObjectClassDescription(value);
         expect(decoded).toEqual(desc);
     });
@@ -92,7 +92,7 @@ describe("utmCoords decoder", () => {
 
     test("works", () => {
         const str = `{ zone "ASDF", easting "288484", northing "569363" }`;
-        const value = utmCoords(Buffer.from(str, "utf-8"));
+        const value = utmCoords({ descriptor: "utmCoordinates" }, Buffer.from(str, "utf-8"));
         const decoded = _decode_UtmCoordinates(value);
         expect(decoded.zone).toEqual("ASDF");
         expect(decoded.easting).toEqual("288484");
@@ -105,7 +105,7 @@ describe("utmCoords decoder", () => {
 
     test("works", () => {
         const str = `{ zone "ASDF", easting "288484", northing "569363" }`;
-        const value = utmCoords(Buffer.from(str, "utf-8"));
+        const value = utmCoords({ descriptor: "utmCoordinates" }, Buffer.from(str, "utf-8"));
         const decoded = _decode_UtmCoordinates(value);
         expect(decoded.zone).toEqual("ASDF");
         expect(decoded.easting).toEqual("288484");
@@ -139,7 +139,7 @@ describe("getUIIFormDecoder", () => {
     test("works with a simple input", () => {
         const decoder = getUIIFormDecoder(ctx);
         const str = `{ baseObject "https://google.com", subset oneLevel, next length:3 }`;
-        const value = decoder(Buffer.from(str, "utf-8"));
+        const value = decoder({ descriptor: "uiiFormat" }, Buffer.from(str, "utf-8"));
         const decoded = _decode_UiiFormat(value);
         expect(decoded.baseObject).toEqual("https://google.com");
         expect(decoded.subset).toEqual(1);
@@ -150,7 +150,7 @@ describe("getUIIFormDecoder", () => {
     test("works with a filter input", () => {
         const decoder = getUIIFormDecoder(ctx);
         const str = `{ baseObject "https://google.com", next filter:or:{ and:{ item:{ type commonName }, item: { type 2.5.4.4, length 5 }}, not:item:{ type commonName, length 15 } } }`;
-        const value = decoder(Buffer.from(str, "utf-8"));
+        const value = decoder({ descriptor: "uiiFormat" }, Buffer.from(str, "utf-8"));
         const decoded = _decode_UiiFormat(value);
         expect(decoded.baseObject).toEqual("https://google.com");
         // expect(decoded.subset).toBeUndefined(); defaults to 0, which is fine and correct.
@@ -194,7 +194,7 @@ describe("epcForm decoder", () => {
     test("works", () => {
         const fields_str = `{ { bits 15, charField maxValue:5, result alpha7bits }, { bits 2, charField characters:3 } }`
         const str = `{ fields ${fields_str}, digitShift 2, checkCalc 5, urnPrefix "arcvoodle" }`;
-        const value = epcForm(Buffer.from(str, "utf-8"));
+        const value = epcForm({ descriptor: "epcFormat" }, Buffer.from(str, "utf-8"));
         const decoded = _decode_EpcFormat(value);
         expect(decoded.fields).toHaveLength(2);
         expect(decoded.fields[0].bits).toBe(15);

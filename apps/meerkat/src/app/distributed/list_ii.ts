@@ -108,7 +108,7 @@ import {
 import {
     ErrorProtectionRequest_signed,
 } from "@wildboar/x500/DirectoryAbstractService";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import bacSettings from "../authz/bacSettings.js";
 import {
     NameAndOptionalUID,
@@ -308,6 +308,7 @@ async function list_ii (
         .reverse()
         .find((ap) => ap.dse.admPoint!.accessControlScheme)?.dse.admPoint!.accessControlScheme;
     const isMemberOfGroup = getIsGroupMember(ctx, NAMING_MATCHER);
+    const namingRuleMatcher = getNamingRuleMatcherGetter(ctx);
 
     const isParent: boolean = target.dse.objectClass.has(PARENT);
     const isChild: boolean = target.dse.objectClass.has(CHILD);
@@ -593,7 +594,7 @@ async function list_ii (
                     state.chainingArguments.authenticationLevel ?? UNTRUSTED_REQ_AUTH_LEVEL,
                     subordinateDN,
                     isMemberOfGroup,
-                    NAMING_MATCHER,
+                    namingRuleMatcher,
                 );
                 const objectClasses = Array.from(subordinate.dse.objectClass).map(ObjectIdentifier.fromString);
                 const rdn_sec_labels = accessControlSchemesThatUseRBAC.has(effectiveAccessControlScheme.toString())

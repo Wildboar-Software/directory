@@ -1,10 +1,10 @@
 import type { Context, Vertex } from "../types/index.js";
-import { dnWithinSubtreeSpecification } from "@wildboar/x500";
+import { asDITDescending, dnWithinSubtreeSpecification } from "@wildboar/x500";
 import getDistinguishedName from "../x500/getDistinguishedName.js";
 import { OBJECT_IDENTIFIER, ObjectIdentifier } from "@wildboar/asn1";
 import type { DistinguishedName } from "@wildboar/x500/InformationFramework";
 import readSubordinates from "./readSubordinates.js";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import { subtreeSpecification } from "@wildboar/x500/InformationFramework";
 import { _decode_SubtreeSpecification } from "@wildboar/x500/InformationFramework";
 import { attributeValueFromDB } from "../database/attributeValueFromDB.js";
@@ -39,7 +39,6 @@ async function getRelevantSubentries (
     where?: EntryWhereInput,
     subentryCache?: Map<number, Vertex[]>,
 ): Promise<Vertex[]> {
-    const NAMING_MATCHER = getNamingMatcherGetter(ctx);
     const subentries = subentryCache?.get(admPoint.dse.id) ?? await readSubordinates(
         ctx,
         admPoint,
@@ -71,15 +70,17 @@ async function getRelevantSubentries (
     });
     const relevant_sub_ids: Set<number> = new Set();
     const admPointDN = getDistinguishedName(admPoint);
+    const dn = asDITDescending(entryDN);
+    const getNamingRule = getNamingRuleMatcherGetter(ctx);
     for (const row of subtree_rows) {
         const el = attributeValueFromDB(row);
         const subtree = _decode_SubtreeSpecification(el);
         if (dnWithinSubtreeSpecification(
-            entryDN,
+            dn,
             objectClasses,
             subtree,
             admPointDN,
-            NAMING_MATCHER,
+            getNamingRule,
         )) {
             relevant_sub_ids.add(row.entry_id);
         }

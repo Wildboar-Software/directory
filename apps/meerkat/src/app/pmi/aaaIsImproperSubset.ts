@@ -8,6 +8,7 @@ import { Attribute } from "@wildboar/pki-stub";
 import type { IndexableOID } from "../types/types.js";
 import { GeneralNameTrie } from "../x500/GeneralNameTrie.js";
 import { directoryStringToString, type EqualityMatcher } from "@wildboar/x500";
+import { AttributeTypeAndValue } from "@wildboar/dn";
 import { Context } from "@wildboar/x500/InformationFramework";
 import {
     temporalContext,
@@ -262,7 +263,7 @@ function useMatcherToCompareValues(
     for (const value of attr.values) {
         const matched: boolean = allowed.values.some((v) => {
             try {
-                return equalityMatcher(value, v, getEqualityMatcher);
+                return equalityMatcher(value, new AttributeTypeAndValue(allowed.type_, v), getEqualityMatcher);
             } catch {
                 return false;
             }
@@ -274,7 +275,7 @@ function useMatcherToCompareValues(
     for (const vwc of attr.valuesWithContext ?? []) {
         const matchedContextless: boolean = allowed.values.some((v) => {
             try {
-                return equalityMatcher(vwc.value, v, getEqualityMatcher);
+                return equalityMatcher(vwc.value, new AttributeTypeAndValue(allowed.type_, v), getEqualityMatcher);
             } catch {
                 return false;
             }
@@ -286,7 +287,7 @@ function useMatcherToCompareValues(
         const allowedVWCs = (allowed.valuesWithContext ?? [])
             .filter((avwc) => {
                 try {
-                    return equalityMatcher(vwc.value, avwc.value, getEqualityMatcher);
+                    return equalityMatcher(vwc.value, new AttributeTypeAndValue(allowed.type_, avwc.value), getEqualityMatcher);
                 } catch {
                     return false;
                 }

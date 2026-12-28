@@ -11,14 +11,10 @@ import {
     BERElement,
     INTEGER,
 } from "@wildboar/asn1";
-import { destringifyRDNSequence } from "@wildboar/ldap";
 import type {
     DistinguishedName,
 } from "@wildboar/x500/InformationFramework";
-import { normalizeAttributeDescription } from "@wildboar/ldap";
-import {
-    AttributeTypeAndValue,
-} from "@wildboar/x500/InformationFramework";
+import { destringifyDN } from "./destringifyDN.js";
 import {
     SIGNED,
 } from "@wildboar/x500/AuthenticationFramework";
@@ -229,33 +225,7 @@ const nodeHashAlgStringToOID: Map<string, OBJECT_IDENTIFIER> = new Map([
      [ "ed25519", sa_Ed25519["&id"]! ],
 ]);
 
-export
-function destringifyDN (
-    dn: string,
-    nameToOID: (name: string) => OBJECT_IDENTIFIER | undefined | null,
-    valueParser: (str: string) => ASN1Element,
-): DistinguishedName {
-    return Array.from(destringifyRDNSequence(
-        dn,
-        (syntax: string) => {
-            const desc = normalizeAttributeDescription(Buffer.from(syntax));
-            const oid = desc.indexOf(".") > -1
-                ? ObjectIdentifier.fromString(desc)
-                : nameToOID(desc);
-            if (!oid) {
-                return undefined;
-            }
-            return [
-                oid,
-                (value: string): ASN1Element => valueParser(value),
-            ];
-        },
-    ))
-        .map((rdn) => rdn.map((atav) => new AttributeTypeAndValue(
-            atav[0],
-            atav[1],
-        )));
-}
+export { destringifyDN };
 
 /**
  * @summary Generate a digital signature

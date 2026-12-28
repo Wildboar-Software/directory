@@ -19,7 +19,7 @@ import { DER } from "@wildboar/asn1/functional";
 import {
     dseType,
 } from "@wildboar/x500/DSAOperationalAttributeTypes";
-import { compareBitStrings } from "@wildboar/x500";
+import { compareBitStrings } from "@wildboar/asn1";
 
 export
 const readValues: SpecialAttributeDatabaseReader = async (

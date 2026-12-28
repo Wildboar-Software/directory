@@ -1,5 +1,6 @@
 import type { Context } from "../types/index.js";
-import { type EqualityMatcher } from "@wildboar/x500";
+import { compareElements, MATCH_FLAG_USED_FOR_NAME, type Matcher } from "@wildboar/x500";
+import { AttributeTypeAndValue, type GetDistinguishedValueMatcher } from "@wildboar/dn";
 import type {
     AttributeType,
 } from "@wildboar/x500/InformationFramework";
@@ -28,11 +29,10 @@ import type {
  *
  * @function
  */
-export
-function getNamingMatcherGetter (
+export function getNamingRuleMatcherGetter (
     ctx: Context,
-): (attributeType: AttributeType) => EqualityMatcher | undefined {
-    const ret = function (attributeType: AttributeType): EqualityMatcher | undefined {
+): (attributeType: AttributeType) => Matcher | undefined {
+    const ret = function (attributeType: AttributeType): Matcher | undefined {
         const spec = ctx.attributeTypes.get(attributeType.toString());
         if (!spec) {
             return undefined;
@@ -54,6 +54,20 @@ function getNamingMatcherGetter (
         return info.matcher;
     };
     return ret;
+}
+
+export function getNamingMatcherGetter (
+    ctx: Context,
+    compareUnrecognized = true,
+): GetDistinguishedValueMatcher {
+    const getRule = getNamingRuleMatcherGetter(ctx);
+    return (type) => {
+        const matcher = getRule(type);
+        return matcher
+            ? (a, b) => matcher(a, new AttributeTypeAndValue(type, b), getRule, MATCH_FLAG_USED_FOR_NAME)
+            // Preserve X.500 v2's ASN.1 fallback rather than DN's heuristic matching.
+            : compareUnrecognized ? compareElements : undefined;
+    };
 }
 
 export default getNamingMatcherGetter;

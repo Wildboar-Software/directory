@@ -21,6 +21,6 @@
     ],
     "dependencies": {
         "@wildboar/asn1": "npm:@jsr/wildboar__asn1@^11.0.6",
-        "@wildboar/ldap": "npm:@jsr/wildboar__ldap@^2.0.1"
+        "@wildboar/ldap": "npm:@jsr/wildboar__ldap@^4.0.0"
     }
 }

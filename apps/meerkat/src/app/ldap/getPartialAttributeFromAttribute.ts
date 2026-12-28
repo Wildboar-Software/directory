@@ -45,11 +45,13 @@ function getPartialAttributeFromAttribute (ctx: Context, attr: Attribute): Parti
     if (!encoder) {
         return undefined;
     }
+    const descriptor = spec.ldapNames?.[0];
+    const type = { oid: attr.type_, descriptor };
     return new PartialAttribute(
-        (spec.ldapNames && spec.ldapNames.length > 0)
-            ? Buffer.from(spec.ldapNames[0], "utf-8")
+        descriptor !== undefined
+            ? Buffer.from(descriptor, "utf-8")
             : encodeLDAPOID(attr.type_),
-        attr.values.map(encoder),
+        attr.values.map((value) => encoder(type, value)),
         undefined,
     );
 }

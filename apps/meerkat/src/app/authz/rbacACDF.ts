@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 import { Context, Vertex, ClientAssociation, RBAC_ACDF } from "../types/index.js";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 import {
     SignedSecurityLabel,
 } from "@wildboar/x500/EnhancedSecurity";

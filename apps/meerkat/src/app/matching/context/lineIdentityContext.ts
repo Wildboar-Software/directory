@@ -1,11 +1,13 @@
 import { Buffer } from "node:buffer";
-import type { EqualityMatcher } from "@wildboar/x500";
-import { ASN1Element } from "@wildboar/asn1";
+import type { ContextMatcher } from "@wildboar/x500";
 
 export
-const lineIdentityContext: EqualityMatcher = (
-    assertion: ASN1Element,
-    value: ASN1Element,
-): boolean => {
-    return !Buffer.compare(assertion.octetString, value.octetString);
+const lineIdentityContext: ContextMatcher = (assertion, values) => {
+    const a = assertion.octetString;
+    for (const value of values) {
+        if (!Buffer.compare(a, value.octetString)) {
+            return true;
+        }
+    }
+    return false;
 };

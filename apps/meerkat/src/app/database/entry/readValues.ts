@@ -43,7 +43,8 @@ import getAttributeSubtypes from "../../x500/getAttributeSubtypes.js";
 import getContextAssertionDefaults from "../../dit/getContextAssertionDefaults.js";
 import { ContextProfile, ResultAttribute } from "@wildboar/x500/ServiceAdministration";
 import getEqualityMatcherGetter from "../../x500/getEqualityMatcherGetter.js";
-import getNamingMatcherGetter from "../../x500/getNamingMatcherGetter.js";
+import { getNamingRuleMatcherGetter } from "../../x500/getNamingMatcherGetter.js";
+import { AttributeTypeAndValue } from "@wildboar/dn";
 import { temporalContext } from "@wildboar/x500/SelectedAttributeTypes";
 import { BER } from "@wildboar/asn1/functional";
 
@@ -149,7 +150,7 @@ function determinePreference (
             context.fallback,
         ));
     for (const ca of preference) {
-        const matched: boolean = evaluateContextAssertion(ca, contexts,
+        const matched = evaluateContextAssertion(ca, contexts,
             (contextType: OBJECT_IDENTIFIER) => ctx.contextTypes.get(contextType.toString())?.matcher,
             (contextType: OBJECT_IDENTIFIER) => ctx.contextTypes.get(contextType.toString())?.absentMatch ?? false,
         );
@@ -207,7 +208,7 @@ function *filterByTypeAndContextAssertion (
         let everyTacaMatched: boolean = true;
         for (const taca of typeAndContextAssertions) {
             if ("all" in taca.contextAssertions) {
-                const match = taca.contextAssertions.all.every((ca): boolean => evaluateContextAssertion(
+                const match = taca.contextAssertions.all.every((ca) => evaluateContextAssertion(
                     ca,
                     contexts,
                     (contextType: OBJECT_IDENTIFIER) => ctx.contextTypes.get(contextType.toString())?.matcher,
@@ -248,11 +249,12 @@ function getValueFilter (
                 return false; // No EMR defined for this type.
             }
             if ("selectedValues" in profile.outputValues) {
-                const namingMatcher = getNamingMatcherGetter(ctx);
+                const namingMatcher = getNamingRuleMatcherGetter(ctx);
+                const atav = new AttributeTypeAndValue(value.type, value.value);
                 const selected = profile
                     .outputValues
                     .selectedValues
-                    .some((v) => matcher(v, value.value, namingMatcher))
+                    .some((v) => matcher(v, atav, namingMatcher))
                     ;
                 if (!selected) {
                     return false;

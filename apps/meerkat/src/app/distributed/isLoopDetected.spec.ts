@@ -7,7 +7,8 @@ import {
 } from "@wildboar/x500/DistributedOperations";
 import { Name, RelativeDistinguishedName as RDN, AttributeTypeAndValue } from "@wildboar/x500/InformationFramework";
 import { getNamingMatcherGetter } from "../x500/getNamingMatcherGetter.js";
-import { compareDistinguishedName, type EqualityMatcher } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
+import { type EqualityMatcher } from "@wildboar/x500";
 import type { OBJECT_IDENTIFIER } from "@wildboar/asn1";
 import { commonName, countryName } from "@wildboar/x500/SelectedAttributeTypes";
 import { isLoopDetected } from "./isLoopDetected.js";

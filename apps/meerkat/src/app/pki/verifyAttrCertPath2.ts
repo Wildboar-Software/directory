@@ -48,17 +48,16 @@ import {
 import {
     compareAlgorithmIdentifier,
     compareElements,
-    compareGeneralName,
-    compareGeneralNames,
-    compareIssuerSerial,
-    compareName,
     directoryStringToString,
     gnWithinGeneralSubtree,
     groupByOID,
     prepString,
     type EqualityMatcher,
 } from "@wildboar/x500";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import { compareIssuerSerial } from "@wildboar/pki-stub";
+import { compareGeneralName, compareGeneralNames } from "@wildboar/gn";
+import { compareName } from "@wildboar/dn";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import { Name } from "@wildboar/pki-stub";
 import { Certificate, _encode_Certificate } from "@wildboar/pki-stub";
 import { AAIssuingDistPointSyntax, aAissuingDistributionPoint, GeneralNames, GeneralSubtree, issuerAltName, nameConstraints, NameConstraintsSyntax, anyPolicy, PolicyInformation } from "@wildboar/x500/CertificateExtensions";
@@ -456,12 +455,12 @@ function generalNameWithinNameConstraints(
     namingMatcher: (attributeType: AttributeType) => EqualityMatcher | undefined,
 ): boolean {
     for (const subtree of nc.excludedSubtrees ?? []) {
-        if (gnWithinGeneralSubtree(gn, subtree, namingMatcher)) {
+        if (gnWithinGeneralSubtree(gn, subtree, namingMatcher) !== false) {
             return false;
         }
     }
     return (nc.permittedSubtrees ?? [])
-        .some((subtree) => gnWithinGeneralSubtree(gn, subtree, namingMatcher));
+        .some((subtree) => gnWithinGeneralSubtree(gn, subtree, namingMatcher) === true);
 }
 
 function getNameFormKey(gn: GeneralName): string | undefined {
@@ -1385,7 +1384,7 @@ async function* verifyAttrCertPath2 (
                     attributesMap,
                     am,
                     attributeValueIndexer,
-                    getNamingMatcherGetter(ctx),
+                    getNamingRuleMatcherGetter(ctx),
                     true,
                 );
                 for (const attr of mapped) {
@@ -1467,7 +1466,7 @@ async function* verifyAttrCertPath2 (
                         ac,
                         pkc,
                         nc,
-                        namingMatcher,
+                        getNamingRuleMatcherGetter(ctx),
                         hnc,
                     );
                     if (complies === false) {
@@ -1489,7 +1488,7 @@ async function* verifyAttrCertPath2 (
                             ...(current_ac?.toBeSigned.holder.entityName ?? [])
                         ].slice(0, 100); // denial-of-service prevention.
                         for (const gn of gns) {
-                            if (gnWithinGeneralSubtree(gn, subtree, namingMatcher)) {
+                            if (gnWithinGeneralSubtree(gn, subtree, getNamingRuleMatcherGetter(ctx))) {
                                 return true;
                             }
                         }

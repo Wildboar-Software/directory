@@ -114,7 +114,7 @@ import {
     ServiceControlOptions_noSubtypeSelection,
     ServiceControlOptions_dontSelectFriends,
 } from "@wildboar/x500/DirectoryAbstractService";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import bacSettings from "../authz/bacSettings.js";
 import {
     NameAndOptionalUID,
@@ -363,6 +363,7 @@ async function read (
     const acdfTuples: ACDFTuple[] = (relevantACIItems ?? [])
         .flatMap((aci) => getACDFTuplesFromACIItem(aci));
     const isMemberOfGroup = getIsGroupMember(ctx, NAMING_MATCHER);
+    const namingRuleMatcher = getNamingRuleMatcherGetter(ctx);
     const user = requestor
         ? new NameAndOptionalUID(
             requestor,
@@ -378,7 +379,7 @@ async function read (
             ?? UNTRUSTED_REQ_AUTH_LEVEL,
         targetDN,
         isMemberOfGroup,
-        NAMING_MATCHER,
+        namingRuleMatcher,
     );
     const objectClasses: OBJECT_IDENTIFIER[] = Array.from(target.dse.objectClass).map(ObjectIdentifier.fromString);
     const getPermittedToDoXToY = (y: ProtectedItem): (permissions: number[]) => boolean =>

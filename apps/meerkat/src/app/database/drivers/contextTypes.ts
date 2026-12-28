@@ -24,7 +24,7 @@ import {
     ContextInformation,
 } from "@wildboar/x500/SchemaAdministration";
 import type { ContextDescriptionCreateInput } from "../../generated/models/ContextDescription.js";
-import { compareElements } from "@wildboar/x500";
+import { matchContextByEncoding } from "../../matching/context/matchContextByEncoding.js";
 
 const SUBSCHEMA: string = subschema["&id"].toString();
 
@@ -210,7 +210,7 @@ const addValue: SpecialAttributeDatabaseEditor = async (
                 assertionSyntax: decoded.information.assertionSyntax
                     ? directoryStringToString(decoded.information.assertionSyntax)
                     : undefined,
-                matcher: compareElements,
+                matcher: matchContextByEncoding,
             };
             ctx.contextTypes.set(OID, info);
             let longestName: number = 0;

@@ -19,7 +19,7 @@ import {
     _decode_DistinguishedName,
     _encode_DistinguishedName,
 } from "@wildboar/x500/InformationFramework";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 import getNamingMatcherGetter from "../../x500/getNamingMatcherGetter.js";
 import rdnToJson from "../../x500/rdnToJson.js";
 import { DbNull } from "../../generated/internal/prismaNamespace.js";
@@ -102,7 +102,7 @@ const hasValue: SpecialAttributeValueDetector = async (
         dn,
         vertex.dse.modifiersName.rdnSequence,
         getNamingMatcherGetter(ctx),
-    );
+    ) === true;
 };
 
 export

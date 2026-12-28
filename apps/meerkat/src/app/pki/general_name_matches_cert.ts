@@ -2,7 +2,8 @@ import { Context } from "../types/index.js";
 import { Certificate } from "@wildboar/pki-stub";
 import { GeneralName } from "@wildboar/x500/CertificateExtensions";
 import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
-import { compareGeneralName, compareName } from "@wildboar/x500";
+import { compareGeneralName } from "@wildboar/gn";
+import { compareName } from "@wildboar/dn";
 import { DERElement } from "@wildboar/asn1";
 import { subjectAltName } from "@wildboar/x500/CertificateExtensions";
 

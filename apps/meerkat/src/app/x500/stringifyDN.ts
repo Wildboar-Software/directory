@@ -1,11 +1,6 @@
-import { Buffer } from "node:buffer";
 import type { Context } from "../types/index.js";
-import type { ASN1Element, OBJECT_IDENTIFIER } from "@wildboar/asn1";
-import { stringifyRDNSequence as stringifyLDAPDN } from "@wildboar/ldap";
-import type {
-    DistinguishedName,
-} from "@wildboar/x500/InformationFramework";
-import { getLDAPSyntax } from "../x500/getLDAPSyntax.js";
+import { rdnSequenceToString, type DistinguishedName } from "@wildboar/dn";
+import getLDAPATAVStringifier from "../ldap/getLDAPATAVStringifier.js";
 
 /**
  * @summary Convert a distinguished name to a string
@@ -31,26 +26,7 @@ function stringifyDN (
     ctx: Context,
     dn: DistinguishedName,
 ): string {
-    return stringifyLDAPDN(dn
-        .map((rdn) => rdn
-            .map((atav) => [ atav.type_, atav.value ])),
-        (syntax: OBJECT_IDENTIFIER) => {
-            const attrSpec = ctx.attributeTypes.get(syntax.toString());
-            if (!attrSpec) {
-                return undefined;
-            }
-            const ldapSyntax = getLDAPSyntax(ctx, attrSpec.id);
-            if (!ldapSyntax?.encoder) {
-                return undefined;
-            }
-            const encoder = ldapSyntax.encoder;
-            return (value: ASN1Element): string => Buffer.from(encoder(value)).toString("utf-8");
-        },
-        (type: OBJECT_IDENTIFIER) => {
-            const attrSpec = ctx.attributeTypes.get(type.toString());
-            return attrSpec?.ldapNames?.[0];
-        },
-    );
+    return rdnSequenceToString(dn, getLDAPATAVStringifier(ctx));
 }
 
 export default stringifyDN;

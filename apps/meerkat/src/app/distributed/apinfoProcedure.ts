@@ -70,7 +70,8 @@ import { addMilliseconds, differenceInMilliseconds } from "date-fns";
 import { upsertCrossReferences } from "../dit/upsertCrossReferences.js";
 import { map } from "@tyler/duckhawk";
 import isPrefix from "../x500/isPrefix.js";
-import { compareDistinguishedName, getDateFromTime } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
+import { getDateFromTime } from "@wildboar/x500";
 import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
 import { signChainedResult } from "../pki/signChainedResult.js";
 import deleteEntry from "../database/deleteEntry.js";
@@ -329,7 +330,7 @@ async function apinfoProcedure (
             ap.ae_title.rdnSequence,
             ctx.dsa.accessPoint.ae_title.rdnSequence,
             namingMatcher,
-        );
+        ) === true;
         const ignoreLoopCheck: boolean = (isInStatefulSet && nextHopIsMe);
         if (!ignoreLoopCheck && isLoopDetected(ctx, tenativeTrace)) {
             throw new errors.ServiceError(

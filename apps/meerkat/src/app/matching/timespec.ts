@@ -1,5 +1,4 @@
-import type { ASN1Element } from "@wildboar/asn1";
-import type { EqualityMatcher } from "@wildboar/x500";
+import { createEqualityMatcher } from "@wildboar/x500";
 import {
     _decode_TimeSpecification,
     TimeSpecification,
@@ -11,31 +10,27 @@ import {
  * assertions.
  */
 export
-const timeSpecificationMatch: EqualityMatcher = (
-    a: ASN1Element,
-    b: ASN1Element,
-): boolean => {
-    const tsa = _decode_TimeSpecification(a);
-    const tsb = _decode_TimeSpecification(b);
-    const ntta = tsa.notThisTime
-        ?? TimeSpecification._default_value_for_notThisTime;
-    const nttb = tsb.notThisTime
-        ?? TimeSpecification._default_value_for_notThisTime;
-    if (ntta != nttb || tsa.timeZone !== tsb.timeZone) {
-        return false;
-    }
-    if ("absolute" in tsa.time && "absolute" in tsb.time) {
-        const absa = tsa.time.absolute;
-        const absb = tsb.time.absolute;
-        return (
-            (absa.startTime?.valueOf() === absb.startTime?.valueOf())
-            || (absa.endTime?.valueOf() === absb.endTime?.valueOf())
-        );
-    } else if ("periodic" in tsa.time && "periodic" in tsb.time) {
-        return false; // Way too complicated to compare. Not doing this.
-    } else {
-        return false; // Unrecognized syntax: assume no match.
-    }
-}
+const timeSpecificationMatch = createEqualityMatcher(
+    _decode_TimeSpecification,
+    (tsa, value) => {
+        const tsb = _decode_TimeSpecification(value);
+        const ntta = tsa.notThisTime
+            ?? TimeSpecification._default_value_for_notThisTime;
+        const nttb = tsb.notThisTime
+            ?? TimeSpecification._default_value_for_notThisTime;
+        if (ntta != nttb || tsa.timeZone !== tsb.timeZone) {
+            return false;
+        }
+        if ("absolute" in tsa.time && "absolute" in tsb.time) {
+            const absa = tsa.time.absolute;
+            const absb = tsb.time.absolute;
+            return (
+                (absa.startTime?.valueOf() === absb.startTime?.valueOf())
+                || (absa.endTime?.valueOf() === absb.endTime?.valueOf())
+            );
+        }
+        return false; // Periodic or unrecognized syntax.
+    },
+);
 
 export default timeSpecificationMatch;

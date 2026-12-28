@@ -19,9 +19,9 @@ import {
 import { VCP_RETURN_OK, verifySignature } from "../pki/verifyCertPath.js";
 import { verifyAnyCertPath } from "../pki/verifyAnyCertPath.js";
 import {
+    _decode_AlgorithmIdentifier,
+    _decode_Certificate,
     CertificationPath,
-} from "@wildboar/x500/AuthenticationFramework";
-import {
     CertificatePair,
 } from "@wildboar/x500/AuthenticationFramework";
 import { strict as assert } from "node:assert";
@@ -111,10 +111,15 @@ async function verifyOCSPResponse (
         return VOR_RETURN_OK;
     }
     const signedBytes = _encode_ResponseData(basicRes.tbsResponseData, DER).toBytes();
+    // OCSP 2 and Meerkat can resolve different PKI-stub versions. The OCSP
+    // decoder has checked the sequence and its explicit [0] certificate list;
+    // decode these fields from the original response with Meerkat's codecs.
+    const [, algorithmElement, , certificatesElement] = resEl.sequence;
+    const certificates = certificatesElement.inner.sequence.map(_decode_Certificate);
     const certPath: CertificationPath = new CertificationPath(
-        basicRes.certs[0],
-        (basicRes.certs.length > 1)
-            ? basicRes.certs.slice(1)
+        certificates[0],
+        (certificates.length > 1)
+            ? certificates.slice(1)
                 .map((cert) => new CertificatePair(
                     cert,
                     undefined,
@@ -123,7 +128,7 @@ async function verifyOCSPResponse (
     );
     const signatureIsValid: boolean | undefined = verifySignature(
         signedBytes,
-        basicRes.signatureAlgorithm,
+        _decode_AlgorithmIdentifier(algorithmElement),
         packBits(basicRes.signature),
         certPath.userCertificate.toBeSigned.subjectPublicKeyInfo,
     );

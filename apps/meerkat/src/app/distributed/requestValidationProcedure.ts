@@ -88,7 +88,8 @@ import DSPAssociation from "../dsp/DSPConnection.js";
 import {
     _decode_AlgorithmIdentifier,
 } from "@wildboar/pki-stub";
-import { compareDistinguishedName, getDateFromTime, isModificationOperation } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
+import { getDateFromTime, isModificationOperation } from "@wildboar/x500";
 import {
     CommonArguments,
     _decode_CommonArguments,

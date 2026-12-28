@@ -12,7 +12,7 @@ import {
 import {
     compareElements,
     groupByOID,
-    type EqualityMatcher,
+    createEqualityMatcher,
 } from "@wildboar/x500";
 import { ASN1Element } from "@wildboar/asn1";
 import { AttributeTypeAndValue, type AttributeType } from "@wildboar/x500/InformationFramework";
@@ -209,7 +209,7 @@ describe("applyMappingsToAttributes", () => {
 
         // This indexer should fail
         const indexer = (_: AttributeType, v: ASN1Element) => v.external.toString();
-        const getEqualityMatcher = () => compareElements;
+        const getEqualityMatcher = () => createEqualityMatcher((el) => el, compareElements);
         const obj = { indexer } as const;
         const spiedIndexer = vi.spyOn(obj, "indexer");
         // We need multiple value mappings for the same mapped attribute type to
@@ -302,7 +302,7 @@ describe("applyMappingsToAttributes", () => {
         ];
         const attributesMap = groupByOID(attributes, (a) => a.type_);
         const indexer = (_: AttributeType, v: ASN1Element) => v.printableString;
-        const getEqualityMatcher = () => (a: ASN1Element, v: ASN1Element) => a.printableString === v.printableString;
+        const getEqualityMatcher = () => createEqualityMatcher((el) => el.printableString, (a, v) => a === v.printableString);
 
         const remoteToLocalResult = applyMappingsToAttributes(
             attributesMap,
@@ -351,7 +351,7 @@ describe("applyMappingsToAttributes", () => {
         ];
         const attributesMap = groupByOID(attributes, (a) => a.type_);
         const indexer = (_: AttributeType, v: ASN1Element) => v.printableString;
-        const getEqualityMatcher = () => (a: ASN1Element, v: ASN1Element) => a.printableString === v.printableString;
+        const getEqualityMatcher = () => createEqualityMatcher((el) => el.printableString, (a, v) => a === v.printableString);
         const valueMappings: AttributeMappings = [
             {
                 typeValueMappings: new AttributeMappings_Item_typeValueMappings(
@@ -438,7 +438,7 @@ describe("applyMappingsToAttributes", () => {
         ];
         const attributesMap = groupByOID(attributes, (a) => a.type_);
         const indexer = (_: AttributeType, v: ASN1Element) => v.printableString;
-        const getEqualityMatcher = () => (a: ASN1Element, v: ASN1Element) => a.printableString === v.printableString;
+        const getEqualityMatcher = () => createEqualityMatcher((el) => el.printableString, (a, v) => a === v.printableString);
         const valueMappings: AttributeMappings = [
             {
                 typeValueMappings: new AttributeMappings_Item_typeValueMappings(

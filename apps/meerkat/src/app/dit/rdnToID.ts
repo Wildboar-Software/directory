@@ -42,6 +42,7 @@ async function rdnToID (
         }
         atav_strs.push([ atav.type_, normalized_value ]);
     }
+    // FIXME: Persisted normalization keys can disagree with the naming matcher.
     const exactMatch = await ctx.db.entry.findFirst({
         where: use_normalized_rdn_search
             ? {

@@ -42,7 +42,8 @@ import {
     type OBJECT_IDENTIFIER,
     TRUE_BIT,
 } from "@wildboar/asn1";
-import { compareName, EqualityMatcher, getOptionallyProtectedValue } from "@wildboar/x500";
+import { compareName, type GetDistinguishedValueMatcher } from "@wildboar/dn";
+import { EqualityMatcher, getOptionallyProtectedValue } from "@wildboar/x500";
 import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
 import { stringifyDN } from "../x500/stringifyDN.js";
 import util from "node:util";
@@ -77,7 +78,7 @@ function matchUndecodedCert(
     issuerNames: GeneralName[] | undefined,
     serialNumber: CertificateSerialNumber | undefined,
     keyIdentifier: SubjectKeyIdentifier | undefined,
-    namingMatcher: (attributeType: OBJECT_IDENTIFIER) => EqualityMatcher | undefined,
+    namingMatcher: GetDistinguishedValueMatcher,
 ): boolean {
     try {
         const issuerDirectoryNames = issuerNames

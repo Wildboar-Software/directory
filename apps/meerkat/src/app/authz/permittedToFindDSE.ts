@@ -16,7 +16,7 @@ import bacSettings from "./bacSettings.js";
 import type {
     DistinguishedName,
 } from "@wildboar/x500/InformationFramework";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import getDistinguishedName from "../x500/getDistinguishedName.js";
 import getACIItems from "./getACIItems.js";
 import getRelevantSubentries from "../dit/getRelevantSubentries.js";
@@ -76,6 +76,7 @@ async function permittedToFindDSE (
     const admPoints: Vertex[] = [];
     const NAMING_MATCHER = getNamingMatcherGetter(ctx);
     const isMemberOfGroup = getIsGroupMember(ctx, NAMING_MATCHER);
+    const namingRuleMatcher = getNamingRuleMatcherGetter(ctx);
     let accessControlScheme: OBJECT_IDENTIFIER | undefined;
     let authorizedToDiscloseOnError: boolean = false;
     const subentriesCache: Map<number, Vertex[]> = new Map();
@@ -132,7 +133,7 @@ async function permittedToFindDSE (
                 authLevel,
                 childDN,
                 isMemberOfGroup,
-                NAMING_MATCHER,
+                namingRuleMatcher,
             );
             /**
              * We ignore entries for which browse and returnDN permissions

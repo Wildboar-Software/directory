@@ -26,8 +26,9 @@ import {
     ASN1TagClass,
     ASN1UniversalType,
 } from "@wildboar/asn1";
-import { compareDistinguishedName, gnWithinGeneralSubtree } from "@wildboar/x500";
-import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
+import { gnWithinGeneralSubtree } from "@wildboar/x500";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import { DER, _decodeSequence } from "@wildboar/asn1/functional";
 import { getDateFromTime } from "@wildboar/x500";
 import { createVerify, createPublicKey, KeyObject } from "node:crypto";
@@ -71,7 +72,7 @@ import {
 } from "@wildboar/x500/CertificateExtensions";
 import groupByOID from "../utils/groupByOID.js";
 import { strict as assert } from "node:assert";
-import { generalNameToString } from "@wildboar/x500";
+import { generalNameToString } from "@wildboar/gn";
 import type {
     TrustAnchorList,
 } from "@wildboar/tal";
@@ -1433,7 +1434,7 @@ async function verifyBasicPublicKeyCertificateChecks (
         subjectCert.toBeSigned.subject.rdnSequence,
         namingMatcher,
     );
-    const selfIssuedIntermediate: boolean = (selfIssued && intermediate);
+    const selfIssuedIntermediate = selfIssued === true && intermediate;
     if (state.valid_policy_tree) {
         state.valid_policy_tree.levels.push({
             cert: subjectCert,
@@ -1733,6 +1734,7 @@ async function verifyBasicPublicKeyCertificateChecks (
 
     // Step 12.5.1.g
     if (!selfIssuedIntermediate) {
+        const getNamingRule = getNamingRuleMatcherGetter(ctx);
         // Step 12.5.1.g
         const namesToValidate: GeneralName[] = [
             {
@@ -1743,12 +1745,12 @@ async function verifyBasicPublicKeyCertificateChecks (
 
         for (const name of namesToValidate) {
             const permittedBySubtrees: boolean = state.permitted_subtrees
-                .some((subtree) => gnWithinGeneralSubtree(name, subtree, namingMatcher));
+                .some((subtree) => gnWithinGeneralSubtree(name, subtree, getNamingRule) === true);
             if (state.permitted_subtrees.length && !permittedBySubtrees) {
                 return VCP_RETURN_NAME_NOT_PERMITTED; // Not permitted name.
             }
             const excludedBySubtree: boolean = state.excluded_subtrees
-                .some((subtree) => gnWithinGeneralSubtree(name, subtree, namingMatcher));
+                .some((subtree) => gnWithinGeneralSubtree(name, subtree, getNamingRule) !== false);
             if (excludedBySubtree) {
                 return VCP_RETURN_NAME_EXCLUDED; // Explicitly excluded name.
             }
@@ -2009,7 +2011,7 @@ function processExplicitPolicyIndicator (
         namingMatcher,
     );
     const intermediate: boolean = ((subjectIndex > 0) && (subjectIndex < (state.certPath.length - 1)));
-    const selfIssuedIntermediate: boolean = (selfIssued && intermediate);
+    const selfIssuedIntermediate = selfIssued === true && intermediate;
     const previousSkipCertsValue = state.pending_constraints.explicit_policy.skipCertificates;
     // Section 12.5.3.1
     if (

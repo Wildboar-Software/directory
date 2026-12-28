@@ -1,4 +1,4 @@
-import { directoryStringToString, prepString, type EqualityMatcher } from "@wildboar/x500";
+import { createEqualityMatcher, directoryStringToString, prepString } from "@wildboar/x500";
 import type { ASN1Element } from "@wildboar/asn1";
 import {
     _decode_SubstringAssertion,
@@ -196,18 +196,16 @@ function matchWordPermutable(
  * deleted from the front until the `initial` assertion matches, which defeats
  * the point of the `initial` assertion.
  * 
- * @param assertion - The encoded assertion of the match.
+ * @param a - The decoded assertion of the match.
  * @param value - The encoded value to match.
  * @returns {Boolean} Whether the value matches the assertion.
  * 
  * @function
  */
-export
-const matcher: EqualityMatcher = (
-    assertion: ASN1Element,
+function matchGeneralWord (
+    a: SubstringAssertion,
     value: ASN1Element,
-): boolean => {
-    const a: SubstringAssertion = _decode_SubstringAssertion(assertion);
+): boolean {
     const vuds: UnboundedDirectoryString = _decode_UnboundedDirectoryString(value);
     const v: string = directoryStringToString(vuds);
     
@@ -529,6 +527,8 @@ const matcher: EqualityMatcher = (
     /* If we do not tolerate deletions, every word in the string must have
     been matched up to an asserted word. */
     return (usedDeletion || (valueRemaining.length === 0));
-};
+}
+
+export const matcher = createEqualityMatcher(_decode_SubstringAssertion, matchGeneralWord, undefined, true);
 
 export default matcher;

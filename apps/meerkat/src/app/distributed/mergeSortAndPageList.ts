@@ -195,10 +195,10 @@ function compareSubordinates (
     if (!sortKey) {
         return A_AND_B_EQUAL;
     }
-    const matcher = sortKey.orderingRule
+    const sorter = (sortKey.orderingRule
         ? ctx.orderingMatchingRules.get(sortKey.orderingRule.toString())?.matcher
-        : getOrderingMatcherGetter(ctx)(sortKey.type_);
-    if (!matcher) {
+        : getOrderingMatcherGetter(ctx)(sortKey.type_))?.sorter;
+    if (!sorter) {
         /**
          * In X.500 directories, supporting sorting is entirely optional. There
          * is not even an error / problem defined to indicate that the ordering
@@ -214,7 +214,7 @@ function compareSubordinates (
     }
     if (aValue && bValue) {
         try {
-            const result: number = matcher(aValue, bValue) * (reverse ? -1 : 1);
+            const result = (sorter(aValue, bValue) ?? A_AND_B_EQUAL) * (reverse ? -1 : 1);
             if (result !== 0) {
                 return result;
             }

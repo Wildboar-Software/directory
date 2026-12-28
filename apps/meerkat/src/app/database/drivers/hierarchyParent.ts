@@ -14,7 +14,7 @@ import {
 } from "../../types/index.js";
 import { DER } from "@wildboar/asn1/functional";
 import rdnToJson from "../../x500/rdnToJson.js";
-import { compareDistinguishedName } from "@wildboar/x500";
+import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
 import getNamingMatcherGetter from "../../x500/getNamingMatcherGetter.js";
 import {
     UpdateErrorData,
@@ -261,7 +261,7 @@ const removeValue: SpecialAttributeDatabaseEditor = async (
         vertex.dse.hierarchy.parent,
         hierarchyParent.decoderFor["&Type"]!(value.value),
         getNamingMatcherGetter(ctx),
-    );
+    ) === true;
     if (!matches) {
         return;
     }
@@ -388,7 +388,7 @@ const hasValue: SpecialAttributeValueDetector = async (
         vertex.dse.hierarchy.parent,
         hierarchyParent.decoderFor["&Type"]!(value.value),
         getNamingMatcherGetter(ctx),
-    );
+    ) === true;
 };
 
 export

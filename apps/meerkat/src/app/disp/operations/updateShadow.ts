@@ -27,13 +27,8 @@ import {
     ASN1UniversalType,
     ASN1Element,
 } from "@wildboar/asn1";
-import {
-    compareDistinguishedName,
-    dnWithinSubtreeSpecification,
-    getOptionallyProtectedValue,
-    getRDN,
-    objectClassesWithinRefinement,
-} from "@wildboar/x500";
+import { asDITDescending, compareRDNSequence as compareDistinguishedName, getRDNFromDITDescending } from "@wildboar/dn";
+import { dnWithinSubtreeSpecification, getOptionallyProtectedValue, objectClassesWithinRefinement } from "@wildboar/x500";
 import {
     id_op_binding_shadow,
 } from "@wildboar/x500/DirectoryOperationalBindingTypes";
@@ -93,7 +88,7 @@ import {
     objectClass,
 } from "@wildboar/x500/InformationFramework";
 import { clearance } from "@wildboar/x500/EnhancedSecurity";
-import getNamingMatcherGetter from "../../x500/getNamingMatcherGetter.js";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../../x500/getNamingMatcherGetter.js";
 import readSubordinates from "../../dit/readSubordinates.js";
 import { Refinement } from "@wildboar/x500/InformationFramework";
 import { OperationalBindingInitiator } from "../../generated/client.js";
@@ -705,7 +700,7 @@ async function applyTotalRefresh (
     else if (refresh.sDSE) { // The subordinate exists already, and we have sDSE content defined, wipe it out and replace it.
         // This alone results in support for overlapping shadowed areas.
         const objectClasses = Array.from(vertex.dse.objectClass).map(ObjectIdentifier.fromString);
-        const selectedByRefinement: boolean = !refinement || objectClassesWithinRefinement(objectClasses, refinement);
+        const selectedByRefinement = !refinement || objectClassesWithinRefinement(objectClasses, refinement) === true;
         if (selectedByRefinement && !vertex.dse.root) { // No modifications to root!
             const shadowingStartsAtRoot: boolean = ((cp_length + base.length) === 0);
             const creatingTopLevelDSE: boolean = depth === 1;
@@ -1096,7 +1091,7 @@ async function applyContentChange (
         const newDN = ("newRDN" in change.rename)
             ? [ ...cp, ...localName.slice(0, -1), change.rename.newRDN ]
             : change.rename.newDN;
-        const newRDN = getRDN(newDN);
+        const newRDN = getRDNFromDITDescending(asDITDescending(newDN));
         if (!newRDN || (newRDN.length === 0)) {
             throw new ShadowError(
                 ctx.i18n.t("err:shadow_rename_invalid_dn"),
@@ -1120,8 +1115,7 @@ async function applyContentChange (
         }
         const objectClasses = Array.from(vertex.dse.objectClass).map(ObjectIdentifier.fromString);
         const subtree = agreement.shadowSubject.area.replicationArea;
-        const namingMatcher = getNamingMatcherGetter(ctx);
-        if (!dnWithinSubtreeSpecification(newDN, objectClasses, subtree, cp, namingMatcher)) {
+        if (!dnWithinSubtreeSpecification(asDITDescending(newDN), objectClasses, subtree, asDITDescending(cp), getNamingRuleMatcherGetter(ctx))) {
             // If the entry falls out of the shadowed subtree, just delete it.
             if (vertex.dse.shadow || vertex.dse.glue) {
                 await deleteEntry(ctx, vertex);
@@ -1432,7 +1426,7 @@ async function applyIncrementalRefreshStep (
                     .flatMap((attr) => attr.values)
                     .map((v) => _decodeObjectIdentifier(v));
                 const withinRefinement: boolean = refinement
-                    ? objectClassesWithinRefinement(object_classes, refinement)
+                    ? objectClassesWithinRefinement(object_classes, refinement) === true
                     : true;
                 if (withinRefinement) {
                     const shadowingStartsAtRoot: boolean = ((cp_length + base.length) === 0);
