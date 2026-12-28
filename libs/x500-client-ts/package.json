@@ -12,6 +12,11 @@
             "types": "./src/index.d.ts",
             "import": "./src/index.js",
             "default": "./src/index.js"
+        },
+        "./ldap-subtree": {
+            "types": "./src/lib/parseLDAPSubtreeSpecification.d.ts",
+            "import": "./src/lib/parseLDAPSubtreeSpecification.js",
+            "default": "./src/lib/parseLDAPSubtreeSpecification.js"
         }
     },
     "files": [

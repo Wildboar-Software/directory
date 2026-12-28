@@ -53,7 +53,7 @@ import {
 import {
     NameAndOptionalUID,
 } from "@wildboar/x500/SelectedAttributeTypes";
-import { parseLDAPSubtreeSpecification } from "@wildboar/x500-client-ts";
+import { parseLDAPSubtreeSpecification } from "@wildboar/x500-client-ts/ldap-subtree";
 import {
     MaxValueCount,
 } from "@wildboar/x500/BasicAccessControl";

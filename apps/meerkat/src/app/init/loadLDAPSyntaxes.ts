@@ -1,7 +1,7 @@
 import type { Context } from "../types/index.js";
 import type { ASN1Element } from "@wildboar/asn1";
 import { DER } from "@wildboar/asn1/functional";
-import { parseLDAPSubtreeSpecification } from "@wildboar/x500-client-ts";
+import { parseLDAPSubtreeSpecification } from "@wildboar/x500-client-ts/ldap-subtree";
 import ldapSyntaxFromInformationObject from "./ldapSyntaxFromInformationObject.js";
 import { attributeTypeDescription } from "@wildboar/x500/SelectedAttributeTypes";
 import { bitString } from "@wildboar/x500/SelectedAttributeTypes";

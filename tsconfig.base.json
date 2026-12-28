@@ -30,6 +30,7 @@
             "@wildboar/x500-auth": ["./libs/x500-auth-ts/src/index.ts"],
             "@wildboar/x500-cli-config": ["./libs/x500-cli-config/src/index.ts"],
             "@wildboar/x500-client-ts": ["./libs/x500-client-ts/src/index.ts"],
+            "@wildboar/x500-client-ts/ldap-subtree": ["./libs/x500-client-ts/src/lib/parseLDAPSubtreeSpecification.ts"],
             "x500-functional-tests": [
                 "./libs/x500-functional-tests/src/index.ts"
             ]
