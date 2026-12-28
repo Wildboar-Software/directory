@@ -57,6 +57,7 @@ import {
 import { type ContextMatcher } from "@wildboar/x500";
 import getDistinguishedName from "../x500/getDistinguishedName.js";
 import { evaluateFilter, type EvaluateFilterSettings } from "@wildboar/x500";
+import getFilterMatchFlags from "../x500/getFilterMatchFlags.js";
 import { CannotPerformExactly } from "@wildboar/x500";
 import { EntryInformation } from "@wildboar/x500/DirectoryAbstractService";
 import {
@@ -2094,6 +2095,7 @@ async function search_i_ex (
         getOrderingMatcher: getOrderingMatcherGetter(ctx, searchState.matching_rule_substitutions),
         getSubstringsMatcher: getSubstringsMatcherGetter(ctx, searchState.matching_rule_substitutions),
         getApproximateMatcher: getApproxMatcherGetter(ctx),
+        matchFlags: getFilterMatchFlags(ctx),
         getContextMatcher: (contextType: OBJECT_IDENTIFIER): ContextMatcher | undefined => {
             return ctx.contextTypes.get(contextType.toString())?.matcher;
         },
