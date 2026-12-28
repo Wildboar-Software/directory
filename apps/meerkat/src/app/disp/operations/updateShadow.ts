@@ -105,7 +105,6 @@ import valuesFromAttribute from "../../x500/valuesFromAttribute.js";
 import removeValues from "../../database/entry/removeValues.js";
 import readValuesOfType from "../../utils/readValuesOfType.js";
 import { isAcceptableTypeForAlterValues } from "../../distributed/modifyEntry.js";
-import subtreeIntersection from "../../x500/subtreeIntersection.js";
 import { updateShadowConsumer } from "../createShadowUpdate.js";
 import {
     ShadowProblem_unwillingToPerform,
@@ -2146,11 +2145,16 @@ async function updateShadow (
         }
         const agreement1 = agreement;
         const agreement2 = _decode_ShadowingAgreementInfo(el);
-        const cp_dn_1 = cp_dn;
-        const cp_dn_2 = agreement2.shadowSubject.area.contextPrefix;
+        const cp_dn_1 = asDITDescending(cp_dn);
+        const cp_dn_2 = asDITDescending(agreement2.shadowSubject.area.contextPrefix);
         const subtree1 = agreement1.shadowSubject.area.replicationArea;
         const subtree2 = agreement2.shadowSubject.area.replicationArea;
-        const intersection = subtreeIntersection(ctx, subtree1, subtree2, cp_dn_1, cp_dn_2);
+        const intersection = subtree1.intersection(
+            subtree2,
+            getNamingRuleMatcherGetter(ctx),
+            cp_dn_1,
+            cp_dn_2,
+        );
         if (!intersection) {
             continue; // There is no overlap in the subtree specifications. Check the next SOB for overlap.
         }
