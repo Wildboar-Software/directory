@@ -60,7 +60,8 @@ import {
 import { BERElement, ObjectIdentifier, TRUE_BIT } from "@wildboar/asn1";
 import getDistinguishedName from "../x500/getDistinguishedName.js";
 import { asDITDescending, dnWithinSubtreeSpecification } from "@wildboar/x500";
-import { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
+import { dnStartsWith } from "@wildboar/dn";
 import {
     UnitOfReplication,
 } from "@wildboar/x500/DirectoryShadowAbstractService";
@@ -84,7 +85,6 @@ import {
 import {
     DistinguishedName,
 } from "@wildboar/x500/InformationFramework";
-import isPrefix from "../x500/isPrefix.js";
 import { ALL_USER_ATTRIBUTES_KEY } from "../constants.js";
 import {
     FamilyReturn_memberSelect_contributingEntriesOnly,
@@ -184,7 +184,8 @@ function subtreeWithinSpecification (
     if (subtree.maximum) {
         return false;
     }
-    if (!isPrefix(ctx, prefix, dn)) {
+    const namingMatcher = getNamingMatcherGetter(ctx);
+    if (dnStartsWith(asDITDescending(dn), asDITDescending(prefix), namingMatcher) !== true) {
         return false;
     }
     const local_name = dn.slice(prefix.length);
@@ -192,20 +193,20 @@ function subtreeWithinSpecification (
     if (subtree.minimum && relative_local_name.length < subtree.minimum) {
         return false;
     }
-    if (subtree.base?.length && !isPrefix(ctx, subtree.base, local_name)) {
+    if (subtree.base?.length && dnStartsWith(asDITDescending(local_name), asDITDescending(subtree.base), namingMatcher) !== true) {
         return false;
     }
     for (const spex of subtree.specificExclusions ?? []) {
         if ("chopBefore" in spex) {
             const chop = spex.chopBefore;
-            if (isPrefix(ctx, chop, relative_local_name)) {
+            if (dnStartsWith(asDITDescending(relative_local_name), asDITDescending(chop), namingMatcher) === true) {
                 return false;
             }
         } else if ("chopAfter" in spex) {
             const chop = spex.chopAfter;
             if ( // Only applies if this entry is beyond the chop point.
                 (chop.length < relative_local_name.length)
-                && isPrefix(ctx, chop, relative_local_name)
+                && dnStartsWith(asDITDescending(relative_local_name), asDITDescending(chop), namingMatcher) === true
             ) {
                 return false;
             }

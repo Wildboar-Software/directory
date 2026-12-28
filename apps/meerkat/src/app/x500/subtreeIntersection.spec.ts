@@ -8,7 +8,6 @@ import {
 import {
     Refinement,
 } from "@wildboar/x500/InformationFramework";
-import isPrefix from "./isPrefix.js";
 import { Context } from "../types/index.js";
 import { getMockCtx } from "../testing.spec.js";
 import { subtreeIntersection } from "./subtreeIntersection.js";

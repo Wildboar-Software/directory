@@ -69,8 +69,7 @@ import generateUnusedInvokeID from "../net/generateUnusedInvokeID.js";
 import { addMilliseconds, differenceInMilliseconds } from "date-fns";
 import { upsertCrossReferences } from "../dit/upsertCrossReferences.js";
 import { map } from "@tyler/duckhawk";
-import isPrefix from "../x500/isPrefix.js";
-import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
+import { asDITDescending, compareRDNSequence as compareDistinguishedName, dnStartsWith } from "@wildboar/dn";
 import { getDateFromTime } from "@wildboar/x500";
 import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
 import { signChainedResult } from "../pki/signChainedResult.js";
@@ -136,10 +135,11 @@ function isAcceptableCrossReference (
     cref: ContinuationReference,
     xr: CrossReference,
 ): boolean {
+    const namingMatcher = getNamingMatcherGetter(ctx);
     return (
-        isPrefix(ctx, xr.contextPrefix, cref.targetObject.rdnSequence)
+        dnStartsWith(asDITDescending(cref.targetObject.rdnSequence), asDITDescending(xr.contextPrefix), namingMatcher) === true
         && !ctx.dsa.namingContexts
-            .some((nc) => (nc.length > 0) && isPrefix(ctx, xr.contextPrefix, nc))
+            .some((nc) => (nc.length > 0) && dnStartsWith(asDITDescending(nc), asDITDescending(xr.contextPrefix), namingMatcher) === true)
         && isAcceptableAccessPoint(xr.accessPoint)
     );
 }

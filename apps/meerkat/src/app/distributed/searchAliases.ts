@@ -1,7 +1,8 @@
 import type { Vertex, ClientAssociation } from "../types/index.js";
 import type { MeerkatContext } from "../ctx.js";
 import { BOOLEAN, TRUE } from "@wildboar/asn1";
-import isPrefix from "../x500/isPrefix.js";
+import { asDITDescending, dnStartsWith } from "@wildboar/dn";
+import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
 import {
     SearchArgument,
     SearchResultData,
@@ -84,18 +85,19 @@ async function searchAliases (
     assert(target.dse.alias?.aliasedEntryName);
     const aen = target.dse.alias?.aliasedEntryName;
     const data = getOptionallyProtectedValue(argument);
+    const namingMatcher = getNamingMatcherGetter(ctx);
     const subset = data.subset ?? SearchArgumentData._default_value_for_subset;
     if (subset === SearchArgumentData_subset_wholeSubtree) { // Same as !== baseObject or oneLevel
-        if (isPrefix(ctx, aen, data.baseObject.rdnSequence)) {
+        if (dnStartsWith(asDITDescending(data.baseObject.rdnSequence), asDITDescending(aen), namingMatcher) === true) {
             return;
         }
-        if (chaining.targetObject && isPrefix(ctx, aen, chaining.targetObject)) {
+        if (chaining.targetObject && dnStartsWith(asDITDescending(chaining.targetObject), asDITDescending(aen), namingMatcher) === true) {
             return;
         }
         const prefixFoundInTrace = chaining.traceInformation
             .some((ti) => (
                 ti.targetObject
-                && isPrefix(ctx, aen, ti.targetObject.rdnSequence)
+                && dnStartsWith(asDITDescending(ti.targetObject.rdnSequence), asDITDescending(aen), namingMatcher) === true
             ));
         if (prefixFoundInTrace) {
             return;
@@ -118,7 +120,7 @@ async function searchAliases (
         const serviceSpecAdminPoint = getServiceAdminPoint(target);
         if (serviceSpecAdminPoint) {
             const ssapDN = getDistinguishedName(serviceSpecAdminPoint);
-            if (!isPrefix(ctx, ssapDN, aen)) {
+            if (dnStartsWith(asDITDescending(aen), ssapDN, namingMatcher) !== true) {
                 return;
             }
         }

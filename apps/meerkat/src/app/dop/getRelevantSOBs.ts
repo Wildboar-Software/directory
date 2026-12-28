@@ -8,7 +8,7 @@ import {
 } from "@wildboar/x500/DirectoryShadowAbstractService";
 import { BERElement, OBJECT_IDENTIFIER, ObjectIdentifier } from "@wildboar/asn1";
 import getDistinguishedName from "../x500/getDistinguishedName.js";
-import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
+import { compareRDNSequence as compareDistinguishedName, dnStartsWith } from "@wildboar/dn";
 import { asDITDescending, dnWithinSubtreeSpecification, evaluateContextAssertion, groupByOID, objectClassesWithinRefinement } from "@wildboar/x500";
 import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import { UnitOfReplication } from "@wildboar/x500/DirectoryShadowAbstractService";
@@ -36,7 +36,6 @@ import getSDSEContent, { mandatoryReplicatedAttributeTypesSet } from "../disp/ge
 import { DistinguishedName } from "@wildboar/pki-stub";
 import readSubordinates from "../dit/readSubordinates.js";
 import { LocalName } from "@wildboar/x500/InformationFramework";
-import isPrefix from "../x500/isPrefix.js";
 import { nonSpecificKnowledge, specificKnowledge } from "@wildboar/x500/DSAOperationalAttributeTypes";
 import { child } from "@wildboar/x500/InformationFramework";
 
@@ -305,6 +304,7 @@ async function getShadowIncrementalSteps (
     });
     const ret: [ number, number, IncrementalStepRefresh, Vertex? ][] = [];
     const getNamingRule = getNamingRuleMatcherGetter(ctx);
+    const namingMatcher = getNamingMatcherGetter(ctx);
     for (const sob of sobs) {
         const el = new BERElement();
         if (el.fromBytes(sob.agreement_ber, true) !== (sob.agreement_ber).length) {
@@ -350,7 +350,7 @@ async function getShadowIncrementalSteps (
             if (
                 (subordinates || extKnowledge)
                 && (vertex.dse.subr || vertex.dse.nssr)
-                && isPrefix(ctx, cp_dn, oldDN)
+                && dnStartsWith(asDITDescending(oldDN), cp_dn, namingMatcher) === true
             ) {
                 if (extKnowledge) {
                     selectingOnlyExtKnowledge = true;

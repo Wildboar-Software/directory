@@ -59,7 +59,6 @@ import {
 import { id_ar_serviceSpecificArea } from "@wildboar/x500/InformationFramework";
 import { id_ar_autonomousArea } from "@wildboar/x500/InformationFramework";
 import getDistinguishedName from "../x500/getDistinguishedName.js";
-import isPrefix from "../x500/isPrefix.js";
 import {
     EntryInformationSelection,
     FamilyReturn,
@@ -73,7 +72,7 @@ import { DER } from "@wildboar/asn1/functional";
 import { family_information } from "@wildboar/x500/DirectoryAbstractService";
 import { FamilyEntries, FamilyEntry } from "@wildboar/x500/DirectoryAbstractService";
 import iterateOverSearchResults from "../x500/iterateOverSearchResults.js";
-import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
+import { asDITDescending, compareRDNSequence as compareDistinguishedName, dnStartsWith } from "@wildboar/dn";
 import { getOptionallyProtectedValue } from "@wildboar/x500";
 import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
 
@@ -476,7 +475,7 @@ async function hierarchySelectionProcedure (
          * us if the hierarchical sub-search crosses the lower bound of the
          * service admin area.
          */
-        if (serviceAdminPrefix && !isPrefix(ctx, serviceAdminPrefix, dn)) {
+        if (serviceAdminPrefix && dnStartsWith(asDITDescending(dn), asDITDescending(serviceAdminPrefix), getNamingMatcherGetter(ctx)) !== true) {
             continue;
         }
         const search_arg: SearchArgument = {
