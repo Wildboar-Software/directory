@@ -1,6 +1,8 @@
 import type { IndexableOID } from "../types/index.js";
+import type { DotDelimitedOidString } from "@wildboar/asn1";
 import type { ContextAssertion } from "@wildboar/x500/InformationFramework";
 import type { ContextCombination } from "@wildboar/x500/ServiceAdministration";
+import { checkContextCombination as checkContextCombinationV3 } from "@wildboar/x500";
 
 /**
  * @summary Validate context combinations
@@ -21,40 +23,14 @@ import type { ContextCombination } from "@wildboar/x500/ServiceAdministration";
  * @function
  */
 export
-    function checkContextCombination(
-        contexts: Map<IndexableOID, ContextAssertion>,
-        combo: ContextCombination,
-        violations: ContextCombination[]
-    ): void {
-    if ("context" in combo) {
-        if (!contexts.has(combo.context.toString())) {
-            violations.push(combo);
-        }
-    } else if ("and" in combo) {
-        for (const sub of combo.and) {
-            const subviolations: ContextCombination[] = [];
-            checkContextCombination(contexts, sub, subviolations);
-            if (subviolations.length !== 0) {
-                violations.push(combo);
-                return;
-            }
-        }
-    } else if ("or" in combo) {
-        for (const sub of combo.or) {
-            const subviolations: ContextCombination[] = [];
-            checkContextCombination(contexts, sub, subviolations);
-            if (subviolations.length === 0) {
-                return;
-            }
-        }
-        violations.push(combo);
-    } else if ("not" in combo) {
-        const subviolations: ContextCombination[] = [];
-        checkContextCombination(contexts, combo.not, subviolations);
-        if (subviolations.length === 0) {
-            violations.push(combo);
-        }
-    } else {
-        violations.push(combo);
-    }
+function checkContextCombination(
+    contexts: Map<IndexableOID, ContextAssertion>,
+    combo: ContextCombination,
+    violations: ContextCombination[],
+): void {
+    checkContextCombinationV3(
+        contexts as Map<DotDelimitedOidString, ContextAssertion>,
+        combo,
+        violations,
+    );
 }

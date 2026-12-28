@@ -77,15 +77,9 @@ describe("checkAttributeCombination", () => {
                 },
             ]
         };
-        // This combo is saying that the filter MUST have either of these attributes present in every subfilter.
-        // Since the filter is an OR, and each subfilter is on a different attribute, this will never match.
-        // 
-        // ITU-T Recommendation X.501 (2019), Section 16.10.3 says:
-        // 
-        // > This component may specify that certain attribute types shall
-        // > unconditionally be effectively present in the filter.
-        //
-        // So I interpret this behavior as being correct.
+        // The combination requires commonName or streetAddress. After converting
+        // the filter to DNF, each conjunction term asserts one of those types,
+        // so the combination is satisfied.
         const combo: AttributeCombination = {
             or: [
                 { attribute: commonName["&id"] },
@@ -93,7 +87,7 @@ describe("checkAttributeCombination", () => {
             ],
         };
         checkAttributeCombination(filter, combo, true, violations);
-        expect(violations).not.toHaveLength(0);
+        expect(violations).toHaveLength(0);
     });
 
     it("should not find any violations in an empty AND case", () => {
@@ -115,6 +109,6 @@ describe("checkAttributeCombination", () => {
             or: [],
         };
         checkAttributeCombination(filter, combo, true, violations);
-        expect(violations).not.toHaveLength(0);
+        expect(violations).toHaveLength(0);
     });
 });

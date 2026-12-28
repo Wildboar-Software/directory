@@ -1,5 +1,6 @@
 import type { OBJECT_IDENTIFIER } from "@wildboar/asn1";
 import type { AttributeType } from "@wildboar/x500/InformationFramework";
+import { checkOfMatchingUse } from "@wildboar/x500";
 
 export interface CheckMatchingUseReturn {
     problem?: OBJECT_IDENTIFIER,
@@ -25,8 +26,5 @@ export interface CheckMatchingUseReturn {
  * @function
  */
 export function check_of_matching_use(): CheckMatchingUseReturn {
-    // DEVIATION: this is not checked, because it is checked during the actual search operation.
-    return {
-        violatingAttributes: [],
-    };
+    return checkOfMatchingUse();
 }

@@ -1,7 +1,8 @@
 import type { IndexableOID } from "../types/index.js";
+import type { DotDelimitedOidString } from "@wildboar/asn1";
 import type { Filter } from "@wildboar/x500/DirectoryAbstractService";
-import type { OBJECT_IDENTIFIER } from "@wildboar/asn1";
 import type { FilterItem } from "@wildboar/x500/DirectoryAbstractService";
+import { getAttributeTypeNegationFromFilter as getAttributeTypeNegationFromFilterV3 } from "@wildboar/x500";
 
 /**
  * @summary Extract the attribute type from a filter and whether it was present in a non-negated filter item.
@@ -29,52 +30,16 @@ import type { FilterItem } from "@wildboar/x500/DirectoryAbstractService";
  * @function
  */
 export
-    function getAttributeTypeNegationFromFilterItem(
-        item: FilterItem,
-        non_negated: boolean,
-        ret: Map<IndexableOID, [boolean, boolean]>
-    ): void {
-    let type_oid: OBJECT_IDENTIFIER | undefined;
-    if ("equality" in item) {
-        type_oid = item.equality.type_;
-    }
-    else if ("substrings" in item) {
-        type_oid = item.substrings.type_;
-    }
-    else if ("greaterOrEqual" in item) {
-        type_oid = item.greaterOrEqual.type_;
-    }
-    else if ("lessOrEqual" in item) {
-        type_oid = item.lessOrEqual.type_;
-    }
-    else if ("present" in item) {
-        type_oid = item.present;
-    }
-    else if ("approximateMatch" in item) {
-        type_oid = item.approximateMatch.type_;
-    }
-    else if ("extensibleMatch" in item) {
-        type_oid = item.extensibleMatch.type_;
-    }
-    else if ("contextPresent" in item) {
-        type_oid = item.contextPresent.type_;
-    }
-    if (!type_oid) {
-        return;
-    }
-    const key = type_oid.toString();
-    const record = ret.get(key);
-    // These next two lines can only upgrade from undefined -> true or
-    // false -> true for a given type.
-    if (!record) {
-        ret.set(key, [non_negated, !non_negated]);
-        return;
-    }
-    const [current_non_negated, current_negated] = record;
-    ret.set(key, [
-        non_negated || current_non_negated,
-        !non_negated || current_negated,
-    ]);
+function getAttributeTypeNegationFromFilterItem(
+    item: FilterItem,
+    non_negated: boolean,
+    ret: Map<IndexableOID, [boolean, boolean]>,
+): void {
+    getAttributeTypeNegationFromFilterV3(
+        { item },
+        non_negated,
+        ret as Map<DotDelimitedOidString, [boolean, boolean]>,
+    );
 }
 
 /**
@@ -97,22 +62,14 @@ export
  * @see {@link getAttributeTypeNegationFromFilterItem} Which is called for individual filter items
  */
 export
-    function getAttributeTypeNegationFromFilter(
-        filter: Filter,
-        non_negated: boolean,
-        ret: Map<IndexableOID, [boolean, boolean]>
-    ): void {
-    if ("item" in filter) {
-        getAttributeTypeNegationFromFilterItem(filter.item, non_negated, ret);
-    } else if ("and" in filter) {
-        for (const sub of filter.and) {
-            getAttributeTypeNegationFromFilter(sub, non_negated, ret);
-        }
-    } else if ("or" in filter) {
-        for (const sub of filter.or) {
-            getAttributeTypeNegationFromFilter(sub, non_negated, ret);
-        }
-    } else if ("not" in filter) {
-        getAttributeTypeNegationFromFilter(filter.not, !non_negated, ret);
-    }
+function getAttributeTypeNegationFromFilter(
+    filter: Filter,
+    non_negated: boolean,
+    ret: Map<IndexableOID, [boolean, boolean]>,
+): void {
+    getAttributeTypeNegationFromFilterV3(
+        filter,
+        non_negated,
+        ret as Map<DotDelimitedOidString, [boolean, boolean]>,
+    );
 }
