@@ -7,6 +7,7 @@ import getOrderingMatcherGetter from "../x500/getOrderingMatcherGetter.js";
 import getSubstringsMatcherGetter from "../x500/getSubstringsMatcherGetter.js";
 import getApproxMatcherGetter from "../x500/getApproxMatcherGetter.js";
 import getAttributeSubtypes from "../x500/getAttributeSubtypes.js";
+import getFilterMatchFlags from "../x500/getFilterMatchFlags.js";
 
 /**
  * @summary A pre-assembled argument to bacACDF()
@@ -26,6 +27,7 @@ const bacSettings: EvaluateFilterSettings = {
     getOrderingMatcher: getOrderingMatcherGetter(ctx),
     getSubstringsMatcher: getSubstringsMatcherGetter(ctx),
     getApproximateMatcher: getApproxMatcherGetter(ctx),
+    matchFlags: getFilterMatchFlags(ctx),
     getContextMatcher: (contextType: OBJECT_IDENTIFIER): ContextMatcher | undefined => {
         return ctx.contextTypes.get(contextType.toString())?.matcher;
     },
