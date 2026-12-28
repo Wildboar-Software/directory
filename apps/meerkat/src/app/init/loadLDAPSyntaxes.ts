@@ -1,6 +1,4 @@
 import type { Context } from "../types/index.js";
-import type { ASN1Element } from "@wildboar/asn1";
-import { DER } from "@wildboar/asn1/functional";
 import ldapSyntaxFromInformationObject from "./ldapSyntaxFromInformationObject.js";
 import { attributeTypeDescription } from "@wildboar/x500/SelectedAttributeTypes";
 import { bitString } from "@wildboar/x500/SelectedAttributeTypes";
@@ -47,13 +45,6 @@ import { intEmailString } from "@wildboar/x500/SelectedAttributeTypes";
 import { jidString } from "@wildboar/x500/SelectedAttributeTypes";
 import { syntaxDecoders as decoders } from "@wildboar/ldap";
 import { syntaxEncoders as encoders } from "@wildboar/ldap";
-import decodeLDAPDN from "../ldap/decodeLDAPDN.js";
-import encodeLDAPDN from "../ldap/encodeLDAPDN.js";
-import {
-    DistinguishedName,
-    _decode_DistinguishedName,
-    _encode_DistinguishedName,
-} from "@wildboar/x500/InformationFramework";
 import * as localEncoders from "../ldap/syntaxEncoders.js";
 import * as localDecoders from "../ldap/syntaxDecoders.js";
 
@@ -256,15 +247,8 @@ function loadLDAPSyntaxes (ctx: Context): void {
     ctx.ldapSyntaxes.get(boolean_["&id"]!.toString())!.encoder = encoders.boolean_;
     ctx.ldapSyntaxes.get(countryString["&id"]!.toString())!.decoder = decoders.countryString;
     ctx.ldapSyntaxes.get(countryString["&id"]!.toString())!.encoder = encoders.countryString;
-    // The upstream DN syntax codecs do not consult the directory's attribute schema.
-    ctx.ldapSyntaxes.get(dn["&id"]!.toString())!.decoder = (_desc, value, options): ASN1Element => {
-        const dn: DistinguishedName = decodeLDAPDN(ctx, value, options);
-        return _encode_DistinguishedName(dn, DER);
-    };
-    ctx.ldapSyntaxes.get(dn["&id"]!.toString())!.encoder = (_desc, value): Uint8Array => {
-        const dn: DistinguishedName = _decode_DistinguishedName(value);
-        return encodeLDAPDN(ctx, dn);
-    };
+    ctx.ldapSyntaxes.get(dn["&id"]!.toString())!.decoder = decoders.dn;
+    ctx.ldapSyntaxes.get(dn["&id"]!.toString())!.encoder = encoders.dn;
     ctx.ldapSyntaxes.get(deliveryMethod["&id"]!.toString())!.decoder = decoders.deliveryMethod;
     ctx.ldapSyntaxes.get(deliveryMethod["&id"]!.toString())!.encoder = encoders.deliveryMethod;
     ctx.ldapSyntaxes.get(directoryString["&id"]!.toString())!.decoder = decoders.directoryString;

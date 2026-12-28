@@ -6,7 +6,7 @@ import {
     epcForm,
 } from "./syntaxDecoders.js";
 import { ObjectIdentifier } from "@wildboar/asn1";
-import { PartialAttribute, syntaxDecoders } from "@wildboar/ldap";
+import { PartialAttribute, syntaxDecoders, syntaxEncoders } from "@wildboar/ldap";
 import loadLDAPSyntaxes from "../init/loadLDAPSyntaxes.js";
 import getAttributeFromPartialAttribute from "./getAttributeFromPartialAttribute.js";
 import getLDAPSyntaxDecoderOptions from "./getLDAPSyntaxDecoderOptions.js";
@@ -157,13 +157,16 @@ describe("registered LDAP syntax codecs", () => {
         expect(decoder!({ oid }, encoded, decoderOptions).toBytes()).toEqual(value.toBytes());
     });
 
-    test("uses configured attribute syntax and X.500 ordering for DN values", () => {
+    test("uses the upstream DN codecs and preserves X.500 ordering", () => {
         const oid = dn["&id"];
         const { decoder, encoder } = registry.ldapSyntaxes.get(oid.toString())!;
-        const text = "testAttribute=Leaf,testAttribute=Root";
+        expect(decoder).toBe(syntaxDecoders.dn);
+        expect(encoder).toBe(syntaxEncoders.dn);
+        const text = `${attributeID}=#0c044c656166,o=Root`;
         const encodedDN = decoder!({ oid }, text, decoderOptions);
         const decodedDN = _decode_DistinguishedName(encodedDN);
         expect(decodedDN.map(([atav]) => atav.value.utf8String)).toEqual(["Root", "Leaf"]);
+        expect(decodedDN[1][0].type_.toString()).toBe(attributeID.toString());
         expect(Buffer.from(encoder!({ oid }, encodedDN)).toString()).toBe(text);
     });
 

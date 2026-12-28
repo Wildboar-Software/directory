@@ -7,7 +7,7 @@ import {
     rdnSequenceFromStringX520,
     type RDNSequence,
 } from "@wildboar/dn";
-import { normalizeAttributeDescription, type LDAPSyntaxDecoderOptions } from "@wildboar/ldap";
+import { normalizeAttributeDescription } from "@wildboar/ldap";
 import { getLDAPSyntax } from "../x500/getLDAPSyntax.js";
 import getLDAPSyntaxDecoderOptions from "./getLDAPSyntaxDecoderOptions.js";
 
@@ -23,23 +23,19 @@ import getLDAPSyntaxDecoderOptions from "./getLDAPSyntaxDecoderOptions.js";
  *
  * @param ctx The context object
  * @param dn The distinguished name to be decoded from an LDAP string
- * @param options Schema lookups for the embedded attribute values
  * @returns The decoded X.500 distinguished name
  *
  * @function
  */
 export
-function decodeLDAPDN (
-    ctx: Context,
-    dn: Uint8Array | string,
-    options: LDAPSyntaxDecoderOptions = getLDAPSyntaxDecoderOptions(ctx),
-): RDNSequence {
+function decodeLDAPDN (ctx: Context, dn: Uint8Array | string): RDNSequence {
     if (dn.length === 0) {
         return [];
     }
     const dnStr: string = (typeof dn === "string")
         ? dn
         : Buffer.from(dn).toString("utf-8");
+    const options = getLDAPSyntaxDecoderOptions(ctx);
     return rdnSequenceFromStringX520(
         dnStr,
         ({ type, value, isHexstring }) => {
