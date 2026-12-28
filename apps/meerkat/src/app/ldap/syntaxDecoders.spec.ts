@@ -6,7 +6,10 @@ import {
     epcForm,
 } from "./syntaxDecoders.js";
 import { ObjectIdentifier } from "@wildboar/asn1";
+import { PartialAttribute, syntaxDecoders } from "@wildboar/ldap";
 import loadLDAPSyntaxes from "../init/loadLDAPSyntaxes.js";
+import getAttributeFromPartialAttribute from "./getAttributeFromPartialAttribute.js";
+import getLDAPSyntaxDecoderOptions from "./getLDAPSyntaxDecoderOptions.js";
 import {
     ObjectClassDescription,
     _decode_ObjectClassDescription,
@@ -27,6 +30,7 @@ import {
     dnsString,
     intEmailString,
     jidString,
+    oid as oidSyntax,
     subtreeSpec,
     telephoneNr,
     utmCoords,
@@ -96,7 +100,7 @@ describe("getObjectClassesDecoder", () => {
         [ oc1, oc1desc ]
     ])("works on test $#", (oc, desc) => {
         const decoder = getObjectClassesDecoder(ctx);
-        const value = decoder({ descriptor: "objectClasses" }, Buffer.from(oc, "utf-8"));
+        const value = decoder({ descriptor: "objectClasses" }, Buffer.from(oc, "utf-8"), getLDAPSyntaxDecoderOptions(ctx));
         const decoded = _decode_ObjectClassDescription(value);
         expect(decoded).toEqual(desc);
     });
@@ -106,6 +110,8 @@ describe("getObjectClassesDecoder", () => {
 describe("registered LDAP syntax codecs", () => {
     const attributeID = ObjectIdentifier.fromString("1.2.3.4");
     const objectClassID = ObjectIdentifier.fromString("1.2.3.5");
+    const subtreeAttributeID = ObjectIdentifier.fromString("1.2.3.6");
+    const oidAttributeID = ObjectIdentifier.fromString("1.2.3.7");
     const attr = {
         id: attributeID,
         ldapNames: ["testAttribute"],
@@ -120,10 +126,15 @@ describe("registered LDAP syntax codecs", () => {
             ["testAttribute", attr],
             ["testattribute", attr],
             [attributeID.toString(), attr],
+            ["testsubtree", { id: subtreeAttributeID, ldapSyntax: subtreeSpec["&id"] }],
+            [subtreeAttributeID.toString(), { id: subtreeAttributeID, ldapSyntax: subtreeSpec["&id"] }],
+            ["testoid", { id: oidAttributeID, ldapSyntax: oidSyntax["&id"] }],
+            [oidAttributeID.toString(), { id: oidAttributeID, ldapSyntax: oidSyntax["&id"] }],
         ]),
         objectClasses: new Map([[objectClassID.toString(), { id: objectClassID }]]),
     } as Context;
     loadLDAPSyntaxes(registry);
+    const decoderOptions = getLDAPSyntaxDecoderOptions(registry);
 
     test.each([
         ["telephone number", telephoneNr, "+1 512 315 0280"],
@@ -140,17 +151,17 @@ describe("registered LDAP syntax codecs", () => {
     ] as const)("round-trips %s through the registry", (_name, syntax, text) => {
         const oid = syntax["&id"];
         const { decoder, encoder } = registry.ldapSyntaxes.get(oid.toString())!;
-        const value = decoder!({ oid }, Buffer.from(text));
+        const value = decoder!({ oid }, Buffer.from(text), decoderOptions);
         const encoded = encoder!({ oid }, value);
         expect(Buffer.from(encoded).toString()).toBe(text);
-        expect(decoder!({ oid }, encoded).toBytes()).toEqual(value.toBytes());
+        expect(decoder!({ oid }, encoded, decoderOptions).toBytes()).toEqual(value.toBytes());
     });
 
     test("uses configured attribute syntax and X.500 ordering for DN values", () => {
         const oid = dn["&id"];
         const { decoder, encoder } = registry.ldapSyntaxes.get(oid.toString())!;
         const text = "testAttribute=Leaf,testAttribute=Root";
-        const encodedDN = decoder!({ oid }, text);
+        const encodedDN = decoder!({ oid }, text, decoderOptions);
         const decodedDN = _decode_DistinguishedName(encodedDN);
         expect(decodedDN.map(([atav]) => atav.value.utf8String)).toEqual(["Root", "Leaf"]);
         expect(Buffer.from(encoder!({ oid }, encodedDN)).toString()).toBe(text);
@@ -159,9 +170,15 @@ describe("registered LDAP syntax codecs", () => {
     test("round-trips an LDAP subtree with names, exclusions, and an object-class refinement", () => {
         const oid = subtreeSpec["&id"];
         const { decoder, encoder } = registry.ldapSyntaxes.get(oid.toString())!;
-        const value = decoder!({ oid }, '{ base "cn=Base,o=Example", '
+        expect(decoder).toBe(syntaxDecoders.subtreeSpec);
+        const attribute = getAttributeFromPartialAttribute(registry, new PartialAttribute(
+            Buffer.from("testSubtree"),
+            [Buffer.from('{ base "cn=Base,o=Example", '
             + `specificExclusions {chopBefore:"${attributeID}=#0c054368696c64"}, maximum 2, `
-            + 'specificationFilter not:item:TestClass }');
+            + 'specificationFilter not:item:TestClass }')],
+        ));
+        assert(attribute);
+        const [value] = attribute.values;
         const subtree = _decode_SubtreeSpecification(value);
         expect(subtree.base?.map(([atav]) => atav.value.utf8String)).toEqual(["Example", "Base"]);
         expect(subtree.maximum).toBe(2);
@@ -174,7 +191,16 @@ describe("registered LDAP syntax codecs", () => {
         assert(refinement && "not" in refinement && "item" in refinement.not);
         expect(refinement.not.item.toString()).toBe(objectClassID.toString());
         const encoded = encoder!({ oid }, value);
-        expect(decoder!({ oid }, encoded).toBytes()).toEqual(value.toBytes());
+        expect(decoder!({ oid }, encoded, decoderOptions).toBytes()).toEqual(value.toBytes());
+    });
+
+    test("resolves an OID descriptor when decoding an LDAP attribute value", () => {
+        expect(registry.ldapSyntaxes.get(oidSyntax["&id"].toString())?.decoder).toBe(syntaxDecoders.oid);
+        const attribute = getAttributeFromPartialAttribute(registry, new PartialAttribute(
+            Buffer.from("testOid"),
+            [Buffer.from("TestClass")],
+        ));
+        expect(attribute?.values[0].objectIdentifier.toString()).toBe(objectClassID.toString());
     });
 });
 
@@ -203,7 +229,7 @@ describe("getUIIFormDecoder", () => {
     test("works with a simple input", () => {
         const decoder = getUIIFormDecoder(ctx);
         const str = `{ baseObject "https://google.com", subset oneLevel, next length:3 }`;
-        const value = decoder({ descriptor: "uiiFormat" }, Buffer.from(str, "utf-8"));
+        const value = decoder({ descriptor: "uiiFormat" }, Buffer.from(str, "utf-8"), getLDAPSyntaxDecoderOptions(ctx));
         const decoded = _decode_UiiFormat(value);
         expect(decoded.baseObject).toEqual("https://google.com");
         expect(decoded.subset).toEqual(1);
@@ -214,7 +240,7 @@ describe("getUIIFormDecoder", () => {
     test("works with a filter input", () => {
         const decoder = getUIIFormDecoder(ctx);
         const str = `{ baseObject "https://google.com", next filter:or:{ and:{ item:{ type commonName }, item: { type 2.5.4.4, length 5 }}, not:item:{ type commonName, length 15 } } }`;
-        const value = decoder({ descriptor: "uiiFormat" }, Buffer.from(str, "utf-8"));
+        const value = decoder({ descriptor: "uiiFormat" }, Buffer.from(str, "utf-8"), getLDAPSyntaxDecoderOptions(ctx));
         const decoded = _decode_UiiFormat(value);
         expect(decoded.baseObject).toEqual("https://google.com");
         // expect(decoded.subset).toBeUndefined(); defaults to 0, which is fine and correct.
@@ -258,7 +284,7 @@ describe("epcForm decoder", () => {
     test("works", () => {
         const fields_str = `{ { bits 15, charField maxValue:5, result alpha7bits }, { bits 2, charField characters:3 } }`
         const str = `{ fields ${fields_str}, digitShift 2, checkCalc 5, urnPrefix "arcvoodle" }`;
-        const value = epcForm({ descriptor: "epcFormat" }, Buffer.from(str, "utf-8"));
+        const value = epcForm({ descriptor: "epcFormat" }, Buffer.from(str, "utf-8"), getLDAPSyntaxDecoderOptions(ctx));
         const decoded = _decode_EpcFormat(value);
         expect(decoded.fields).toHaveLength(2);
         expect(decoded.fields[0].bits).toBe(15);

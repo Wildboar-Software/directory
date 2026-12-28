@@ -7,8 +7,9 @@ import {
     rdnSequenceFromStringX520,
     type RDNSequence,
 } from "@wildboar/dn";
-import { normalizeAttributeDescription } from "@wildboar/ldap";
+import { normalizeAttributeDescription, type LDAPSyntaxDecoderOptions } from "@wildboar/ldap";
 import { getLDAPSyntax } from "../x500/getLDAPSyntax.js";
+import getLDAPSyntaxDecoderOptions from "./getLDAPSyntaxDecoderOptions.js";
 
 /**
  * @summary Decode an LDAP distinguished name and reverse it.
@@ -22,12 +23,17 @@ import { getLDAPSyntax } from "../x500/getLDAPSyntax.js";
  *
  * @param ctx The context object
  * @param dn The distinguished name to be decoded from an LDAP string
+ * @param options Schema lookups for the embedded attribute values
  * @returns The decoded X.500 distinguished name
  *
  * @function
  */
 export
-function decodeLDAPDN (ctx: Context, dn: Uint8Array | string): RDNSequence {
+function decodeLDAPDN (
+    ctx: Context,
+    dn: Uint8Array | string,
+    options: LDAPSyntaxDecoderOptions = getLDAPSyntaxDecoderOptions(ctx),
+): RDNSequence {
     if (dn.length === 0) {
         return [];
     }
@@ -49,7 +55,7 @@ function decodeLDAPDN (ctx: Context, dn: Uint8Array | string): RDNSequence {
             if (!syntax_ || !syntax_.decoder) {
                 throw new Error(`ca45d142-f02a-4a75-9850-970868f910db: ${type}`);
             }
-            return new AttributeTypeAndValue(attr.id, syntax_.decoder({ oid: attr.id }, value));
+            return new AttributeTypeAndValue(attr.id, syntax_.decoder({ oid: attr.id }, value, options));
         },
     ).reverse();
 }

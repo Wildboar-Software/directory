@@ -7,6 +7,7 @@ import {
 } from "@wildboar/x500/InformationFramework";
 import { getLDAPSyntax } from "../x500/getLDAPSyntax.js";
 import parseLDAPAttributeDescription from "./parseLDAPAttributeDescription.js";
+import getLDAPSyntaxDecoderOptions from "./getLDAPSyntaxDecoderOptions.js";
 
 /**
  * @summary Convert an LDAP `PartialAttribute` into an X.500 directory attribute
@@ -38,9 +39,10 @@ function getAttributeFromPartialAttribute (ctx: Context, attr: PartialAttribute)
     }
     const decoder = ldapSyntax?.decoder;
     const type = { ...desc, oid: spec.id };
+    const decoderOptions = getLDAPSyntaxDecoderOptions(ctx);
     return new Attribute(
         spec.id,
-        attr.vals.map((value) => decoder(type, value)),
+        attr.vals.map((value) => decoder(type, value, decoderOptions)),
         undefined,
     );
 }

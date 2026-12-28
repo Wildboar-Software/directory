@@ -23,6 +23,7 @@ import type {
 } from "@wildboar/x500/InformationFramework";
 import printCode from "../../../../printers/Code.js";
 import destringifyDN from "../../../../utils/destringifyDN.js";
+import getLDAPSyntaxDecoderOptions from "../../../../utils/getLDAPSyntaxDecoderOptions.js";
 import { FALSE_BIT, ObjectIdentifier, TRUE_BIT, OBJECT_IDENTIFIER } from "@wildboar/asn1";
 import type {
     ModAddACIItemArgs,
@@ -399,10 +400,7 @@ async function do_modify_add_aci (
                     argv.userName?.map(nameAndUidFromStringGetter(ctx)),
                     argv.userGroup?.map(nameAndUidFromStringGetter(ctx)),
                     argv.subtree?.map((text) => _decode_SubtreeSpecification(
-                        syntaxDecoders.subtreeSpec({}, text, {
-                            resolveOID: (name) => Array.from(ctx.objectClasses.values())
-                                .find((oc) => oc.name?.toLowerCase() === name.toLowerCase())?.id,
-                        }),
+                        syntaxDecoders.subtreeSpec({}, text, getLDAPSyntaxDecoderOptions(ctx)),
                     )),
                 ),
                 [

@@ -2,6 +2,7 @@ import { Buffer } from "node:buffer";
 import type { Context } from "../types.js";
 import { normalizeAttributeDescription } from "@wildboar/ldap";
 import { getLDAPSyntax } from "./getLDAPSyntax.js";
+import getLDAPSyntaxDecoderOptions from "./getLDAPSyntaxDecoderOptions.js";
 import { LDAPString } from "@wildboar/ldap";
 import { ASN1Element, OBJECT_IDENTIFIER, ObjectIdentifier, BERElement } from "@wildboar/asn1";
 
@@ -25,7 +26,7 @@ function destringifyAttributeValue (ctx: Context, type: LDAPString | OBJECT_IDEN
     if (!ldapSyntax?.decoder) {
         return undefined;
     }
-    return ldapSyntax.decoder({ oid: type_id }, value);
+    return ldapSyntax.decoder({ oid: type_id }, value, getLDAPSyntaxDecoderOptions(ctx));
 }
 
 export default destringifyAttributeValue;

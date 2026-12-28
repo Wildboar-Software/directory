@@ -257,8 +257,8 @@ function loadLDAPSyntaxes (ctx: Context): void {
     ctx.ldapSyntaxes.get(countryString["&id"]!.toString())!.decoder = decoders.countryString;
     ctx.ldapSyntaxes.get(countryString["&id"]!.toString())!.encoder = encoders.countryString;
     // The upstream DN syntax codecs do not consult the directory's attribute schema.
-    ctx.ldapSyntaxes.get(dn["&id"]!.toString())!.decoder = (_desc, value): ASN1Element => {
-        const dn: DistinguishedName = decodeLDAPDN(ctx, value);
+    ctx.ldapSyntaxes.get(dn["&id"]!.toString())!.decoder = (_desc, value, options): ASN1Element => {
+        const dn: DistinguishedName = decodeLDAPDN(ctx, value, options);
         return _encode_DistinguishedName(dn, DER);
     };
     ctx.ldapSyntaxes.get(dn["&id"]!.toString())!.encoder = (_desc, value): Uint8Array => {
@@ -297,11 +297,7 @@ function loadLDAPSyntaxes (ctx: Context): void {
     ctx.ldapSyntaxes.get(numericString["&id"]!.toString())!.encoder = encoders.numericString;
     ctx.ldapSyntaxes.get(objectClassDescription["&id"]!.toString())!.decoder = localDecoders.getObjectClassesDecoder(ctx);
     ctx.ldapSyntaxes.get(objectClassDescription["&id"]!.toString())!.encoder = localEncoders.objectClasses;
-    ctx.ldapSyntaxes.get(oid["&id"]!.toString())!.decoder = (desc, value, options) => decoders.oid(desc, value, {
-        ...options,
-        resolveOID: options?.resolveOID ?? ((name) =>
-            ctx.nameToObjectIdentifier.get(name.toLowerCase()) ?? ctx.nameToObjectIdentifier.get(name)),
-    });
+    ctx.ldapSyntaxes.get(oid["&id"]!.toString())!.decoder = decoders.oid;
     ctx.ldapSyntaxes.get(oid["&id"]!.toString())!.encoder = (desc, value, options) => encoders.oid(desc, value, {
         ...options,
         nameOID: options?.nameOID ?? ((identifier) => ctx.objectIdentifierToName.get(identifier.toString())),
@@ -315,16 +311,7 @@ function loadLDAPSyntaxes (ctx: Context): void {
     // presentationAddr
     ctx.ldapSyntaxes.get(printableString["&id"]!.toString())!.decoder = decoders.printableString;
     ctx.ldapSyntaxes.get(printableString["&id"]!.toString())!.encoder = encoders.printableString;
-    ctx.ldapSyntaxes.get(subtreeSpec["&id"]!.toString())!.decoder = (desc, value, options) => decoders.subtreeSpec(desc, value, {
-        ...options,
-        resolveOID: options?.resolveOID ?? ((name, namespace) => {
-            if (namespace !== "OBJECT-CLASS") return undefined;
-            const key = name.toLowerCase();
-            const id = ctx.nameToObjectIdentifier.get(key);
-            return ctx.objectClasses.get(key)?.id
-                ?? (id && ctx.objectClasses.get(id.toString())?.id);
-        }),
-    });
+    ctx.ldapSyntaxes.get(subtreeSpec["&id"]!.toString())!.decoder = decoders.subtreeSpec;
     ctx.ldapSyntaxes.get(subtreeSpec["&id"]!.toString())!.encoder = encoders.subtreeSpec;
     ctx.ldapSyntaxes.get(telephoneNr["&id"]!.toString())!.decoder = decoders.telephoneNumber;
     ctx.ldapSyntaxes.get(telephoneNr["&id"]!.toString())!.encoder = encoders.telephoneNumber;
