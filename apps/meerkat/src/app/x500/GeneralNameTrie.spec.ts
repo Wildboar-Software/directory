@@ -1,6 +1,5 @@
 import type { GeneralName } from "@wildboar/pki-stub";
 import { domainToASCII } from "node:url";
-import { getDistinguishedValueKey } from "../x500/getDistinguishedValueKey.js";
 import { GeneralNameTrie } from "./GeneralNameTrie.js";
 import {
     AttributeTypeAndValue,
