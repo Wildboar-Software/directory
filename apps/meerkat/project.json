@@ -41,10 +41,34 @@
             "js": "#!/bin/env node\nimport { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"
           },
           "footer": {
-            "js": "// Minified Meerkat DSA Javascript Source - Copyright (c) Wildboar Software 2025 - MIT License"
+            "js": "// Minified Meerkat DSA Javascript Source - Copyright (c) Wildboar Software 2026 - MIT License"
           },
           "keepNames": true,
-          "sourcemap": true
+          "sourcemap": true,
+          "external": [
+            "@wildboar/acse",
+            "@wildboar/asn1",
+            "@wildboar/cms",
+            "@wildboar/copp",
+            "@wildboar/dn",
+            "@wildboar/gn",
+            "@wildboar/iso3166",
+            "@wildboar/ldap",
+            "@wildboar/ocsp",
+            "@wildboar/pem",
+            "@wildboar/pkcs",
+            "@wildboar/pki-stub",
+            "@wildboar/platcert",
+            "@wildboar/presentation-address",
+            "@wildboar/safe-timers",
+            "@wildboar/safecurves-pkix-18",
+            "@wildboar/scrypt-0",
+            "@wildboar/scvp",
+            "@wildboar/tal",
+            "@wildboar/x400",
+            "@wildboar/x500",
+            "@wildboar/x700"
+          ]
         },
         "assets": [
           {
