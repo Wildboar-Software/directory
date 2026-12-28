@@ -31,6 +31,13 @@ interface OSINetworkingOptions {
     max_ssdu_size?: number;
     abort_timeout_ms?: number;
     max_presentation_contexts?: number;
+    /**
+     * Optional synchronous admission/authentication check for every incoming
+     * AARQ that uses only supported ACSE functional units. Return true to
+     * deliver it as A-ASSOCIATE indication; false or a thrown error rejects
+     * the request. The callback can inspect the AARQ authentication mechanism
+     * and value. Outgoing associations are not passed to this callback.
+     */
     acse_authenticate?: (aarq: AARQ_apdu) => boolean,
 }
 

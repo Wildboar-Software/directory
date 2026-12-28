@@ -73,6 +73,17 @@ describe('ITOT peer ASN.1 decoding', () => {
         expect(protocolAborts).toHaveBeenCalledOnce();
     });
 
+    it('forwards the configured authenticator into the ACSE state', () => {
+        const authenticate = vi.fn(() => true);
+        const socket = new TestSocket();
+
+        const stack = create_itot_stack(socket as unknown as Socket, {
+            acse_authenticate: authenticate,
+        });
+
+        expect(stack.acse.acse_authenticate).toBe(authenticate);
+    });
+
     it('does not swallow exceptions raised by application event listeners', () => {
         const { stack } = newStack();
         stack.presentation.state = PresentationLayerState.STAt0;

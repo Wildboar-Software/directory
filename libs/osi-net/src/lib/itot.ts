@@ -527,7 +527,7 @@ export function create_itot_stack(
             };
             dispatch_P_UABreq(stack.presentation, ppdu);
         },
-    });
+    }, options?.acse_authenticate);
     const stack: ISOTransportOverTCPStack = {
         options,
         network: tpkt,

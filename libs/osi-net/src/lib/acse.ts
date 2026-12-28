@@ -6,6 +6,8 @@ import { RLRE_apdu } from '@wildboar/acse';
 import { ABRT_apdu } from '@wildboar/acse';
 import { Associate_result_rejected_permanent } from '@wildboar/acse';
 import { Associate_source_diagnostic_acse_service_provider_no_reason_given } from '@wildboar/acse';
+import { Associate_source_diagnostic_acse_service_user_authentication_failure } from '@wildboar/acse';
+import { Associate_source_diagnostic_acse_service_user_authentication_required } from '@wildboar/acse';
 import type { AP_title } from '@wildboar/acse';
 import type { AE_qualifier } from '@wildboar/acse';
 import type { AP_invocation_identifier } from '@wildboar/acse';
@@ -123,16 +125,32 @@ export function createAssociationControlState(
     };
 }
 
-export function canSupportAssociation(aarq: AARQ_apdu): boolean {
+export function canSupportAssociation(
+    aarq: AARQ_apdu,
+    support_authentication: boolean = false,
+): boolean {
     if (
         aarq.protocol_version?.length &&
         aarq.protocol_version[0] !== TRUE_BIT
     ) {
         return false;
     }
+    const authentication_requested =
+        aarq.sender_acse_requirements?.[0] === TRUE_BIT;
     if (
-        aarq.sender_acse_requirements?.length &&
-        aarq.sender_acse_requirements.some((bit) => bit === TRUE_BIT)
+        aarq.sender_acse_requirements?.some(
+            (bit, index) => bit === TRUE_BIT &&
+                !(index === 0 && support_authentication),
+        )
+    ) {
+        return false;
+    }
+    if (authentication_requested && !support_authentication) {
+        return false;
+    }
+    if (
+        !authentication_requested &&
+        (aarq.mechanism_name || aarq.calling_authentication_value)
     ) {
         return false;
     }
@@ -223,20 +241,48 @@ export function dispatch_A_ASCrsp_reject(
 export function dispatch_AARQ(state: ACPMState, apdu: AARQ_apdu): void {
     switch (state.state) {
         case TableA2AssociationState.STA0: {
-            const p1: boolean = canSupportAssociation(apdu);
-            if (p1) {
+            const authentication_requested =
+                apdu.sender_acse_requirements?.[0] === TRUE_BIT;
+            const p1: boolean = canSupportAssociation(
+                apdu,
+                !!state.acse_authenticate,
+            );
+            let authenticated = true;
+            if (p1 && state.acse_authenticate) {
+                try {
+                    authenticated = state.acse_authenticate(apdu);
+                } catch {
+                    // A failing authenticator must not accidentally admit a
+                    // peer. Treat callback errors as authentication failures.
+                    authenticated = false;
+                }
+            }
+            if (p1 && authenticated) {
                 state.state = TableA2AssociationState.STA2;
                 state.outgoingEvents.emit('A-ASCind', apdu);
             } else {
                 state.state = TableA2AssociationState.STA0;
+                const authentication_required =
+                    authentication_requested && !state.acse_authenticate;
+                const diagnostic = authentication_required
+                    ? {
+                          acse_service_user:
+                              Associate_source_diagnostic_acse_service_user_authentication_required,
+                      }
+                    : (p1 && !authenticated)
+                        ? {
+                              acse_service_user:
+                                  Associate_source_diagnostic_acse_service_user_authentication_failure,
+                          }
+                        : {
+                              acse_service_provider:
+                                  Associate_source_diagnostic_acse_service_provider_no_reason_given,
+                          };
                 const aare: AARE_apdu = new AARE_apdu(
                     undefined,
                     apdu.aSO_context_name,
                     Associate_result_rejected_permanent,
-                    {
-                        acse_service_provider:
-                            Associate_source_diagnostic_acse_service_provider_no_reason_given,
-                    },
+                    diagnostic,
                     state.responding_AP_title,
                     state.responding_AE_qualifier,
                     state.responding_AP_invocation_identifier,
