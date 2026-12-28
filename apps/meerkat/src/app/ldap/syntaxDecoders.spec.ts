@@ -138,6 +138,7 @@ describe("registered LDAP syntax codecs", () => {
         const { decoder, encoder } = registry.ldapSyntaxes.get(oid.toString())!;
         const value = decoder!({ oid }, Buffer.from(text));
         const encoded = encoder!({ oid }, value);
+        expect(Buffer.from(encoded).toString()).toBe(text);
         expect(decoder!({ oid }, encoded).toBytes()).toEqual(value.toBytes());
     });
 
