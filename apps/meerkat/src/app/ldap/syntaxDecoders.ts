@@ -93,10 +93,10 @@ function descr (str: string): string {
     return unsanitized;
 }
 
-function ldapText (value: Uint8Array | string): string {
+function ldapText (value: Uint8Array | string, encoding: BufferEncoding = "utf-8"): string {
     return typeof value === "string"
         ? value
-        : Buffer.from(value.buffer, value.byteOffset, value.byteLength).toString("utf-8");
+        : Buffer.from(value.buffer, value.byteOffset, value.byteLength).toString(encoding);
 }
 
 export
