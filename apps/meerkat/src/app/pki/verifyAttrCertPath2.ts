@@ -59,7 +59,7 @@ import {
 } from "@wildboar/x500";
 import { compareIssuerSerial } from "@wildboar/pki-stub";
 import { compareGeneralName, compareGeneralNames } from "@wildboar/gn";
-import { compareName } from "@wildboar/dn";
+import { asDITDescending, compareName, dnStartsWith } from "@wildboar/dn";
 import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
 import getEqualityMatcherGetter from "../x500/getEqualityMatcherGetter.js";
 import { Name } from "@wildboar/pki-stub";
@@ -111,7 +111,6 @@ import { _encode_TimeAssertion, NameAndOptionalUID, TimeAssertion } from "@wildb
 import getIsGroupMember from "../authz/getIsGroupMember.js";
 import { crlCurl } from "./crlCurl.js";
 import { checkRemoteCRLs, getReadDispatcher, VCP_RETURN_CRL_REVOKED, VCP_RETURN_CRL_UNREACHABLE, VCP_RETURN_OK } from "./verifyCertPath.js";
-import isPrefix from "../x500/isPrefix.js";
 import { Attribute, AttributeType, AttributeTypeAndValue } from "@wildboar/x500/InformationFramework";
 import defaultPrivilegeComparator from "../pmi/defaultPrivilegeComparator.js";
 import isCertInTrustAnchor from "./isCertInTrustAnchor.js";
@@ -997,10 +996,11 @@ async function* verifyAttrCertPath2 (
                     // that the group is the subtree of the DIT.
                     const groups = (current_ac!.toBeSigned.holder.entityName ?? [])
                         .filter((n) => "directoryName" in n)
-                        .map((n) => n.directoryName.rdnSequence)
+                        .map((n) => asDITDescending(n.directoryName.rdnSequence))
                         ;
+                    const eeSubjectDN = asDITDescending(eeCert.toBeSigned.subject.rdnSequence);
                     const matched = groups
-                        .some((group) => isPrefix(ctx, group, eeCert.toBeSigned.subject.rdnSequence));
+                        .some((group) => dnStartsWith(eeSubjectDN, group, namingMatcher) === true);
                     if (!matched) {
                         return VAC_NOT_GROUP_MEMBER;
                     }

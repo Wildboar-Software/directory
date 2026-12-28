@@ -7,8 +7,9 @@ import {
 import {
     Refinement,
 } from "@wildboar/x500/InformationFramework";
-import isPrefix from "./isPrefix.js";
+import { asDITDescending, dnStartsWith } from "@wildboar/dn";
 import { Context } from "../types/index.js";
+import getNamingMatcherGetter from "./getNamingMatcherGetter.js";
 
 /**
  * @summary Get a subtree specification that is the intersection of two subtrees
@@ -40,10 +41,11 @@ function subtreeIntersection (
     a_root: DistinguishedName = [],
     b_root: DistinguishedName = [],
 ): [ SubtreeSpecification, DistinguishedName ] | null {
-    const a_base_dn: DistinguishedName = [ ...a_root, ...(a.base ?? []) ];
-    const b_base_dn: DistinguishedName = [ ...b_root, ...(b.base ?? []) ];
-    const a_is_prefix = isPrefix(ctx, a_base_dn, b_base_dn);
-    const b_is_prefix = isPrefix(ctx, b_base_dn, a_base_dn);
+    const a_base_dn = asDITDescending([ ...a_root, ...(a.base ?? []) ]);
+    const b_base_dn = asDITDescending([ ...b_root, ...(b.base ?? []) ]);
+    const namingMatcher = getNamingMatcherGetter(ctx);
+    const a_is_prefix = dnStartsWith(b_base_dn, a_base_dn, namingMatcher) === true;
+    const b_is_prefix = dnStartsWith(a_base_dn, b_base_dn, namingMatcher) === true;
     if (!a_is_prefix && !b_is_prefix) {
         // If neither base is a prefix of each other, there is no overlap.
         return null;
@@ -80,13 +82,13 @@ function subtreeIntersection (
     const prefix_specific_exclusions: SubtreeSpecification["specificExclusions"] = [];
     for (const spex of prefix_subtree.specificExclusions ?? []) {
         if ("chopBefore" in spex) {
-            const chop_fqdn = [ ...prefix_fqdn, ...spex.chopBefore ];
-            if (isPrefix(ctx, chop_fqdn, inner_fqdn)) {
+            const chop_fqdn = asDITDescending([ ...prefix_fqdn, ...spex.chopBefore ]);
+            if (dnStartsWith(inner_fqdn, chop_fqdn, namingMatcher) === true) {
                 // If the chop excludes the whole intersection, return null.
                 return null;
             }
             // We have to make sure the chop actually appears in the intersection still.
-            if (isPrefix(ctx, inner_fqdn, chop_fqdn)) {
+            if (dnStartsWith(chop_fqdn, inner_fqdn, namingMatcher) === true) {
                 const adjusted_chop = chop_fqdn.slice(inner_fqdn.length);
                 if (adjusted_chop.length === 0) {
                     return null; // The whole intersection is excluded by a chop.
@@ -95,13 +97,14 @@ function subtreeIntersection (
             }
         }
         else if ("chopAfter" in spex) {
-            const chop_fqdn = [ ...prefix_fqdn, ...spex.chopAfter ];
-            if (isPrefix(ctx, chop_fqdn, inner_fqdn.slice(0, -1))) {
+            const chop_fqdn = asDITDescending([ ...prefix_fqdn, ...spex.chopAfter ]);
+            const inner_superior = asDITDescending(inner_fqdn.slice(0, -1));
+            if (dnStartsWith(inner_superior, chop_fqdn, namingMatcher) === true) {
                 // If the chop excludes the whole intersection, return null.
                 return null;
             }
             // We have to make sure the chop actually appears in the intersection still.
-            if (isPrefix(ctx, inner_fqdn, chop_fqdn)) {
+            if (dnStartsWith(chop_fqdn, inner_fqdn, namingMatcher) === true) {
                 const adjusted_chop = chop_fqdn.slice(inner_fqdn.length);
                 prefix_specific_exclusions.push({ chopAfter: adjusted_chop });
             }

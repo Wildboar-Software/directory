@@ -59,8 +59,9 @@ import {
 } from "@wildboar/x500/DirectoryShadowAbstractService";
 import { BERElement, ObjectIdentifier, TRUE_BIT } from "@wildboar/asn1";
 import getDistinguishedName from "../x500/getDistinguishedName.js";
-import { asDITDescending, dnWithinSubtreeSpecification } from "@wildboar/x500";
-import { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
+import { dnWithinSubtreeSpecification } from "@wildboar/x500";
+import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
+import { asDITDescending, dnStartsWith } from "@wildboar/dn";
 import {
     UnitOfReplication,
 } from "@wildboar/x500/DirectoryShadowAbstractService";
@@ -84,7 +85,6 @@ import {
 import {
     DistinguishedName,
 } from "@wildboar/x500/InformationFramework";
-import isPrefix from "../x500/isPrefix.js";
 import { ALL_USER_ATTRIBUTES_KEY } from "../constants.js";
 import {
     FamilyReturn_memberSelect_contributingEntriesOnly,
@@ -174,8 +174,8 @@ async function getRelevantShadowingAgreement (
 
 function subtreeWithinSpecification (
     ctx: Context,
-    dn: DistinguishedName,
-    prefix: DistinguishedName,
+    unbrandedDN: DistinguishedName,
+    unbrandedPrefix: DistinguishedName,
     subtree: SubtreeSpecification,
 ): boolean {
     if (subtree.specificationFilter) {
@@ -184,28 +184,34 @@ function subtreeWithinSpecification (
     if (subtree.maximum) {
         return false;
     }
-    if (!isPrefix(ctx, prefix, dn)) {
+    const namingMatcher = getNamingMatcherGetter(ctx);
+    const dn = asDITDescending(unbrandedDN);
+    const prefix = asDITDescending(unbrandedPrefix);
+    if (dnStartsWith(dn, prefix, namingMatcher) !== true) {
         return false;
     }
-    const local_name = dn.slice(prefix.length);
-    const relative_local_name = local_name.slice(subtree.base?.length ?? 0);
+    const local_name = asDITDescending(dn.slice(prefix.length));
+    const subtreeBase = subtree.base
+        ? asDITDescending(subtree.base)
+        : undefined;
+    const relative_local_name = asDITDescending(local_name.slice(subtreeBase?.length ?? 0));
     if (subtree.minimum && relative_local_name.length < subtree.minimum) {
         return false;
     }
-    if (subtree.base?.length && !isPrefix(ctx, subtree.base, local_name)) {
+    if (subtreeBase?.length && dnStartsWith(local_name, subtreeBase, namingMatcher) !== true) {
         return false;
     }
     for (const spex of subtree.specificExclusions ?? []) {
         if ("chopBefore" in spex) {
-            const chop = spex.chopBefore;
-            if (isPrefix(ctx, chop, relative_local_name)) {
+            const chop = asDITDescending(spex.chopBefore);
+            if (dnStartsWith(relative_local_name, chop, namingMatcher) === true) {
                 return false;
             }
         } else if ("chopAfter" in spex) {
-            const chop = spex.chopAfter;
+            const chop = asDITDescending(spex.chopAfter);
             if ( // Only applies if this entry is beyond the chop point.
                 (chop.length < relative_local_name.length)
-                && isPrefix(ctx, chop, relative_local_name)
+                && dnStartsWith(relative_local_name, chop, namingMatcher) === true
             ) {
                 return false;
             }

@@ -59,7 +59,6 @@ import {
 import { id_ar_serviceSpecificArea } from "@wildboar/x500/InformationFramework";
 import { id_ar_autonomousArea } from "@wildboar/x500/InformationFramework";
 import getDistinguishedName from "../x500/getDistinguishedName.js";
-import isPrefix from "../x500/isPrefix.js";
 import {
     EntryInformationSelection,
     FamilyReturn,
@@ -73,7 +72,7 @@ import { DER } from "@wildboar/asn1/functional";
 import { family_information } from "@wildboar/x500/DirectoryAbstractService";
 import { FamilyEntries, FamilyEntry } from "@wildboar/x500/DirectoryAbstractService";
 import iterateOverSearchResults from "../x500/iterateOverSearchResults.js";
-import { compareRDNSequence as compareDistinguishedName } from "@wildboar/dn";
+import { asDITDescending, compareRDNSequence as compareDistinguishedName, dnStartsWith, type RDNSequenceDescending } from "@wildboar/dn";
 import { getOptionallyProtectedValue } from "@wildboar/x500";
 import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
 
@@ -176,7 +175,7 @@ async function id_to_dn (
 const ID_AR_SVC: string = id_ar_serviceSpecificArea.toString();
 const ID_AR_AUTONOMOUS: string = id_ar_autonomousArea.toString();
 
-function getServiceAdminPrefix (target: Vertex): DistinguishedName | undefined {
+function getServiceAdminPrefix (target: Vertex): RDNSequenceDescending | undefined {
     let i = 0;
     let curr: Vertex | undefined = target;
     while (curr && i < 100_000) {
@@ -394,7 +393,8 @@ async function hierarchySelectionProcedure (
         }
     }
 
-    const serviceAdminPrefix: DistinguishedName | undefined = getServiceAdminPrefix(selfVertex);
+    const serviceAdminPrefix: RDNSequenceDescending | undefined = getServiceAdminPrefix(selfVertex);
+    const namingMatcher = getNamingMatcherGetter(ctx);
     const ancestorDN: DistinguishedName = getDistinguishedName(selfVertex);
     const selectedChildEntries: Set<IndexableDN> = new Set();
     if (separateFamilyMembers) {
@@ -457,7 +457,8 @@ async function hierarchySelectionProcedure (
     service_co[ServiceControlOptions_noSubtypeSelection] = searchArgument.serviceControls?.options?.[ServiceControlOptions_noSubtypeSelection] ?? FALSE_BIT;
     service_co[ServiceControlOptions_countFamily] = searchArgument.serviceControls?.options?.[ServiceControlOptions_countFamily] ?? FALSE_BIT;
     service_co[ServiceControlOptions_dontSelectFriends] = searchArgument.serviceControls?.options?.[ServiceControlOptions_dontSelectFriends] ?? FALSE_BIT;
-    for (const [ id, dn ] of search_targets) {
+    for (const [ id, searchTargetDN ] of search_targets) {
+        const dn = asDITDescending(searchTargetDN);
         if (deadline && (new Date()) > deadline) {
             if (!searchState.poq) {
                 searchState.poq = new PartialOutcomeQualifier(
@@ -476,7 +477,7 @@ async function hierarchySelectionProcedure (
          * us if the hierarchical sub-search crosses the lower bound of the
          * service admin area.
          */
-        if (serviceAdminPrefix && !isPrefix(ctx, serviceAdminPrefix, dn)) {
+        if (serviceAdminPrefix && dnStartsWith(dn, serviceAdminPrefix, namingMatcher) !== true) {
             continue;
         }
         const search_arg: SearchArgument = {

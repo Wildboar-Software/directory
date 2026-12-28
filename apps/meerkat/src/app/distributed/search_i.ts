@@ -80,7 +80,7 @@ import {
     AccessPointInformation,
 } from "@wildboar/x500/DistributedOperations";
 import { splitIntoMastersAndShadows } from "@wildboar/x500";
-import isPrefix from "../x500/isPrefix.js";
+import { asDITDescending, dnStartsWith } from "@wildboar/dn";
 import searchAliasesProcedure from "./searchAliases.js";
 import hierarchySelectionProcedure from "./hierarchySelection.js";
 import checkSuitabilityProcedure from "./checkSuitability.js";
@@ -2183,7 +2183,10 @@ async function search_i_ex (
     };
 
     if (target.dse.cp) {
-        if (data.exclusions?.some((x) => isPrefix(ctx, x, targetDN))) {
+        if (data.exclusions?.some((x) => {
+            const exclusion = asDITDescending(x);
+            return dnStartsWith(targetDN, exclusion, NAMING_MATCHER) === true;
+        })) {
             return;
         } else {
             const suitable: boolean = await checkSuitabilityProcedure(

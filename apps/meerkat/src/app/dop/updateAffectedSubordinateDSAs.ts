@@ -10,7 +10,8 @@ import {
     AccessPoint,
     _decode_AccessPoint,
 } from "@wildboar/x500/DistributedOperations";
-import isPrefix from "../x500/isPrefix.js";
+import { asDITDescending, dnStartsWith } from "@wildboar/dn";
+import getNamingMatcherGetter from "../x500/getNamingMatcherGetter.js";
 import updateNHOBSubordinateDSA from "./updateNHOBSubordinateDSA.js";
 import { OperationalBindingID } from "@wildboar/x500/OperationalBindingManagement";
 import type {
@@ -48,6 +49,8 @@ async function updateAffectedSubordinateDSAs (
     newPrefix?: DistinguishedName,
 ): Promise<void> {
     const activeHOBs = await getRelevantOperationalBindings(ctx, true);
+    const namingMatcher = getNamingMatcherGetter(ctx);
+    const brandedAffectedPrefix = asDITDescending(affectedPrefix);
     for (const hob of activeHOBs) {
         if (!hob.access_point) {
             continue;
@@ -77,15 +80,16 @@ async function updateAffectedSubordinateDSAs (
         );
         if (hob.binding_type === id_op_binding_non_specific_hierarchical.toString()) {
             const agreement = _decode_NonSpecificHierarchicalAgreement(argreementElement);
-            if (!isPrefix(ctx, affectedPrefix, agreement.immediateSuperior)) {
+            const immediateSuperior = asDITDescending(agreement.immediateSuperior);
+            if (dnStartsWith(immediateSuperior, brandedAffectedPrefix, namingMatcher) !== true) {
                 continue;
             }
             const newDN = newPrefix
                 ? [
                     ...newPrefix,
-                    ...agreement.immediateSuperior.slice(newPrefix.length),
+                    ...immediateSuperior.slice(newPrefix.length),
                 ]
-                : agreement.immediateSuperior;
+                : immediateSuperior;
             const immSuprDSE = await dnToVertex(ctx, ctx.dit.root, newDN);
             if (!immSuprDSE) {
                 ctx.log.warn(ctx.i18n.t("log:could_not_find_nssr", {
@@ -112,11 +116,12 @@ async function updateAffectedSubordinateDSAs (
             continue;
         }
         const agreement: HierarchicalAgreement = _decode_HierarchicalAgreement(argreementElement);
-        if (!isPrefix(ctx, affectedPrefix, agreement.immediateSuperior)) {
+        const immediateSuperior = asDITDescending(agreement.immediateSuperior);
+        if (dnStartsWith(immediateSuperior, brandedAffectedPrefix, namingMatcher) !== true) {
             continue;
         }
         const subrDN: DistinguishedName = [
-            ...agreement.immediateSuperior,
+            ...immediateSuperior,
             agreement.rdn,
         ];
         const subr = await dnToVertex(ctx, ctx.dit.root, subrDN);

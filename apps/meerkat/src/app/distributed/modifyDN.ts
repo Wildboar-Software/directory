@@ -35,7 +35,7 @@ import {
 import getDistinguishedName from "../x500/getDistinguishedName.js";
 import dnToVertex from "../dit/dnToVertex.js";
 import { strict as assert } from "node:assert";
-import { asDITDescending, compareRDNSequence as compareDistinguishedName, getRDNFromDITDescending } from "@wildboar/dn";
+import { asDITDescending, compareRDNSequence as compareDistinguishedName, dnStartsWith, getRDNFromDITDescending } from "@wildboar/dn";
 import removeValues from "../database/entry/removeValues.js";
 import { SecurityErrorData } from "@wildboar/x500/DirectoryAbstractService";
 import {
@@ -162,7 +162,6 @@ import {
 import {
     id_sc_subentry,
 } from "@wildboar/x500/InformationFramework";
-import isPrefix from "../x500/isPrefix.js";
 import isOperationalAttributeType from "../x500/isOperationalAttributeType.js";
 import dseFromDatabaseEntry from "../database/dseFromDatabaseEntry.js";
 import {
@@ -1131,7 +1130,7 @@ async function modifyDN (
         );
     }
 
-    if (isPrefix(ctx, targetDN, superiorDN)) {
+    if (dnStartsWith(superiorDN, targetDN, NAMING_MATCHER) === true) {
         throw new errors.UpdateError(
             ctx.i18n.t("err:cannot_move_dse_below_itself"),
             new UpdateErrorData(
