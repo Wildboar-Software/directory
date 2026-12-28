@@ -46,6 +46,9 @@ import {
     Targets,
 } from "@wildboar/x500/AttributeCertificateDefinitions";
 import {
+    aaaIsImproperSubset,
+    applyMappingsToAttributes,
+    checkAttributeAssignments,
     compareAlgorithmIdentifier,
     compareElements,
     directoryStringToString,
@@ -58,6 +61,7 @@ import { compareIssuerSerial } from "@wildboar/pki-stub";
 import { compareGeneralName, compareGeneralNames } from "@wildboar/gn";
 import { compareName } from "@wildboar/dn";
 import getNamingMatcherGetter, { getNamingRuleMatcherGetter } from "../x500/getNamingMatcherGetter.js";
+import getEqualityMatcherGetter from "../x500/getEqualityMatcherGetter.js";
 import { Name } from "@wildboar/pki-stub";
 import { Certificate, _encode_Certificate } from "@wildboar/pki-stub";
 import { AAIssuingDistPointSyntax, aAissuingDistributionPoint, GeneralNames, GeneralSubtree, issuerAltName, nameConstraints, NameConstraintsSyntax, anyPolicy, PolicyInformation } from "@wildboar/x500/CertificateExtensions";
@@ -109,8 +113,6 @@ import { crlCurl } from "./crlCurl.js";
 import { checkRemoteCRLs, getReadDispatcher, VCP_RETURN_CRL_REVOKED, VCP_RETURN_CRL_UNREACHABLE, VCP_RETURN_OK } from "./verifyCertPath.js";
 import isPrefix from "../x500/isPrefix.js";
 import { Attribute, AttributeType, AttributeTypeAndValue } from "@wildboar/x500/InformationFramework";
-import applyMappingsToAttributes from "../pmi/applyMappingsToAttributes.js";
-import { aaaIsImproperSubset, checkAttributeAssignments } from "../pmi/aaaIsImproperSubset.js";
 import defaultPrivilegeComparator from "../pmi/defaultPrivilegeComparator.js";
 import isCertInTrustAnchor from "./isCertInTrustAnchor.js";
 
@@ -1495,7 +1497,15 @@ async function* verifyAttrCertPath2 (
                         return false;
                     });
                 const subset = current_allowed_attr_assignments;
-                if (subset && !aaaIsImproperSubset(applicableSuperset, subset)) {
+                if (
+                    subset
+                    && !aaaIsImproperSubset(
+                        applicableSuperset,
+                        subset,
+                        getEqualityMatcherGetter(ctx),
+                        attributeValueIndexer,
+                    ).isSubset
+                ) {
                     /* The inferior AA was allowed to assign attributes that
                     the superior AA was not allowed to assign. */
                     return VAC_AAA_VIOLATION;
@@ -1589,7 +1599,12 @@ async function* verifyAttrCertPath2 (
             .map((aaa) => aaa.attributes)
             .flat();
         const attrs = current_ac.toBeSigned.attributes;
-        const compliant = checkAttributeAssignments(allowed, attrs);
+        const compliant = checkAttributeAssignments(
+            allowed,
+            attrs,
+            getEqualityMatcherGetter(ctx),
+            attributeValueIndexer,
+        );
         if (!compliant) {
             return VAC_AAA_VIOLATION;
         }
