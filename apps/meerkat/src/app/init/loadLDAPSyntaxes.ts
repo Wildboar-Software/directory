@@ -1,7 +1,6 @@
 import type { Context } from "../types/index.js";
 import type { ASN1Element } from "@wildboar/asn1";
 import { DER } from "@wildboar/asn1/functional";
-import { parseLDAPSubtreeSpecification } from "@wildboar/x500-client-ts/ldap-subtree";
 import ldapSyntaxFromInformationObject from "./ldapSyntaxFromInformationObject.js";
 import { attributeTypeDescription } from "@wildboar/x500/SelectedAttributeTypes";
 import { bitString } from "@wildboar/x500/SelectedAttributeTypes";
@@ -54,7 +53,6 @@ import {
     DistinguishedName,
     _decode_DistinguishedName,
     _encode_DistinguishedName,
-    _encode_SubtreeSpecification,
 } from "@wildboar/x500/InformationFramework";
 import * as localEncoders from "../ldap/syntaxEncoders.js";
 import * as localDecoders from "../ldap/syntaxDecoders.js";
@@ -317,23 +315,16 @@ function loadLDAPSyntaxes (ctx: Context): void {
     // presentationAddr
     ctx.ldapSyntaxes.get(printableString["&id"]!.toString())!.decoder = decoders.printableString;
     ctx.ldapSyntaxes.get(printableString["&id"]!.toString())!.encoder = encoders.printableString;
-    ctx.ldapSyntaxes.get(subtreeSpec["&id"]!.toString())!.decoder = (_desc, value, options) => {
-        const text = typeof value === "string" ? value : new TextDecoder("utf-8", { fatal: true }).decode(value);
-        const resolveObjectClass = (name: string) => {
+    ctx.ldapSyntaxes.get(subtreeSpec["&id"]!.toString())!.decoder = (desc, value, options) => decoders.subtreeSpec(desc, value, {
+        ...options,
+        resolveOID: options?.resolveOID ?? ((name, namespace) => {
+            if (namespace !== "OBJECT-CLASS") return undefined;
             const key = name.toLowerCase();
             const id = ctx.nameToObjectIdentifier.get(key);
             return ctx.objectClasses.get(key)?.id
                 ?? (id && ctx.objectClasses.get(id.toString())?.id);
-        };
-        const spec = parseLDAPSubtreeSpecification(
-            text,
-            (name) => decodeLDAPDN(ctx, name),
-            options?.resolveOID
-                ? (name) => options.resolveOID!(name, "OBJECT-CLASS")
-                : resolveObjectClass,
-        );
-        return _encode_SubtreeSpecification(spec, DER);
-    };
+        }),
+    });
     ctx.ldapSyntaxes.get(subtreeSpec["&id"]!.toString())!.encoder = encoders.subtreeSpec;
     ctx.ldapSyntaxes.get(telephoneNr["&id"]!.toString())!.decoder = decoders.telephoneNumber;
     ctx.ldapSyntaxes.get(telephoneNr["&id"]!.toString())!.encoder = encoders.telephoneNumber;

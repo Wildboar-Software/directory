@@ -156,18 +156,20 @@ describe("registered LDAP syntax codecs", () => {
         expect(Buffer.from(encoder!({ oid }, encodedDN)).toString()).toBe(text);
     });
 
-    test("round-trips a subtree with schema-defined names and nested refinements", () => {
+    test("round-trips an LDAP subtree with names, exclusions, and an object-class refinement", () => {
         const oid = subtreeSpec["&id"];
         const { decoder, encoder } = registry.ldapSyntaxes.get(oid.toString())!;
-        const value = decoder!({ oid }, '{ base "testAttribute=Base", '
-            + 'specificExclusions {chopBefore:"testAttribute=Child"}, maximum 2, '
+        const value = decoder!({ oid }, '{ base "cn=Base,o=Example", '
+            + `specificExclusions {chopBefore:"${attributeID}=#0c054368696c64"}, maximum 2, `
             + 'specificationFilter not:item:TestClass }');
         const subtree = _decode_SubtreeSpecification(value);
-        expect(subtree.base?.[0][0].value.utf8String).toBe("Base");
+        expect(subtree.base?.map(([atav]) => atav.value.utf8String)).toEqual(["Example", "Base"]);
         expect(subtree.maximum).toBe(2);
         const exclusion = subtree.specificExclusions?.[0];
         assert(exclusion && "chopBefore" in exclusion);
-        expect(exclusion.chopBefore[0][0].value.utf8String).toBe("Child");
+        const [child] = exclusion.chopBefore[0];
+        expect(child.type_.toString()).toBe(attributeID.toString());
+        expect(child.value.utf8String).toBe("Child");
         const refinement = subtree.specificationFilter;
         assert(refinement && "not" in refinement && "item" in refinement.not);
         expect(refinement.not.item.toString()).toBe(objectClassID.toString());

@@ -16,6 +16,7 @@ import type {
 } from "@wildboar/x500/DirectoryAbstractService";
 import {
     Attribute,
+    _decode_SubtreeSpecification,
 } from "@wildboar/x500/InformationFramework";
 import type {
     DistinguishedName,
@@ -53,7 +54,7 @@ import {
 import {
     NameAndOptionalUID,
 } from "@wildboar/x500/SelectedAttributeTypes";
-import { parseLDAPSubtreeSpecification } from "@wildboar/x500-client-ts/ldap-subtree";
+import { syntaxDecoders } from "@wildboar/ldap";
 import {
     MaxValueCount,
 } from "@wildboar/x500/BasicAccessControl";
@@ -397,11 +398,11 @@ async function do_modify_add_aci (
                     argv.thisEntry ? null : undefined,
                     argv.userName?.map(nameAndUidFromStringGetter(ctx)),
                     argv.userGroup?.map(nameAndUidFromStringGetter(ctx)),
-                    argv.subtree?.map((text) => parseLDAPSubtreeSpecification(
-                        text,
-                        (name) => destringifyDN(ctx, name),
-                        (name) => Array.from(ctx.objectClasses.values())
-                            .find((oc) => oc.name?.toLowerCase() === name.toLowerCase())?.id,
+                    argv.subtree?.map((text) => _decode_SubtreeSpecification(
+                        syntaxDecoders.subtreeSpec({}, text, {
+                            resolveOID: (name) => Array.from(ctx.objectClasses.values())
+                                .find((oc) => oc.name?.toLowerCase() === name.toLowerCase())?.id,
+                        }),
                     )),
                 ),
                 [
