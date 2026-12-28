@@ -232,6 +232,16 @@ export function createTransportConnection(
     max_tsdu_size: number = DEFAULT_MAX_TSDU_SIZE,
     max_tpdu_size: number = DEFAULT_MAX_TPDU_SIZE,
 ): TransportConnection {
+    if (!Number.isSafeInteger(max_tsdu_size) || max_tsdu_size < 1) {
+        throw new RangeError('Maximum TSDU size must be a positive safe integer.');
+    }
+    if (
+        !Number.isSafeInteger(max_tpdu_size)
+        || max_tpdu_size < 128
+        || max_tpdu_size > 0xFFFF_FFFF * 128
+    ) {
+        throw new RangeError('Maximum TPDU size must be an integer between 128 octets and the largest encodable preferred size.');
+    }
     const outgoingEvents = new TransportLayerOutgoingEventEmitter();
     outgoingEvents.on('CR', (tpdu) => network.write_nsdu(encode_CR(tpdu)));
     outgoingEvents.on('CC', (tpdu) => network.write_nsdu(encode_CC(tpdu)));
@@ -634,8 +644,11 @@ export function decode_CR(
                 if (param[1].value.length > 4) {
                     return TPDU_PARSE_WRONG_PARAM_LENGTH;
                 }
-                ret.preferred_max_tpdu_size =
-                    decodeUnsignedBigEndianInteger(param[1].value) << 7;
+                const size_units = decodeUnsignedBigEndianInteger(param[1].value);
+                if (size_units === 0) {
+                    return TPDU_PARSE_MALFORMED_PARAMETER;
+                }
+                ret.preferred_max_tpdu_size = size_units * 128;
                 break;
             }
             case PC_TPDU_VERSION_NUMBER: {
@@ -867,8 +880,11 @@ export function decode_CC(
                 if (param[1].value.length > 4) {
                     return TPDU_PARSE_WRONG_PARAM_LENGTH;
                 }
-                ret.preferred_max_tpdu_size =
-                    decodeUnsignedBigEndianInteger(param[1].value) << 7;
+                const size_units = decodeUnsignedBigEndianInteger(param[1].value);
+                if (size_units === 0) {
+                    return TPDU_PARSE_MALFORMED_PARAMETER;
+                }
+                ret.preferred_max_tpdu_size = size_units * 128;
                 break;
             }
             case PC_TPDU_VERSION_NUMBER: {
@@ -1164,10 +1180,16 @@ export function encode_CR(tpdu: CR_TPDU): Buffer {
         const size = tpdu_size_to_code[tpdu.tpdu_size] ?? tpdu_size_to_code[128];
         parameters.push(Buffer.from([0b1100_0000, 1, size]));
     }
-    if (tpdu.preferred_max_tpdu_size) {
-        const encodedInt = encodeUnsignedBigEndianInteger(
-            tpdu.preferred_max_tpdu_size >> 7
-        );
+    if (tpdu.preferred_max_tpdu_size !== undefined) {
+        const size_units = Math.floor(tpdu.preferred_max_tpdu_size / 128);
+        if (
+            !Number.isSafeInteger(tpdu.preferred_max_tpdu_size)
+            || tpdu.preferred_max_tpdu_size < 128
+            || size_units > 0xFFFF_FFFF
+        ) {
+            throw new RangeError('Preferred maximum TPDU size must be at least 128 octets and encodable.');
+        }
+        const encodedInt = encodeUnsignedBigEndianInteger(size_units);
         parameters.push(
             Buffer.concat([
                 Buffer.from([0b1111_0000, encodedInt.length]),
@@ -1396,6 +1418,9 @@ export function dispatch_TDTreq(
                 max_nsdu_size - DT_TPDU_FIXED_HEADER_LENGTH,
                 c.max_tpdu_size - DT_TPDU_FIXED_HEADER_LENGTH,
             );
+            if (!Number.isSafeInteger(chunk_length) || chunk_length <= 0) {
+                return handleInvalidSequence(c);
+            }
             let i = 0;
             while (i < user_data.length) {
                 const tpdu: DT_TPDU = {
