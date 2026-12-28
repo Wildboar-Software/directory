@@ -9,8 +9,13 @@ import type { OperationDispatcherState } from "./OperationDispatcher.js";
 import {
     type ACDFTupleExtended,
     type ACDFTuple,
+    type ContextMatcher,
     getACDFTuplesFromACIItem,
     PERMISSION_CATEGORY_INVOKE,
+    checkOfControlsAndHierarchySelections,
+    checkOfMatchingUse,
+    checkOfRequestAttributeProfiles,
+    generalCheckOfSearchFilter,
 } from "@wildboar/x500";
 import {
     OperationProgress_nameResolutionPhase_completed,
@@ -88,11 +93,9 @@ import { UNTRUSTED_REQ_AUTH_LEVEL } from "../constants.js";
 import { bacSettings } from "../authz/bacSettings.js";
 import { AttributeTypeAndValue } from "@wildboar/pki-stub";
 import { getServiceAdminPoint } from "../dit/getServiceAdminPoint.js";
-import { is_empty_search_rule } from "../service/is_empty_search_rule.js";
-import { general_check_of_search_filter } from "../service/general_check_of_search_filter.js";
-import { check_of_request_attribute_profiles } from "../service/check_of_request_attribute_profiles.js";
-import { check_of_controls_and_hierarchy_selections } from "../service/check_of_controls_and_hierarchy_selections.js";
-import { check_of_matching_use } from "../service/check_of_matching_use.js";
+import getAttributeParentTypes from "../x500/getAttributeParentTypes.js";
+import getEqualityMatcherGetter from "../x500/getEqualityMatcherGetter.js";
+import getSubstringsMatcherGetter from "../x500/getSubstringsMatcherGetter.js";
 import { acdf } from "../authz/acdf.js";
 
 const SEARCH_RULE_BYTES = searchRules["&id"].toBytesUnsafe() as Uint8Array<ArrayBuffer>;
@@ -129,7 +132,11 @@ function check_search_rule (
     const state: SearchRuleCheckResult = {
         notification: [],
     };
-    const [general_result_step, general_result_state] = general_check_of_search_filter(ctx, search, rule);
+    const [general_result_step, general_result_state] = generalCheckOfSearchFilter(
+        search,
+        rule,
+        (oid) => getAttributeParentTypes(ctx, oid),
+    );
     if (general_result_step !== 0) {
         if (search.serviceControls?.serviceType) {
             state.notification.push(new Attribute(
@@ -206,7 +213,16 @@ function check_search_rule (
         state.clause_and_step_failed = [1, general_result_step];
         return state;
     }
-    const [request_attrs_step, request_attrs_state] = check_of_request_attribute_profiles(ctx, search, rule);
+    const [request_attrs_step, request_attrs_state] = checkOfRequestAttributeProfiles(
+        search,
+        rule,
+        (attributeType) => getAttributeParentTypes(ctx, attributeType),
+        getEqualityMatcherGetter(ctx),
+        (contextType): ContextMatcher | undefined => {
+            return ctx.contextTypes.get(contextType.toString())?.matcher;
+        },
+        getSubstringsMatcherGetter(ctx),
+    );
     if (request_attrs_step !== 0) {
         if (search.serviceControls?.serviceType) {
             state.notification.push(new Attribute(
@@ -307,7 +323,12 @@ function check_search_rule (
         state.clause_and_step_failed = [2, request_attrs_step];
         return state;
     }
-    const controls_result = check_of_controls_and_hierarchy_selections(search, rule);
+    const controls_result = checkOfControlsAndHierarchySelections(
+        rule,
+        search.hierarchySelections,
+        search.searchControlOptions,
+        search.serviceControls?.options,
+    );
     if (controls_result.step_failed) {
         if (search.serviceControls?.serviceType) {
             state.notification.push(new Attribute(
@@ -373,7 +394,7 @@ function check_search_rule (
         state.clause_and_step_failed = [3, controls_result.step_failed];
         return state;
     }
-    const matching_result = check_of_matching_use();
+    const matching_result = checkOfMatchingUse();
     if (matching_result.problem) {
         state.notification.push(new Attribute(
             searchServiceProblem["&id"],
@@ -776,7 +797,7 @@ async function searchRuleCheckProcedure_i (
     }
 
     // Step 4.
-    const empty_search_rule: SearchRule | undefined = candidate_search_rules.find(is_empty_search_rule);
+    const empty_search_rule: SearchRule | undefined = candidate_search_rules.find((sr) => sr.isSpecialEmptySearchRule());
     if (empty_search_rule) {
         return empty_search_rule; // This is the governing search rule.
     }
@@ -844,7 +865,7 @@ async function searchRuleCheckProcedure_i (
     if (DeniedSR.length > 0) {
         const compliant_non_empty_but_denied_rules: SearchRule[] = DeniedSR
             .filter((sr) => (
-                !is_empty_search_rule(sr)
+                !sr.isSpecialEmptySearchRule()
                 && !check_search_rule(ctx, searchArg, sr).clause_and_step_failed
             ));
         if (compliant_non_empty_but_denied_rules.length > 0) {

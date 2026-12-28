@@ -43,7 +43,7 @@ import {
 import {
     ChainingResults,
 } from "@wildboar/x500/DistributedOperations";
-import { getOptionallyProtectedValue } from "@wildboar/x500";
+import { getEffectiveControlsFromSearchRule, getOptionallyProtectedValue } from "@wildboar/x500";
 import {
     ServiceControlOptions_subentries as subentriesBit,
     ServiceControlOptions_chainingProhibited as chainingProhibitedBit,
@@ -357,7 +357,6 @@ import { HierarchySelections } from "@wildboar/x500/DirectoryAbstractService";
 import { getServiceAdminPoint } from "../dit/getServiceAdminPoint.js";
 import getEntryExistsFilter from "../database/entryExistsFilter.js";
 import { attributeValueFromDB } from "../database/attributeValueFromDB.js";
-import { getEffectiveControlsFromSearchRule } from "../service/getEffectiveControlsFromSearchRule.js";
 import { id_ar_serviceSpecificArea } from "@wildboar/x500/InformationFramework";
 import { ID_AR_SERVICE, ID_AUTONOMOUS } from "../../oidstr.js";
 import { isMatchAllFilter } from "../x500/isMatchAllFilter.js";
