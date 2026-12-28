@@ -3,10 +3,6 @@ import type { Context } from "../types/index.js";
 import { type LDAPSyntaxDecoder } from "@wildboar/ldap";
 import {
     ASN1Element,
-    BERElement,
-    ASN1TagClass,
-    ASN1Construction,
-    ASN1UniversalType,
     ObjectIdentifier,
     OBJECT_IDENTIFIER,
 } from "@wildboar/asn1";
@@ -67,24 +63,6 @@ import {
     LdapSyntaxDescription,
     _encode_LdapSyntaxDescription,
 } from "@wildboar/x500/LdapSystemSchema";
-import {
-    _encode_SubtreeSpecification,
-} from "@wildboar/x500/InformationFramework";
-import { getSubtreeSpecLexer } from "./lexSubtreeSpec.js";
-import { phone } from "phone";
-import decodeLDAPDN from "./decodeLDAPDN.js";
-import {
-    _encode_RelativeDistinguishedName,
-} from "@wildboar/pki-stub";
-import {
-    BootParameterSyntax,
-    _encode_BootParameterSyntax,
-} from "@wildboar/parity-schema/src/lib/modules/NIS/BootParameterSyntax.ta.js";
-import {
-    NISNetgroupTripleSyntax,
-    _encode_NISNetgroupTripleSyntax,
-} from "@wildboar/parity-schema/src/lib/modules/NIS/NISNetgroupTripleSyntax.ta.js";
-import { UtmCoordinates, _encode_UtmCoordinates } from "@wildboar/x500/SelectedAttributeTypes";
 import { UiiFormat_subset, UiiFormat_subset_baseObject, UiiFormat_subset_oneLevel, UiiFormat_subset_wholeSubtree } from "@wildboar/x500/SelectedAttributeTypes";
 import { UiiFilter, UiiFormat_next } from "@wildboar/x500/SelectedAttributeTypes";
 import { UiiFormat, _encode_UiiFormat } from "@wildboar/x500/SelectedAttributeTypes";
@@ -120,46 +98,6 @@ function ldapText (value: Uint8Array | string, encoding: BufferEncoding = "utf-8
         ? value
         : Buffer.from(value.buffer, value.byteOffset, value.byteLength).toString(encoding);
 }
-
-// export
-// const objectClasses: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-//     const str = Buffer.from(value).toString("utf-8");
-// };
-
-// export
-// const attributeTypes: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-//     const str = Buffer.from(value).toString("utf-8");
-// };
-
-// export
-// const matchingRules: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-//     const str = Buffer.from(value).toString("utf-8");
-// };
-
-// export
-// const matchingRuleUse: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-//     const str = Buffer.from(value).toString("utf-8");
-// };
-
-// export
-// const ldapSyntaxes: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-//     const str = Buffer.from(value).toString("utf-8");
-// };
-
-// export
-// const dITContentRules: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-//     const str = Buffer.from(value).toString("utf-8");
-// };
-
-// export
-// const dITStructureRules: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-//     const str = Buffer.from(value).toString("utf-8");
-// };
-
-// export
-// const nameForms: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-//     const str = Buffer.from(value).toString("utf-8");
-// };
 
 export
 function getDITStructureRulesDecoder (
@@ -1140,139 +1078,6 @@ const ldapSyntaxes: LDAPSyntaxDecoder = (_desc, value): ASN1Element => {
     return _encode_LdapSyntaxDescription(desc, DER);
 };
 
-export
-function getSubtreeSpecificationDecoder (
-    ctx: Context,
-): LDAPSyntaxDecoder {
-    const lexer = getSubtreeSpecLexer(ctx);
-    return function (_desc, value): ASN1Element {
-        const str = ldapText(value);
-        const ss = lexer(str);
-        return _encode_SubtreeSpecification(ss, DER);
-    };
-}
-
-export
-const telephoneNumber: LDAPSyntaxDecoder = (_desc, value): ASN1Element => {
-    const str = ldapText(value);
-    const phoneResult = phone(str, {
-        validateMobilePrefix: false,
-    });
-    if (!phoneResult.isValid) {
-        throw new Error("5a90e5b3-ccb6-4f20-9982-f3f4feb2054f");
-    }
-    const el = new BERElement(
-        ASN1TagClass.universal,
-        ASN1Construction.primitive,
-        ASN1UniversalType.printableString,
-    );
-    el.printableString = phoneResult.phoneNumber;
-    return el;
-};
-
-// export
-// const authPasswordSyntax: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-//     const str = Buffer.from(value).toString("utf-8");
-// };
-
-export
-const bootParameterSyntax: LDAPSyntaxDecoder = (_desc, value): ASN1Element => {
-    const str = ldapText(value);
-    const indexOfNextEq = str.indexOf("=");
-    if (indexOfNextEq < 0) {
-        throw new Error("2aaf79ea-5509-4380-bca1-822821123046");
-    }
-    const indexOfNextColon = str.indexOf(":", indexOfNextEq + 1);
-    if (indexOfNextColon < 0) {
-        throw new Error("fde3b2d4-d3af-4c4e-a0ba-071e25bb1f9e");
-    }
-    const key = str.slice(0, indexOfNextEq);
-    const server = str.slice(indexOfNextEq + 1, indexOfNextColon);
-    const path = str.slice(indexOfNextColon);
-    const bps = new BootParameterSyntax(key, server, path);
-    return _encode_BootParameterSyntax(bps, BER);
-};
-
-export
-const nisNetgroupTripleSyntax: LDAPSyntaxDecoder = (_desc, value): ASN1Element => {
-    const str = ldapText(value, "latin1");
-    const [ hostname, username, domainname ] = str.slice(1, -1).split(",");
-    const nts = new NISNetgroupTripleSyntax(
-        (hostname?.length && (hostname !== "-")) ? hostname : undefined,
-        (username?.length && (username !== "-")) ? username : undefined,
-        (domainname?.length && (domainname !== "-")) ? domainname : undefined,
-    );
-    return _encode_NISNetgroupTripleSyntax(nts, DER);
-};
-
-// export
-// const componentFilter: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-//     const str = Buffer.from(value).toString("utf-8");
-// };
-
-export
-const null_: LDAPSyntaxDecoder = (): ASN1Element => {
-    // Theoretically, we could check the syntax, but there's no point other than
-    // unnecessary policing.
-    return new BERElement(
-        ASN1TagClass.universal,
-        ASN1Construction.primitive,
-        ASN1UniversalType.nill,
-        null,
-    );
-};
-
-// export
-// const open: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-//     const str = Buffer.from(value).toString("utf-8");
-// };
-
-// export
-// const rdn: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-//     const str = Buffer.from(value).toString("utf-8");
-// };
-
-export
-function getRDNDecoder (ctx: Context): LDAPSyntaxDecoder {
-    return (_desc, value): ASN1Element => {
-        const dn = decodeLDAPDN(ctx, value);
-        return _encode_RelativeDistinguishedName(dn[0] ?? [], DER);
-    };
-}
-
-//   UtmCoordinates ::= SEQUENCE {
-//     zone      PrintableString,
-//     easting   NumericString,
-//     northing  NumericString }
-export
-const utmCoords: LDAPSyntaxDecoder = (_desc, value): ASN1Element => {
-    const str = ldapText(value, "latin1");
-    const v = JSON.parse(
-        str
-            .replace("zone", '"zone":')
-            .replace("easting", '"easting":')
-            .replace("northing", '"northing":')
-    );
-    if (typeof v !== "object" || !v) {
-        throw new Error("2bb01fa9-2280-4b25-9671-f061a85a6c56");
-    }
-    const zone = v["zone"];
-    const easting = v["easting"];
-    const northing = v["northing"];
-    if (!zone || !easting || !northing) {
-        throw new Error("a07f0033-ba6e-404b-a664-583fb6ac20a1");
-    }
-    if (
-        (typeof zone !== "string")
-        || (typeof easting !== "string")
-        || (typeof northing !== "string")
-    ) {
-        throw new Error("1c1289c7-c8dd-4a7b-98a0-a1abeeb6482e");
-    }
-    const u = new UtmCoordinates(zone, easting, northing);
-    return _encode_UtmCoordinates(u, BER);
-};
-
 // UiiFormat ::= SEQUENCE {
 //     baseObject  URI  OPTIONAL,
 //     subset      ENUMERATED {
@@ -1669,29 +1474,6 @@ const epcForm: LDAPSyntaxDecoder = (_desc, value): ASN1Element => {
     return _encode_EpcFormat(e, BER);
 };
 
-export
-const countryString3c: LDAPSyntaxDecoder = (_desc, value): ASN1Element => {
-    const str = ldapText(value, "latin1");
-    if (str.length > 3 || !/[A-Z]/.test(str)) {
-        throw new Error();
-    }
-    return _encodePrintableString(str, BER);
-};
-
-export
-const countryString3n: LDAPSyntaxDecoder = (_desc, value): ASN1Element => {
-    const str = ldapText(value, "latin1");
-    if (str.length > 3 || !/\d+/.test(str)) {
-        throw new Error();
-    }
-    return _encodeNumericString(str, BER);
-};
-
-export
-const dnsString: LDAPSyntaxDecoder = (_desc, value): ASN1Element => {
-    const str = ldapText(value);
-    return _encodeUTF8String(str, BER);
-};
 
 export
 const intEmailString: LDAPSyntaxDecoder = (_desc, value): ASN1Element => {

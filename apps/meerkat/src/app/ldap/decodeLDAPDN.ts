@@ -9,6 +9,7 @@ import {
 } from "@wildboar/dn";
 import { normalizeAttributeDescription } from "@wildboar/ldap";
 import { getLDAPSyntax } from "../x500/getLDAPSyntax.js";
+import getLDAPSyntaxDecoderOptions from "./getLDAPSyntaxDecoderOptions.js";
 
 /**
  * @summary Decode an LDAP distinguished name and reverse it.
@@ -34,6 +35,7 @@ function decodeLDAPDN (ctx: Context, dn: Uint8Array | string): RDNSequence {
     const dnStr: string = (typeof dn === "string")
         ? dn
         : Buffer.from(dn).toString("utf-8");
+    const options = getLDAPSyntaxDecoderOptions(ctx);
     return rdnSequenceFromStringX520(
         dnStr,
         ({ type, value, isHexstring }) => {
@@ -49,7 +51,7 @@ function decodeLDAPDN (ctx: Context, dn: Uint8Array | string): RDNSequence {
             if (!syntax_ || !syntax_.decoder) {
                 throw new Error(`ca45d142-f02a-4a75-9850-970868f910db: ${type}`);
             }
-            return new AttributeTypeAndValue(attr.id, syntax_.decoder({ oid: attr.id }, value));
+            return new AttributeTypeAndValue(attr.id, syntax_.decoder({ oid: attr.id }, value, options));
         },
     ).reverse();
 }

@@ -45,7 +45,7 @@ import { modifyEntry } from "@wildboar/x500/DirectoryAbstractService";
 import { removeEntry } from "@wildboar/x500/DirectoryAbstractService";
 import { search } from "@wildboar/x500/DirectoryAbstractService";
 import decodeLDAPDN from "../ldap/decodeLDAPDN.js";
-import { type LDAPSyntaxDecoder } from "@wildboar/ldap";
+import type { LDAPSyntaxDecoder, LDAPSyntaxDecoderOptions } from "@wildboar/ldap";
 import type {
     AttributeType,
 } from "@wildboar/x500/InformationFramework";
@@ -174,6 +174,7 @@ import {
 } from "@wildboar/x500/DirectoryAbstractService";
 import getAttributeParentTypes from "../x500/getAttributeParentTypes.js";
 import getLDAPDecoder from "../ldap/getLDAPDecoder.js";
+import getLDAPSyntaxDecoderOptions from "../ldap/getLDAPSyntaxDecoderOptions.js";
 import parseLDAPAttributeDescription from "../ldap/parseLDAPAttributeDescription.js";
 import {
     entryTtl,
@@ -291,7 +292,11 @@ function createAttributeErrorData (ctx: Context, descriptor: string): [ string, 
  *
  * @function
  */
-function convert_ldap_mod_to_dap_mod (ctx: Context, mod: LDAPEntryModification): EntryModification {
+function convert_ldap_mod_to_dap_mod (
+    ctx: Context,
+    mod: LDAPEntryModification,
+    decoderOptions: LDAPSyntaxDecoderOptions,
+): EntryModification {
     const description = parseLDAPAttributeDescription(mod.modification.type_);
     const { descriptor: desc, options } = description;
     const spec = ctx.attributeTypes.get(desc.toLowerCase());
@@ -304,7 +309,7 @@ function convert_ldap_mod_to_dap_mod (ctx: Context, mod: LDAPEntryModification):
     }
     const decoder = ldapSyntax.decoder;
     const type = { ...description, oid: spec.id };
-    const decode = (value: OCTET_STRING) => decoder(type, value);
+    const decode = (value: OCTET_STRING) => decoder(type, value, decoderOptions);
     const languages: string[] = options
         .filter((opt) => opt.toLowerCase().startsWith("lang-"))
         .map((opt) => opt.slice(5, 7));
@@ -431,7 +436,11 @@ function convert_ldap_mod_to_dap_mod (ctx: Context, mod: LDAPEntryModification):
  *
  * @function
  */
-function convert_ldap_ava_to_dap_ava (ctx: Context, ava: LDAPAttributeValueAssertion): AttributeValueAssertion {
+function convert_ldap_ava_to_dap_ava (
+    ctx: Context,
+    ava: LDAPAttributeValueAssertion,
+    decoderOptions: LDAPSyntaxDecoderOptions,
+): AttributeValueAssertion {
     const description = parseLDAPAttributeDescription(ava.attributeDesc);
     const { descriptor: desc, options } = description;
     const spec = ctx.attributeTypes.get(desc.toLowerCase());
@@ -465,7 +474,7 @@ function convert_ldap_ava_to_dap_ava (ctx: Context, ava: LDAPAttributeValueAsser
     }
     return new AttributeValueAssertion(
         spec.id,
-        decoder({ ...description, oid: spec.id }, ava.assertionValue),
+        decoder({ ...description, oid: spec.id }, ava.assertionValue, decoderOptions),
         contextAssertions.length
             ? {
                 selectedContexts: contextAssertions,
@@ -486,26 +495,30 @@ function convert_ldap_ava_to_dap_ava (ctx: Context, ava: LDAPAttributeValueAsser
  *
  * @function
  */
-function convert_ldap_filter_to_dap_filter (ctx: Context, filter: LDAPFilter): DAPFilter {
+function convert_ldap_filter_to_dap_filter (
+    ctx: Context,
+    filter: LDAPFilter,
+    decoderOptions: LDAPSyntaxDecoderOptions,
+): DAPFilter {
     if ("and" in filter) {
         return {
-            and: filter.and.map((sub) => convert_ldap_filter_to_dap_filter(ctx, sub)),
+            and: filter.and.map((sub) => convert_ldap_filter_to_dap_filter(ctx, sub, decoderOptions)),
         };
     }
     else if ("or" in filter) {
         return {
-            or: filter.or.map((sub) => convert_ldap_filter_to_dap_filter(ctx, sub)),
+            or: filter.or.map((sub) => convert_ldap_filter_to_dap_filter(ctx, sub, decoderOptions)),
         };
     }
     else if ("not" in filter) {
         return {
-            not: convert_ldap_filter_to_dap_filter(ctx, filter.not),
+            not: convert_ldap_filter_to_dap_filter(ctx, filter.not, decoderOptions),
         };
     }
     else if ("equalityMatch" in filter) {
         return {
             item: {
-                equality: convert_ldap_ava_to_dap_ava(ctx, filter.equalityMatch),
+                equality: convert_ldap_ava_to_dap_ava(ctx, filter.equalityMatch, decoderOptions),
             },
         };
     }
@@ -529,15 +542,15 @@ function convert_ldap_filter_to_dap_filter (ctx: Context, filter: LDAPFilter): D
                     filter.substrings.substrings.map((str) => {
                         if ("initial" in str) {
                             return {
-                                initial: decoder(type, str.initial),
+                                initial: decoder(type, str.initial, decoderOptions),
                             };
                         } else if ("any_" in str) {
                             return {
-                                any_: decoder(type, str.any_),
+                                any_: decoder(type, str.any_, decoderOptions),
                             };
                         } else if ("final" in str) {
                             return {
-                                final: decoder(type, str.final),
+                                final: decoder(type, str.final, decoderOptions),
                             };
                         } else {
                             throw new Error("dbe743ba-2333-4687-97a7-4e8189042a4a");
@@ -550,14 +563,14 @@ function convert_ldap_filter_to_dap_filter (ctx: Context, filter: LDAPFilter): D
     else if ("greaterOrEqual" in filter) {
         return {
             item: {
-                greaterOrEqual: convert_ldap_ava_to_dap_ava(ctx, filter.greaterOrEqual),
+                greaterOrEqual: convert_ldap_ava_to_dap_ava(ctx, filter.greaterOrEqual, decoderOptions),
             },
         };
     }
     else if ("lessOrEqual" in filter) {
         return {
             item: {
-                lessOrEqual: convert_ldap_ava_to_dap_ava(ctx, filter.lessOrEqual),
+                lessOrEqual: convert_ldap_ava_to_dap_ava(ctx, filter.lessOrEqual, decoderOptions),
             },
         };
     }
@@ -576,7 +589,7 @@ function convert_ldap_filter_to_dap_filter (ctx: Context, filter: LDAPFilter): D
     else if ("approxMatch" in filter) {
         return {
             item: {
-                approximateMatch: convert_ldap_ava_to_dap_ava(ctx, filter.approxMatch),
+                approximateMatch: convert_ldap_ava_to_dap_ava(ctx, filter.approxMatch, decoderOptions),
             },
         };
     }
@@ -611,7 +624,7 @@ function convert_ldap_filter_to_dap_filter (ctx: Context, filter: LDAPFilter): D
                         ? [ matchingRule.id ]
                         : [],
                     spec?.id,
-                    decoder({ ...description, oid: spec?.id }, filter.extensibleMatch.matchValue),
+                    decoder({ ...description, oid: spec?.id }, filter.extensibleMatch.matchValue, decoderOptions),
                     filter.extensibleMatch.dnAttributes,
                 ),
             },
@@ -762,6 +775,7 @@ function ldapRequestToDAPRequest (
     assn: ClientAssociation,
     req: LDAPMessage,
 ): Request | null {
+    const decoderOptions = getLDAPSyntaxDecoderOptions(ctx);
     const invokeId: InvokeId = {
         present: generateUnusedInvokeID(ctx),
     };
@@ -962,7 +976,7 @@ function ldapRequestToDAPRequest (
                 },
                 req.protocolOp.searchRequest.scope,
                 req.protocolOp.searchRequest.filter
-                    ? convert_ldap_filter_to_dap_filter(ctx, req.protocolOp.searchRequest.filter)
+                    ? convert_ldap_filter_to_dap_filter(ctx, req.protocolOp.searchRequest.filter, decoderOptions)
                     : undefined,
                 Boolean(req.protocolOp.searchRequest.derefAliases),
                 eis,
@@ -1027,7 +1041,7 @@ function ldapRequestToDAPRequest (
                 {
                     rdnSequence: decodeLDAPDN(ctx, req.protocolOp.modifyRequest.object),
                 },
-                req.protocolOp.modifyRequest.changes.map((c) => convert_ldap_mod_to_dap_mod(ctx, c)),
+                req.protocolOp.modifyRequest.changes.map((c) => convert_ldap_mod_to_dap_mod(ctx, c, decoderOptions)),
                 eis,
                 [],
                 new ServiceControls(
@@ -1087,7 +1101,7 @@ function ldapRequestToDAPRequest (
                                     [],
                                     attr.vals
                                         .map((val) => new Attribute_valuesWithContext_Item(
-                                            decoder(type, val),
+                                            decoder(type, val, decoderOptions),
                                             [
                                                 new X500Context(
                                                     ldapAttributeOptionContext["&id"],
@@ -1110,7 +1124,7 @@ function ldapRequestToDAPRequest (
                             } else {
                                 return new Attribute(
                                     spec.id,
-                                    attr.vals.map((value) => decoder(type, value)),
+                                    attr.vals.map((value) => decoder(type, value, decoderOptions)),
                                     undefined,
                                 );
                             }
@@ -1282,7 +1296,7 @@ function ldapRequestToDAPRequest (
                 },
                 new AttributeValueAssertion(
                     spec.id,
-                    decoder({ ...description, oid: spec.id }, req.protocolOp.compareRequest.ava.assertionValue),
+                    decoder({ ...description, oid: spec.id }, req.protocolOp.compareRequest.ava.assertionValue, decoderOptions),
                     contextAssertions.length
                         ? {
                             selectedContexts: contextAssertions,

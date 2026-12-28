@@ -1,9 +1,7 @@
-import { _decodeSequence } from "@wildboar/asn1/functional";
 import { Buffer } from "node:buffer";
 import type { Context } from "../types/index.js";
 import { type LDAPSyntaxEncoder } from "@wildboar/ldap";
 import { directoryStringToString } from "@wildboar/x500";
-import encodeLDAPDN from "./encodeLDAPDN.js";
 import type {
     UnboundedDirectoryString as UBS,
 } from "@wildboar/x500/SelectedAttributeTypes";
@@ -43,25 +41,6 @@ import {
     AttributeUsage_directoryOperation,
     AttributeUsage_distributedOperation,
     AttributeUsage_userApplications,
-} from "@wildboar/x500/InformationFramework";
-import {
-    _decode_SubtreeSpecification,
-} from "@wildboar/x500/InformationFramework";
-import {
-    Refinement,
-} from "@wildboar/x500/InformationFramework";
-import { phone } from "phone";
-import {
-    _decode_BootParameterSyntax,
-} from "@wildboar/parity-schema/src/lib/modules/NIS/BootParameterSyntax.ta.js";
-import {
-    _decode_NISNetgroupTripleSyntax,
-} from "@wildboar/parity-schema/src/lib/modules/NIS/NISNetgroupTripleSyntax.ta.js";
-import {
-    _decode_ComponentFilter,
-} from "@wildboar/parity-schema/src/lib/modules/RFC3687ComponentMatching/ComponentFilter.ta.js";
-import {
-    _decode_RelativeDistinguishedName,
 } from "@wildboar/x500/InformationFramework";
 import { _decode_UiiFormat } from "@wildboar/x500/SelectedAttributeTypes";
 import { UiiFilter } from "@wildboar/x500/SelectedAttributeTypes";
@@ -386,145 +365,6 @@ const nameForms: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
     return Buffer.from(`( ${fields.join(" ")} )`, "utf-8");
 };
 
-function refinementToString (ref: Refinement): string {
-    if ("item" in ref) {
-        return `item:${ref.item.toString()}`;
-    } else if ("and" in ref) {
-        return `and:{ ${ref.and.map(refinementToString).join(", ")} }`;
-    } else if ("or" in ref) {
-        return `or:{ ${ref.or.map(refinementToString).join(", ")} }`;
-    } else if ("not" in ref) {
-        return `not:${refinementToString(ref)}`;
-    } else {
-        return `and:{}`; // Not understood alternative shall just be treated as a NOOP.
-    }
-}
-
-export
-function getSubtreeSpecificationEncoder (
-    ctx: Context,
-): LDAPSyntaxEncoder {
-    return (_desc, value): Uint8Array => {
-        const ss = _decode_SubtreeSpecification(value);
-        const fields: string[] = [];
-        if (ss.base) {
-            const escapedLocalName: string = Buffer.from(encodeLDAPDN(ctx, ss.base))
-                .toString("utf-8")
-                .replace(/"/g, "\"\"");
-            fields.push(`base "${escapedLocalName}"`);
-        }
-        if (ss.specificExclusions) {
-            const seStr = ss.specificExclusions
-                .map((se) => {
-                    if ("chopBefore" in se) {
-                        const escapedLocalName: string = Buffer
-                            .from(encodeLDAPDN(ctx, se.chopBefore))
-                            .toString("utf-8")
-                            .replace(/"/g, "\"\"");
-                        return `chopBefore:"${escapedLocalName}"`;
-                    } else if ("chopAfter" in se) {
-                        const escapedLocalName: string = Buffer
-                            .from(encodeLDAPDN(ctx, se.chopAfter))
-                            .toString("utf-8")
-                            .replace(/"/g, "\"\"");
-                        return `chopAfter:"${escapedLocalName}"`;
-                    } else {
-                        return null;
-                    }
-                })
-                .filter((s): s is string => !!s)
-                .join(", ");
-            fields.push(`specificExclusions { ${seStr} }`);
-        }
-        if (ss.minimum) {
-            fields.push(`minimum ${ss.minimum}`);
-        }
-        if (ss.maximum) {
-            fields.push(`maximum ${ss.maximum}`);
-        }
-        if (ss.specificationFilter) {
-            fields.push(`specificationFilter ${refinementToString(ss.specificationFilter)}`);
-        }
-        return Buffer.from(`{ ${fields.join(", ")} }`, "utf-8");
-    };
-}
-
-export
-const telephoneNumber: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
-    const str = value.printableString;
-    try {
-        const pn: string | null = phone(str).phoneNumber;
-        if (!pn) {
-            return Buffer.from(str, "utf-8");
-        }
-        return Buffer.from(pn, "utf-8");
-    } catch {
-        return Buffer.from(str, "utf-8");
-    }
-};
-
-// export
-// const authPasswordSyntax: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
-
-// };
-
-export
-const bootParameterSyntax: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
-    const bps = _decode_BootParameterSyntax(value);
-    return Buffer.from(`${bps.key.replace(/=/g, "")}=${bps.server.replace(/:/g, "")}:${bps.path}`);
-};
-
-export
-const nisNetgroupTripleSyntax: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
-    const nts = _decode_NISNetgroupTripleSyntax(value);
-    const str = [
-        nts.hostname?.replace(/,/g, "") ?? "-",
-        nts.username?.replace(/,/g, "") ?? "-",
-        nts.domainname?.replace(/,/g, "") ?? "-",
-    ].join(",");
-    return Buffer.from(`(${str})`);
-};
-
-// export
-// const componentFilter: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
-//     const filter = _decode_ComponentFilter(value);
-// };
-
-export
-const null_: LDAPSyntaxEncoder = (): Uint8Array => {
-    return Buffer.from("NULL");
-};
-
-// export
-// const open: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
-
-// };
-
-export
-function getRDNEncoder (ctx: Context): LDAPSyntaxEncoder {
-    return (_desc, value): Uint8Array => {
-        const r = _decode_RelativeDistinguishedName(value);
-        return encodeLDAPDN(ctx, [ r ]);
-    };
-}
-
-//   UtmCoordinates ::= SEQUENCE {
-//     zone      PrintableString,
-//     easting   NumericString,
-//     northing  NumericString }
-export
-const utmCoordinates: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
-    const components = _decodeSequence(value);
-    if (components.length !== 3) {
-        throw new Error("833b2654-2626-4599-b7c9-f8f073c86de3");
-    }
-    const zone = components[0].printableString
-        .slice(0, 3).replace(/"/g, ""); // Just for good measure.
-    const easting = components[1].numericString;
-    const northing = components[2].numericString;
-    const str = `{ zone "${zone}", easting "${easting}", northing "${northing}" }`;
-    return Buffer.from(str);
-};
 
 // UiiFormat ::= SEQUENCE {
 //     baseObject  URI  OPTIONAL,
@@ -633,29 +473,4 @@ const epcForm: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
         substrings.push(`urnPrefix ${e.urnPrefix.replace(/"/g, "%22")}`);
     }
     return Buffer.from(`{ ${substrings.join(", ")} }`);
-}
-
-export
-const countryString3c: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
-    return Buffer.from(value.printableString);
-}
-
-export
-const countryString3n: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
-    return Buffer.from(value.numericString);
-}
-
-export
-const dnsString: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
-    return Buffer.from(value.utf8String);
-}
-
-export
-const intEmailString: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
-    return Buffer.from(value.utf8String);
-}
-
-export
-const jidString: LDAPSyntaxEncoder = (_desc, value): Uint8Array => {
-    return Buffer.from(value.utf8String);
 }

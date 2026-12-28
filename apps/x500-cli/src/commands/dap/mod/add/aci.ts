@@ -16,12 +16,14 @@ import type {
 } from "@wildboar/x500/DirectoryAbstractService";
 import {
     Attribute,
+    _decode_SubtreeSpecification,
 } from "@wildboar/x500/InformationFramework";
 import type {
     DistinguishedName,
 } from "@wildboar/x500/InformationFramework";
 import printCode from "../../../../printers/Code.js";
 import destringifyDN from "../../../../utils/destringifyDN.js";
+import getLDAPSyntaxDecoderOptions from "../../../../utils/getLDAPSyntaxDecoderOptions.js";
 import { FALSE_BIT, ObjectIdentifier, TRUE_BIT, OBJECT_IDENTIFIER } from "@wildboar/asn1";
 import type {
     ModAddACIItemArgs,
@@ -53,7 +55,7 @@ import {
 import {
     NameAndOptionalUID,
 } from "@wildboar/x500/SelectedAttributeTypes";
-import { lexSubtreeSpec } from "../../../../parsers/lexSubtreeSpec.js";
+import { syntaxDecoders } from "@wildboar/ldap";
 import {
     MaxValueCount,
 } from "@wildboar/x500/BasicAccessControl";
@@ -397,7 +399,9 @@ async function do_modify_add_aci (
                     argv.thisEntry ? null : undefined,
                     argv.userName?.map(nameAndUidFromStringGetter(ctx)),
                     argv.userGroup?.map(nameAndUidFromStringGetter(ctx)),
-                    argv.subtree?.map(lexSubtreeSpec),
+                    argv.subtree?.map((text) => _decode_SubtreeSpecification(
+                        syntaxDecoders.subtreeSpec({}, text, getLDAPSyntaxDecoderOptions(ctx)),
+                    )),
                 ),
                 [
                     new UserPermission(
