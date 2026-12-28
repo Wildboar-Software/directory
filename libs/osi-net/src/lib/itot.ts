@@ -1,4 +1,5 @@
 import { Buffer } from "node:buffer";
+import { url as inspectorUrl } from "node:inspector";
 import { ITOTSocket } from './tpkt.js';
 import { OSINetworkingOptions, WithOSINetworkingOptions } from "../index.js";
 import {
@@ -69,6 +70,7 @@ import {
     dispatch_S_UERind,
     dispatch_S_GTind,
     get_acse_ber_context,
+    handleInvalidPPDU,
 } from './presentation.js';
 import {
     createAssociationControlState,
@@ -86,6 +88,7 @@ import {
     dispatch_RLRQ,
     dispatch_P_CONcnf_reject,
     dispatch_ABRT,
+    TableA2AssociationState,
 } from './acse.js';
 import {
     CP_type,
@@ -135,6 +138,58 @@ import { randomBytes, randomInt } from 'node:crypto';
 
 const id_ber = ObjectIdentifier.fromParts([2, 1, 1]);
 const id_acse = ObjectIdentifier.fromParts([2, 2, 1, 0, 1]);
+
+const isDebugging = inspectorUrl() !== undefined;
+
+function decode_peer_asn1<T>(
+    input: Buffer | ASN1Element,
+    decoder: (element: BERElement) => T,
+): T | undefined {
+    try {
+        const bytes = Buffer.isBuffer(input)
+            ? input
+            : Buffer.from(input.toBytes());
+        const element = new BERElement();
+        if (element.fromBytes(bytes, true) !== bytes.length) {
+            if (isDebugging) {
+                console.log(`osi-net: trailing asn.1 ber data after ${decoder.name}`);
+            }
+            return undefined;
+        }
+        return decoder(element);
+    } catch (e) {
+        if (isDebugging) {
+            console.log("osi-net:", e);
+        }
+        // ASN.1 decoding errors are handled by the caller as a connection-local
+        // protocol abort. Do not include event dispatch in this try/catch:
+        // application listener exceptions must not be mistaken for bad input.
+        return undefined;
+    }
+}
+
+function abort_invalid_acse_apdu(
+    stack: ISOTransportOverTCPStack,
+    send_abort: boolean = true,
+): void {
+    const was_associated =
+        stack.acse.state !== TableA2AssociationState.STA0;
+    const abrt = new ABRT_apdu(
+        ABRT_source_acse_service_provider,
+        _enum_for_ABRT_diagnostic.protocol_error,
+        undefined,
+        undefined,
+        [],
+        undefined,
+    );
+    stack.acse.state = TableA2AssociationState.STA0;
+    if (was_associated) {
+        stack.acse.outgoingEvents.emit('A-ABRind', abrt);
+    }
+    if (send_abort) {
+        stack.acse.outgoingEvents.emit('ABRT', abrt);
+    }
+}
 
 export const TIMER_TIME_IN_MS: number = 3000;
 export const UUID_LENGTH_BYTES: number = 16;
@@ -555,11 +610,11 @@ export function create_itot_stack(
     stack.session.outgoingEvents.on('SCONind', (cn) => {
         const user_data = cn.extendedUserData ?? cn.userData;
         if (user_data) {
-            const el = new BERElement();
-            if (el.fromBytes(user_data, true) !== (user_data).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+            const ppdu = decode_peer_asn1(user_data, _decode_CP_type);
+            if (!ppdu) {
+                handleInvalidPPDU(stack.presentation);
+                return;
             }
-            const ppdu = _decode_CP_type(el);
             dispatch_CP(stack.presentation, ppdu);
         } else {
             const ac: ACCEPT_SPDU = {
@@ -588,11 +643,11 @@ export function create_itot_stack(
         }
     });
     stack.session.outgoingEvents.on('SDTind', (ssdu: Buffer) => {
-        const el = new BERElement();
-        if (el.fromBytes(ssdu, true) !== (ssdu).length) {
-            throw new Error("Trailing data after ASN.1 element.");
+        const ppdu = decode_peer_asn1(ssdu, _decode_User_data);
+        if (!ppdu) {
+            handleInvalidPPDU(stack.presentation);
+            return;
         }
-        const ppdu = _decode_User_data(el);
         dispatch_TD(stack.presentation, ppdu);
     });
     stack.session.outgoingEvents.on('SPABind', () => {
@@ -601,11 +656,11 @@ export function create_itot_stack(
     });
     stack.session.outgoingEvents.on('SCONcnf_accept', (spdu) => {
         if (spdu.userData) {
-            const el = new BERElement();
-            if (el.fromBytes(spdu.userData, true) !== (spdu.userData).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+            const ppdu = decode_peer_asn1(spdu.userData, _decode_CPA_PPDU);
+            if (!ppdu) {
+                handleInvalidPPDU(stack.presentation);
+                return;
             }
-            const ppdu = _decode_CPA_PPDU(el);
             dispatch_CPA(stack.presentation, ppdu);
         } else {
             const ab: ABORT_SPDU = {};
@@ -628,11 +683,11 @@ export function create_itot_stack(
     stack.session.outgoingEvents.on('SRELcnf_accept', (spdu) => {
         spdu.userData;
         if (spdu.userData) {
-            const el = new BERElement();
-            if (el.fromBytes(spdu.userData, true) !== (spdu.userData).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+            const user_data = decode_peer_asn1(spdu.userData, _decode_User_data);
+            if (!user_data) {
+                handleInvalidPPDU(stack.presentation);
+                return;
             }
-            const user_data = _decode_User_data(el);
             dispatch_S_RELcnf_accept(stack.presentation, user_data);
         } else {
             const user_data: User_data = {
@@ -643,11 +698,11 @@ export function create_itot_stack(
     });
     stack.session.outgoingEvents.on('SRELcnf_reject', (spdu) => {
         if (spdu.userData) {
-            const el = new BERElement();
-            if (el.fromBytes(spdu.userData, true) !== (spdu.userData).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+            const user_data = decode_peer_asn1(spdu.userData, _decode_User_data);
+            if (!user_data) {
+                handleInvalidPPDU(stack.presentation);
+                return;
             }
-            const user_data = _decode_User_data(el);
             dispatch_S_RELcnf_reject(stack.presentation, user_data);
         } else {
             const user_data: User_data = {
@@ -658,11 +713,11 @@ export function create_itot_stack(
     });
     stack.session.outgoingEvents.on('SRELind', (spdu) => {
         if (spdu.userData) {
-            const el = new BERElement();
-            if (el.fromBytes(spdu.userData, true) !== (spdu.userData).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+            const user_data = decode_peer_asn1(spdu.userData, _decode_User_data);
+            if (!user_data) {
+                handleInvalidPPDU(stack.presentation);
+                return;
             }
-            const user_data = _decode_User_data(el);
             dispatch_S_RELind(stack.presentation, user_data);
         } else {
             const user_data: User_data = {
@@ -673,11 +728,11 @@ export function create_itot_stack(
     });
     stack.session.outgoingEvents.on('SUABind', (spdu) => {
         if (spdu.userData) {
-            const el = new BERElement();
-            if (el.fromBytes(spdu.userData, true) !== (spdu.userData).length) {
-                throw new Error("Trailing data after ASN.1 element.");
+            const ppdu = decode_peer_asn1(spdu.userData, _decode_Abort_type);
+            if (!ppdu) {
+                handleInvalidPPDU(stack.presentation);
+                return;
             }
-            const ppdu = _decode_Abort_type(el);
             if ('aru_ppdu' in ppdu) {
                 dispatch_ARU(stack.presentation, ppdu.aru_ppdu);
             } else if ('arp_ppdu' in ppdu) {
@@ -700,7 +755,11 @@ export function create_itot_stack(
         );
         if (pdv) {
             const [, value] = pdv;
-            const aare = _decode_AARE_apdu(value);
+            const aare = decode_peer_asn1(value, _decode_AARE_apdu);
+            if (!aare) {
+                abort_invalid_acse_apdu(stack);
+                return;
+            }
             if (aare.result === ACSEResult_acceptance) {
                 dispatch_AARE_accept(stack.acse, aare);
             } else {
@@ -724,7 +783,11 @@ export function create_itot_stack(
         );
         if (pdv) {
             const [, value] = pdv;
-            const aare = _decode_AARE_apdu(value);
+            const aare = decode_peer_asn1(value, _decode_AARE_apdu);
+            if (!aare) {
+                abort_invalid_acse_apdu(stack);
+                return;
+            }
             if (aare.result === ACSEResult_acceptance) {
                 // Do nothing: you cannot accept an ACSE connection within a P-CONNECT rejection.
             } else {
@@ -740,7 +803,11 @@ export function create_itot_stack(
         );
         if (pdv) {
             const [, value] = pdv;
-            const aarq = _decode_AARQ_apdu(value);
+            const aarq = decode_peer_asn1(value, _decode_AARQ_apdu);
+            if (!aarq) {
+                abort_invalid_acse_apdu(stack);
+                return;
+            }
             dispatch_AARQ(stack.acse, aarq);
         } else {
             dispatch_P_UABreq(stack.presentation, get_aru(stack.presentation));
@@ -760,7 +827,15 @@ export function create_itot_stack(
         );
         if (pdv) {
             const [, value] = pdv;
-            const abrt = _decode_ABRT_apdu(value);
+            const abrt = decode_peer_asn1(value, _decode_ABRT_apdu);
+            if (!abrt) {
+                // P-UABind already reports a peer abort. Sending an ABRT in
+                // response would issue another P-U-ABORT while this
+                // association is being torn down, potentially creating an
+                // abort loop.
+                abort_invalid_acse_apdu(stack, false);
+                return;
+            }
             dispatch_ABRT(stack.acse, abrt);
         } else {
             /* NOOP: To prevent infinite abort loop. */
@@ -771,7 +846,11 @@ export function create_itot_stack(
         const pdv = require_acse_user_data(ppdu);
         if (pdv) {
             const [, value] = pdv;
-            const rlre = _decode_RLRE_apdu(value);
+            const rlre = decode_peer_asn1(value, _decode_RLRE_apdu);
+            if (!rlre) {
+                abort_invalid_acse_apdu(stack);
+                return;
+            }
             dispatch_RLRE_accept(stack.acse, rlre);
         } else {
             dispatch_P_UABreq(stack.presentation, get_aru(stack.presentation));
@@ -781,7 +860,11 @@ export function create_itot_stack(
         const pdv = require_acse_user_data(ppdu);
         if (pdv) {
             const [, value] = pdv;
-            const rlre = _decode_RLRE_apdu(value);
+            const rlre = decode_peer_asn1(value, _decode_RLRE_apdu);
+            if (!rlre) {
+                abort_invalid_acse_apdu(stack);
+                return;
+            }
             dispatch_RLRE_reject(stack.acse, rlre);
         } else {
             dispatch_P_UABreq(stack.presentation, get_aru(stack.presentation));
@@ -791,7 +874,11 @@ export function create_itot_stack(
         const pdv = require_acse_user_data(ppdu);
         if (pdv) {
             const [, value] = pdv;
-            const rlrq = _decode_RLRQ_apdu(value);
+            const rlrq = decode_peer_asn1(value, _decode_RLRQ_apdu);
+            if (!rlrq) {
+                abort_invalid_acse_apdu(stack);
+                return;
+            }
             dispatch_RLRQ(stack.acse, rlrq);
         } else {
             dispatch_P_UABreq(stack.presentation, get_aru(stack.presentation));
