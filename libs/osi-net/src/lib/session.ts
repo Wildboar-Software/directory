@@ -3332,8 +3332,20 @@ function encodeConnectAcceptItem(
     }
     if (cai.tsduMaximumSize) {
         const value = Buffer.allocUnsafe(4);
-        value.writeUint16BE(Math.min(cai.tsduMaximumSize.initiator_to_responder, DEFAULT_MAX_TSDU_SIZE));
-        value.writeUint16BE(Math.min(cai.tsduMaximumSize.responder_to_initiator, DEFAULT_MAX_TSDU_SIZE));
+        value.writeUint16BE(
+            Math.min(
+                cai.tsduMaximumSize.initiator_to_responder,
+                DEFAULT_MAX_TSDU_SIZE,
+            ),
+            0,
+        );
+        value.writeUint16BE(
+            Math.min(
+                cai.tsduMaximumSize.responder_to_initiator,
+                DEFAULT_MAX_TSDU_SIZE,
+            ),
+            2,
+        );
         ret.parameters.push({
             pi: PI_TSDU_MAX_SIZE,
             value,
