@@ -5,6 +5,8 @@ import {
     decode_CR,
     dispatch_TDTreq,
     dispatch_CR,
+    dispatch_DT,
+    dispatch_NDISind,
     encode_CR,
     NetworkLayerService,
     PC_TPDU_PREF_MAX_TPDU_SIZE,
@@ -147,5 +149,45 @@ describe('transport TPDU size handling', () => {
         if (Array.isArray(decoded)) {
             expect(decoded[1].preferred_max_tpdu_size).toBe(65408);
         }
+    });
+});
+
+describe('transport TSDU reassembly', () => {
+    it('reassembles fragments, resets before indication, and keeps results independent', () => {
+        const connection = createTransportConnection(networkService(), 4096);
+        connection.state = TransportConnectionState.OPEN;
+        const received: Buffer[] = [];
+        connection.outgoingEvents.on('TSDU', (data) => {
+            expect(connection.dataReassembly).toBeUndefined();
+            received.push(data);
+        });
+        const fragment = Buffer.from([0x42]);
+        for (let i = 0; i < 4096; i++) {
+            dispatch_DT(connection, {
+                roa: false, nr: 0, eot: i === 4095, user_data: fragment,
+            });
+        }
+        expect(received).toEqual([Buffer.alloc(4096, 0x42)]);
+        dispatch_DT(connection, {
+            roa: false, nr: 0, eot: true, user_data: Buffer.from([7]),
+        });
+        expect(received).toEqual([Buffer.alloc(4096, 0x42), Buffer.from([7])]);
+    });
+
+    it('discards partial data on overflow and disconnect', () => {
+        const connection = createTransportConnection(networkService(), 3);
+        connection.state = TransportConnectionState.OPEN;
+        const disconnect = vi.fn();
+        connection.outgoingEvents.on('NDISreq', disconnect);
+        const segment = { roa: false, nr: 0, eot: false, user_data: Buffer.from([1, 2]) };
+        dispatch_DT(connection, segment);
+        expect(connection.dataReassembly?.view()).toEqual(Buffer.from([1, 2]));
+        dispatch_DT(connection, segment);
+        expect(disconnect).toHaveBeenCalledOnce();
+        expect(connection.dataReassembly).toBeUndefined();
+
+        dispatch_DT(connection, segment);
+        dispatch_NDISind(connection);
+        expect(connection.dataReassembly).toBeUndefined();
     });
 });

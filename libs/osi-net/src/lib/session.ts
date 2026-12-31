@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import { TypedEmitter } from 'tiny-typed-emitter';
+import { ReassemblyBuffer } from './ReassemblyBuffer.js';
 
 type SerialNumber = number;
 
@@ -996,6 +997,7 @@ export function dispatch_SUABreq(
     state: SessionServiceConnectionState,
     ab: ABORT_SPDU
 ): void {
+    discardSessionReassembly(state);
     const p02_local_choice: boolean = false;
     const p02: boolean = p02_local_choice && !state.TEXP;
     /// See ITU Rec. X.225 (1995), page 161, footnote 4.
@@ -1133,6 +1135,7 @@ export function dispatch_TCONcnf(
 export function dispatch_TDISind(
     state: SessionServiceConnectionState
 ): void {
+    discardSessionReassembly(state);
     switch (state.state) {
         case TableA2SessionConnectionState.STA01A:
         case TableA2SessionConnectionState.STA16: {
@@ -1245,6 +1248,7 @@ export function dispatch_AB_nr(
     state: SessionServiceConnectionState,
     spdu: ABORT_SPDU
 ): void {
+    discardSessionReassembly(state);
     state.cn = undefined;
     const p02_local_choice: boolean = false;
     const p02: boolean = p02_local_choice && !state.TEXP;
@@ -1333,6 +1337,7 @@ export function dispatch_AB_r(
     state: SessionServiceConnectionState,
     spdu: ABORT_SPDU
 ): void {
+    discardSessionReassembly(state);
     state.cn = undefined;
     const p02_local_choice: boolean = false;
     const p02: boolean = p02_local_choice && !state.TEXP;
@@ -1580,17 +1585,28 @@ export function dispatch_CDO(
             const p202: boolean = (spdu.enclosureItem & 0b10) > 0; // End of user data.
             // [50: Preserve user data for subsequent SCONind]
             if (spdu.userData) {
-                if ((state.userDataBuffer.length + spdu.userData.length) > state.max_ssdu_size) {
-                    return handle_too_large_ssdu(state);
-                }
-                state.userDataBuffer = Buffer.concat([
+                const data = appendSessionFragment(
+                    state,
+                    'connectOverflowReassembly',
                     state.userDataBuffer,
                     spdu.userData,
-                ]);
+                );
+                if (!data) {
+                    // The accumulated CONNECT data exceeds the configured SSDU
+                    // limit or cannot be represented in a Node.js Buffer.
+                    state.connectOverflowReassembly = undefined;
+                    state.userDataBuffer = Buffer.alloc(0);
+                    return handle_too_large_ssdu(state);
+                }
+                state.userDataBuffer = data;
             }
             if (p202) {
                 state.state = TableA2SessionConnectionState.STA08;
-                const oldBuffer = state.userDataBuffer;
+                const oldBuffer = finishSessionData(
+                    state,
+                    'connectOverflowReassembly',
+                    state.userDataBuffer,
+                ) ?? Buffer.alloc(0);
                 state.userDataBuffer = Buffer.alloc(0);
                 state.outgoingEvents.emit('SCONind', {
                     ...cn,
@@ -1655,6 +1671,7 @@ export function dispatch_CN(
             if (!p76) {
                 if (p204) {
                     // [50]: Preserve user data for subsequent SCONind
+                    state.connectOverflowReassembly = undefined;
                     state.userDataBuffer =
                         spdu.extendedUserData ??
                         spdu.userData ??
@@ -2871,6 +2888,10 @@ export interface SessionServiceConnectionState
      */
     connectData: Buffer;
     userDataBuffer: Buffer;
+    /** Capacity for inbound CN/CDO user data; `userDataBuffer` is its initialized view. */
+    connectOverflowReassembly?: ReassemblyBuffer;
+    /** Capacity for user data in `in_progress_spdu`, shared by all SPDU types. */
+    spduDataReassembly?: ReassemblyBuffer;
     outgoingEvents: SessionLayerOutgoingEventEmitter;
     max_ssdu_size: number;
 
@@ -4444,6 +4465,7 @@ export function parse_PR_SPDU(spdu: SPDU): PREPARE_SPDU | number {
 export function handleInvalidSequence(
     state: SessionServiceConnectionState
 ): void {
+    discardSessionReassembly(state);
     if (!state.transport.connected()) {
         return;
     }
@@ -4459,6 +4481,7 @@ export function handleInvalidSequence(
 export function handleInvalidSPDU(
     state: SessionServiceConnectionState
 ): void {
+    discardSessionReassembly(state);
     if (!state.transport.connected()) {
         return;
     }
@@ -4474,6 +4497,7 @@ export function handleInvalidSPDU(
 export function handle_too_large_ssdu(
     state: SessionServiceConnectionState
 ): void {
+    discardSessionReassembly(state);
     if (!state.transport.connected()) {
         return;
     }
@@ -4488,6 +4512,62 @@ export function handle_too_large_ssdu(
 
 function spdu_is_complete (enclosure: ACCEPT_SPDU["enclosureItem"]): boolean {
     return (enclosure === undefined) || ((enclosure & 0b10) > 0);
+}
+
+/** Discard incomplete SSDUs after a session abort, disconnect, or error. */
+function discardSessionReassembly(state: SessionServiceConnectionState): void {
+    state.connectOverflowReassembly = undefined;
+    state.spduDataReassembly = undefined;
+    state.userDataBuffer = Buffer.alloc(0);
+    state.in_progress_spdu = undefined;
+}
+
+/**
+ * Append one session-user-data fragment without repeatedly copying the
+ * assembled prefix. The first SPDU's other parameters remain in
+ * `in_progress_spdu` as required by X.225 section 7.37.1.
+ *
+ * The returned view contains only initialized bytes and remains owned by the
+ * reassembly buffer. Return undefined without appending if the SSDU is too
+ * large. Separate buffers are used for CONNECT overflow and ordinary SPDUs.
+ */
+function appendSessionFragment(
+    state: SessionServiceConnectionState,
+    field: 'connectOverflowReassembly' | 'spduDataReassembly',
+    previous: Buffer | undefined,
+    fragment: Buffer | undefined,
+): Buffer | undefined {
+    const prefix = previous ?? Buffer.alloc(0);
+    const chunk = fragment ?? Buffer.alloc(0);
+    if (prefix.length + chunk.length > state.max_ssdu_size) {
+        return undefined;
+    }
+    let reassembly = state[field];
+    if (!reassembly) {
+        reassembly = new ReassemblyBuffer();
+        if (!reassembly.append(prefix, state.max_ssdu_size)) {
+            return undefined;
+        }
+        state[field] = reassembly;
+    }
+    if (!reassembly.append(chunk, state.max_ssdu_size)) {
+        return undefined;
+    }
+    return reassembly.view();
+}
+
+/**
+ * Transfer completed session data to the state-machine dispatcher and drop
+ * the temporary capacity before emitting any synchronous events.
+ */
+function finishSessionData(
+    state: SessionServiceConnectionState,
+    field: 'connectOverflowReassembly' | 'spduDataReassembly',
+    unsegmented: Buffer | undefined,
+): Buffer | undefined {
+    const reassembly = state[field];
+    state[field] = undefined;
+    return reassembly ? reassembly.take() : unsegmented;
 }
 
 export function handleSPDU(
@@ -4532,20 +4612,18 @@ export function handleSPDU(
                 return [state, ac];
             }
             if (state.in_progress_spdu) {
-                const buffer = state.in_progress_spdu.ac.userData ?? Buffer.alloc(0);
-                const chunk = ac.userData ?? Buffer.alloc(0);
-                if (buffer.length + chunk.length > state.max_ssdu_size) {
+                const data = appendSessionFragment(state, 'spduDataReassembly',
+                    state.in_progress_spdu.ac.userData, ac.userData);
+                if (!data) {
                     return [state, ERR_SSDU_TOO_LARGE];
                 }
-                state.in_progress_spdu.ac.userData = Buffer.concat([
-                    state.in_progress_spdu.ac.userData ?? Buffer.alloc(0),
-                    ac.userData ?? Buffer.alloc(0),
-                ]);
+                state.in_progress_spdu.ac.userData = data;
             } else {
                 state.in_progress_spdu = { ac };
             }
             if (spdu_is_complete(ac.enclosureItem)) {
                 const spdu = state.in_progress_spdu.ac;
+                spdu.userData = finishSessionData(state, 'spduDataReassembly', spdu.userData);
                 state.in_progress_spdu = undefined;
                 dispatch_AC(state, spdu);
                 return [state];
@@ -4561,20 +4639,18 @@ export function handleSPDU(
                 return [state, rf];
             }
             if (state.in_progress_spdu) {
-                const buffer = state.in_progress_spdu.rf.reasonData ?? Buffer.alloc(0);
-                const chunk = rf.reasonData ?? Buffer.alloc(0);
-                if (buffer.length + chunk.length > state.max_ssdu_size) {
+                const data = appendSessionFragment(state, 'spduDataReassembly',
+                    state.in_progress_spdu.rf.reasonData, rf.reasonData);
+                if (!data) {
                     return [state, ERR_SSDU_TOO_LARGE];
                 }
-                state.in_progress_spdu.rf.reasonData = Buffer.concat([
-                    state.in_progress_spdu.rf.reasonData ?? Buffer.alloc(0),
-                    rf.reasonData ?? Buffer.alloc(0),
-                ]);
+                state.in_progress_spdu.rf.reasonData = data;
             } else {
                 state.in_progress_spdu = { rf };
             }
             if (spdu_is_complete(rf.enclosureItem)) {
                 const spdu = state.in_progress_spdu.rf;
+                spdu.reasonData = finishSessionData(state, 'spduDataReassembly', spdu.reasonData);
                 state.in_progress_spdu = undefined;
                 const r: boolean = rf.transportDisconnect === TRANSPORT_DISCONNECT_KEPT;
                 if (r) {
@@ -4596,18 +4672,20 @@ export function handleSPDU(
                 return [state, fn];
             }
             if (state.in_progress_spdu) {
-                const buffer = state.in_progress_spdu.fn.userData ?? Buffer.alloc(0);
-                const chunk = fn.userData ?? Buffer.alloc(0);
-                if (buffer.length + chunk.length > state.max_ssdu_size) {
+                const data = appendSessionFragment(state, 'spduDataReassembly',
+                    state.in_progress_spdu.fn.userData, fn.userData);
+                if (!data) {
                     return [state, ERR_SSDU_TOO_LARGE];
                 }
-                state.in_progress_spdu.fn.userData = Buffer.concat([ buffer, chunk ]);
+                state.in_progress_spdu.fn.userData = data;
             } else {
                 state.in_progress_spdu = { fn };
             }
             if (spdu_is_complete(fn.enclosureItem)) {
                 const spdu: FINISH_SPDU = {
                     ...state.in_progress_spdu.fn,
+                    userData: finishSessionData(state, 'spduDataReassembly',
+                        state.in_progress_spdu.fn.userData),
                     enclosureItem: 0b11,
                 };
                 state.in_progress_spdu = undefined;
@@ -4631,18 +4709,20 @@ export function handleSPDU(
                 return [state, dn];
             }
             if (state.in_progress_spdu) {
-                const buffer = state.in_progress_spdu.dn.userData ?? Buffer.alloc(0);
-                const chunk = dn.userData ?? Buffer.alloc(0);
-                if (buffer.length + chunk.length > state.max_ssdu_size) {
+                const data = appendSessionFragment(state, 'spduDataReassembly',
+                    state.in_progress_spdu.dn.userData, dn.userData);
+                if (!data) {
                     return [state, ERR_SSDU_TOO_LARGE];
                 }
-                state.in_progress_spdu.dn.userData = Buffer.concat([ buffer, chunk ]);
+                state.in_progress_spdu.dn.userData = data;
             } else {
                 state.in_progress_spdu = { dn };
             }
             if (spdu_is_complete(dn.enclosureItem)) {
                 const spdu: DISCONNECT_SPDU = {
                     ...state.in_progress_spdu.dn,
+                    userData: finishSessionData(state, 'spduDataReassembly',
+                        state.in_progress_spdu.dn.userData),
                     enclosureItem: 0b11,
                 };
                 state.in_progress_spdu = undefined;
@@ -4660,18 +4740,20 @@ export function handleSPDU(
                 return [state, nf];
             }
             if (state.in_progress_spdu) {
-                const buffer = state.in_progress_spdu.nf.userData ?? Buffer.alloc(0);
-                const chunk = nf.userData ?? Buffer.alloc(0);
-                if (buffer.length + chunk.length > state.max_ssdu_size) {
+                const data = appendSessionFragment(state, 'spduDataReassembly',
+                    state.in_progress_spdu.nf.userData, nf.userData);
+                if (!data) {
                     return [state, ERR_SSDU_TOO_LARGE];
                 }
-                state.in_progress_spdu.nf.userData = Buffer.concat([ buffer, chunk ]);
+                state.in_progress_spdu.nf.userData = data;
             } else {
                 state.in_progress_spdu = { nf };
             }
             if (spdu_is_complete(nf.enclosureItem)) {
                 const spdu: NOT_FINISHED_SPDU = {
                     ...state.in_progress_spdu.nf,
+                    userData: finishSessionData(state, 'spduDataReassembly',
+                        state.in_progress_spdu.nf.userData),
                     enclosureItem: 0b11,
                 };
                 state.in_progress_spdu = undefined;
@@ -4689,18 +4771,20 @@ export function handleSPDU(
                 return [state, ab];
             }
             if (state.in_progress_spdu) {
-                const buffer = state.in_progress_spdu.ab.userData ?? Buffer.alloc(0);
-                const chunk = ab.userData ?? Buffer.alloc(0);
-                if (buffer.length + chunk.length > state.max_ssdu_size) {
+                const data = appendSessionFragment(state, 'spduDataReassembly',
+                    state.in_progress_spdu.ab.userData, ab.userData);
+                if (!data) {
                     return [state, ERR_SSDU_TOO_LARGE];
                 }
-                state.in_progress_spdu.ab.userData = Buffer.concat([ buffer, chunk ]);
+                state.in_progress_spdu.ab.userData = data;
             } else {
                 state.in_progress_spdu = { ab };
             }
             if (spdu_is_complete(ab.enclosureItem)) {
                 const spdu: ABORT_SPDU = {
                     ...state.in_progress_spdu.ab,
+                    userData: finishSessionData(state, 'spduDataReassembly',
+                        state.in_progress_spdu.ab.userData),
                     enclosureItem: 0b11,
                 };
                 state.in_progress_spdu = undefined;
@@ -4734,18 +4818,20 @@ export function handleSPDU(
                 return [state, dt];
             }
             if (state.in_progress_spdu) {
-                const buffer = state.in_progress_spdu.dt.userInformation ?? Buffer.alloc(0);
-                const chunk = dt.userInformation ?? Buffer.alloc(0);
-                if (buffer.length + chunk.length > state.max_ssdu_size) {
+                const data = appendSessionFragment(state, 'spduDataReassembly',
+                    state.in_progress_spdu.dt.userInformation, dt.userInformation);
+                if (!data) {
                     return [state, ERR_SSDU_TOO_LARGE];
                 }
-                state.in_progress_spdu.dt.userInformation = Buffer.concat([ buffer, chunk ]);
+                state.in_progress_spdu.dt.userInformation = data;
             } else {
                 state.in_progress_spdu = { dt };
             }
             if (spdu_is_complete(dt.enclosureItem)) {
                 const spdu: DATA_TRANSFER_SPDU = {
                     ...state.in_progress_spdu.dt,
+                    userInformation: finishSessionData(state, 'spduDataReassembly',
+                        state.in_progress_spdu.dt.userInformation) ?? Buffer.alloc(0),
                     enclosureItem: 0b11,
                 };
                 state.in_progress_spdu = undefined;
@@ -5043,6 +5129,7 @@ export function receiveTSDU(
     for (const spdu of spdus) {
         const [newConnState, errCode] = handleSPDU(state, spdu);
         if (errCode !== undefined) {
+            discardSessionReassembly(state);
             return errCode;
         }
         Object.assign(state, newConnState); // So we can keep the same reference.

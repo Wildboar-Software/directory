@@ -2,6 +2,7 @@ import { Buffer } from "node:buffer";
 import { TypedEmitter } from 'tiny-typed-emitter';
 import { strict as assert } from 'node:assert';
 import { randomBytes } from 'node:crypto';
+import { ReassemblyBuffer } from './ReassemblyBuffer.js';
 
 export type ReturnCode = number;
 export type ParseResult<T> = [number, T] | ReturnCode;
@@ -218,7 +219,8 @@ export interface TransportConnection {
     state: TransportConnectionState;
     network: NetworkLayerService;
     outgoingEvents: TransportLayerOutgoingEventEmitter;
-    dataBuffer: Buffer;
+    /** Incoming TSDU fragments; absent between TSDUs. */
+    dataReassembly?: ReassemblyBuffer;
     remote_ref: number;
     local_ref: number;
     local_t_selector?: Buffer;
@@ -258,7 +260,6 @@ export function createTransportConnection(
         state: TransportConnectionState.CLOSED,
         network,
         outgoingEvents,
-        dataBuffer: Buffer.alloc(0),
         remote_ref: 0,
         local_ref: 0,
         max_tpdu_size,
@@ -1285,6 +1286,7 @@ export function encode_ER(tpdu: ER_TPDU): Buffer {
 export function implicitNormalRelease(
     c: TransportConnection
 ): void {
+    c.dataReassembly = undefined;
     c.outgoingEvents.emit('NDISreq');
 }
 
@@ -1453,6 +1455,7 @@ export function dispatch_TDISreq(
     c: TransportConnection,
     tpdu: DR_TPDU
 ): void {
+    c.dataReassembly = undefined;
     switch (c.state) {
         case TransportConnectionState.WFNC: {
             c.state = TransportConnectionState.CLOSED;
@@ -1504,6 +1507,7 @@ export function dispatch_TDISreq(
 }
 
 export function dispatch_NDISind(c: TransportConnection): void {
+    c.dataReassembly = undefined;
     switch (c.state) {
         case TransportConnectionState.WFNC:
         case TransportConnectionState.WFCC:
@@ -1539,6 +1543,7 @@ export function dispatch_NCONconf(
 }
 
 export function dispatch_NRSTind(c: TransportConnection): void {
+    c.dataReassembly = undefined;
     switch (c.state) {
         case TransportConnectionState.WFCC:
         case TransportConnectionState.OPEN:
@@ -1815,14 +1820,15 @@ export function dispatch_DT(
     // }
     switch (c.state) {
         case TransportConnectionState.OPEN: {
-            if (c.dataBuffer.length + tpdu.user_data.length > c.max_tsdu_size) {
+            if (!c.dataReassembly) {
+                c.dataReassembly = new ReassemblyBuffer();
+            }
+            if (!c.dataReassembly.append(tpdu.user_data, c.max_tsdu_size)) {
                 return handle_too_large_tsdu(c);
             }
-            c.dataBuffer = Buffer.concat([c.dataBuffer, tpdu.user_data]);
             if (tpdu.eot) {
-                const oldBuf = c.dataBuffer;
-                const newBuf = Buffer.alloc(0);
-                c.dataBuffer = newBuf;
+                const oldBuf = c.dataReassembly.take();
+                c.dataReassembly = undefined;
                 c.outgoingEvents.emit('TSDU', oldBuf);
             }
             return;

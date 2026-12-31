@@ -1,0 +1,174 @@
+import { Buffer } from 'node:buffer';
+import { describe, expect, it, vi } from 'vitest';
+import {
+    dispatch_CDO,
+    dispatch_CN,
+    dispatch_SRELreq,
+    dispatch_SUABreq,
+    dispatch_TDISind,
+    ERR_SSDU_TOO_LARGE,
+    handleSPDU,
+    newSessionConnection,
+    PGI_USER_DATA,
+    PI_ENCLOSURE_ITEM,
+    PI_REASON_CODE,
+    PI_TRANSPORT_DISCONNECT,
+    SI_AB_SPDU,
+    SI_AC_SPDU,
+    SI_DN_SPDU,
+    SI_DT_SPDU,
+    SI_FN_SPDU,
+    SI_NF_SPDU,
+    SI_RF_SPDU,
+    TableA2SessionConnectionState,
+    type SPDU,
+} from './session.js';
+import { ReassemblyBuffer } from './ReassemblyBuffer.js';
+
+function session(maximum = 16_384) {
+    return newSessionConnection(
+        { connected: () => true, writeTSDU: () => undefined },
+        false, false, 100, maximum,
+    );
+}
+
+/** Build the parsed SPDU representation supplied to the state machine. */
+function segment(si: number, enclosure: number, data: Buffer): SPDU {
+    const parameters: SPDU['parameters'] = [
+        { pi: PI_ENCLOSURE_ITEM, value: Buffer.from([enclosure]) },
+    ];
+    if (si === SI_RF_SPDU) {
+        parameters.push({ pi: PI_REASON_CODE, value: Buffer.concat([Buffer.from([2]), data]) });
+    } else if (si !== SI_DT_SPDU) {
+        parameters.push({ pgi: PGI_USER_DATA, parameters: [], value: data });
+    }
+    if (si === SI_AB_SPDU) {
+        parameters.push({ pi: PI_TRANSPORT_DISCONNECT, value: Buffer.from([2]) });
+    }
+    return { si, parameters, userInformation: si === SI_DT_SPDU ? data : undefined };
+}
+
+describe('session fragment reassembly', () => {
+    it('preserves all DATA fragments and resets before delivering the SSDU', () => {
+        const state = session();
+        state.state = TableA2SessionConnectionState.STA713;
+        const received = vi.fn((_data: Buffer) => {
+            expect(state.in_progress_spdu).toBeUndefined();
+            expect(state.spduDataReassembly).toBeUndefined();
+        });
+        state.outgoingEvents.on('SDTind', received);
+        for (let i = 0; i < 4096; i++) {
+            const enclosure = i === 0 ? 1 : i === 4095 ? 2 : 0;
+            expect(handleSPDU(state, segment(SI_DT_SPDU, enclosure, Buffer.from([i & 255])))[1])
+                .toBeUndefined();
+        }
+        expect(received).toHaveBeenCalledOnce();
+        expect(received.mock.calls[0][0]).toEqual(Buffer.from(
+            Array.from({ length: 4096 }, (_, i) => i & 255),
+        ));
+    });
+
+    it.each([
+        ['AC', SI_AC_SPDU, 'ac', 'userData'],
+        ['RF', SI_RF_SPDU, 'rf', 'reasonData'],
+        ['FN', SI_FN_SPDU, 'fn', 'userData'],
+        ['DN', SI_DN_SPDU, 'dn', 'userData'],
+        ['NF', SI_NF_SPDU, 'nf', 'userData'],
+        ['AB', SI_AB_SPDU, 'ab', 'userData'],
+        ['DT', SI_DT_SPDU, 'dt', 'userInformation'],
+    ] as const)('assembles %s continuations without losing the first segment', (_, si, kind, field) => {
+        const state = session();
+        const take = vi.spyOn(ReassemblyBuffer.prototype, 'take');
+        try {
+            // In STA16 these events do not emit data indications; this test
+            // inspects the saved first SPDU before the final dispatch.
+            state.state = TableA2SessionConnectionState.STA16;
+            state.cn = {};
+            expect(handleSPDU(state, segment(si, 1, Buffer.from('a')))[1]).toBeUndefined();
+            expect(handleSPDU(state, segment(si, 0, Buffer.from('b')))[1]).toBeUndefined();
+            const saved = state.in_progress_spdu as unknown as Record<string, Record<string, Buffer>>;
+            expect(saved[kind][field]).toEqual(Buffer.from('ab'));
+            expect(handleSPDU(state, segment(si, 2, Buffer.from('c')))[1]).toBeUndefined();
+            expect(take).toHaveReturnedWith(Buffer.from('abc'));
+            expect(state.in_progress_spdu).toBeUndefined();
+            expect(state.spduDataReassembly).toBeUndefined();
+        } finally {
+            take.mockRestore();
+        }
+    });
+
+    it('honours the SSDU limit for a continuation and clears on disconnect', () => {
+        const state = session(3);
+        state.state = TableA2SessionConnectionState.STA713;
+        handleSPDU(state, segment(SI_DT_SPDU, 1, Buffer.from('ab')));
+        expect(handleSPDU(state, segment(SI_DT_SPDU, 0, Buffer.from('c')))[1])
+            .toBeUndefined();
+        expect(handleSPDU(state, segment(SI_DT_SPDU, 2, Buffer.from('d')))[1])
+            .toBe(ERR_SSDU_TOO_LARGE);
+        dispatch_TDISind(state);
+        expect(state.in_progress_spdu).toBeUndefined();
+        expect(state.spduDataReassembly).toBeUndefined();
+    });
+
+    it('preserves an incomplete SSDU across an orderly release request', () => {
+        const state = session();
+        state.state = TableA2SessionConnectionState.STA713;
+        const received = vi.fn();
+        state.outgoingEvents.on('SDTind', received);
+
+        expect(handleSPDU(state, segment(SI_DT_SPDU, 1, Buffer.from('a')))[1])
+            .toBeUndefined();
+        expect(handleSPDU(state, segment(SI_DT_SPDU, 0, Buffer.from('b')))[1])
+            .toBeUndefined();
+        const reassembly = state.spduDataReassembly;
+        expect(reassembly).toBeDefined();
+
+        dispatch_SRELreq(state, {});
+
+        expect(state.state).toBe(TableA2SessionConnectionState.STA03);
+        expect(state.spduDataReassembly).toBe(reassembly);
+        expect(handleSPDU(state, segment(SI_DT_SPDU, 2, Buffer.from('c')))[1])
+            .toBeUndefined();
+        expect(received).toHaveBeenCalledOnce();
+        expect(received).toHaveBeenCalledWith(Buffer.from('abc'));
+    });
+
+    it('discards an incomplete SSDU when the local user aborts', () => {
+        const state = session();
+        state.state = TableA2SessionConnectionState.STA713;
+        const received = vi.fn();
+        state.outgoingEvents.on('SDTind', received);
+
+        handleSPDU(state, segment(SI_DT_SPDU, 1, Buffer.from('a')));
+        handleSPDU(state, segment(SI_DT_SPDU, 0, Buffer.from('b')));
+        expect(state.spduDataReassembly).toBeDefined();
+
+        try {
+            dispatch_SUABreq(state, {});
+
+            expect(state.state).toBe(TableA2SessionConnectionState.STA16);
+            expect(state.in_progress_spdu).toBeUndefined();
+            expect(state.spduDataReassembly).toBeUndefined();
+            handleSPDU(state, segment(SI_DT_SPDU, 2, Buffer.from('c')));
+            expect(received).not.toHaveBeenCalled();
+        } finally {
+            dispatch_TDISind(state);
+        }
+    });
+
+    it('reassembles CONNECT overflow separately and preserves the CN data', () => {
+        const state = session(5);
+        state.state = TableA2SessionConnectionState.STA01C;
+        state.Vtca = true;
+        const indication = vi.fn();
+        state.outgoingEvents.on('SCONind', indication);
+        const cn = { dataOverflow: 1, extendedUserData: Buffer.from('a') };
+        dispatch_CN(state, cn);
+        dispatch_CDO(state, cn, { enclosureItem: 0, userData: Buffer.from('bc') });
+        expect(state.userDataBuffer).toEqual(Buffer.from('abc'));
+        dispatch_CDO(state, cn, { enclosureItem: 2, userData: Buffer.from('de') });
+        expect(indication).toHaveBeenCalledOnce();
+        expect(indication.mock.calls[0][0].userData).toEqual(Buffer.from('abcde'));
+        expect(state.connectOverflowReassembly).toBeUndefined();
+    });
+});
