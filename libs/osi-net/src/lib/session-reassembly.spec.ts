@@ -6,9 +6,11 @@ import {
     dispatch_SRELreq,
     dispatch_SUABreq,
     dispatch_TDISind,
+    encode_DATA_TRANSFER_SPDU,
     ERR_SSDU_TOO_LARGE,
     handleSPDU,
     newSessionConnection,
+    receiveTSDU,
     PGI_USER_DATA,
     PI_ENCLOSURE_ITEM,
     PI_REASON_CODE,
@@ -33,8 +35,8 @@ function session(maximum = 16_384) {
 }
 
 /** Build the parsed SPDU representation supplied to the state machine. */
-function segment(si: number, enclosure: number, data: Buffer): SPDU {
-    const parameters: SPDU['parameters'] = [
+function segment(si: number, enclosure: number | undefined, data: Buffer): SPDU {
+    const parameters: SPDU['parameters'] = enclosure === undefined ? [] : [
         { pi: PI_ENCLOSURE_ITEM, value: Buffer.from([enclosure]) },
     ];
     if (si === SI_RF_SPDU) {
@@ -95,6 +97,83 @@ describe('session fragment reassembly', () => {
         } finally {
             take.mockRestore();
         }
+    });
+
+    it.each([
+        ['AC', SI_AC_SPDU],
+        ['RF', SI_RF_SPDU],
+        ['FN', SI_FN_SPDU],
+        ['DN', SI_DN_SPDU],
+        ['NF', SI_NF_SPDU],
+        ['AB', SI_AB_SPDU],
+        ['DT', SI_DT_SPDU],
+    ])('rejects an oversized initial %s SSDU before buffering or dispatch', (_, si) => {
+        for (const enclosure of [undefined, 1]) {
+            const state = session(3);
+            state.state = TableA2SessionConnectionState.STA713;
+            const indication = vi.fn();
+            state.outgoingEvents.on('SDTind', indication);
+
+            expect(handleSPDU(state, segment(si, enclosure, Buffer.alloc(4)))[1])
+                .toBe(ERR_SSDU_TOO_LARGE);
+            expect(state.in_progress_spdu).toBeUndefined();
+            expect(state.spduDataReassembly).toBeUndefined();
+            expect(indication).not.toHaveBeenCalled();
+        }
+    });
+
+    it.each([
+        ['normal', { userData: Buffer.alloc(4) }],
+        ['extended', { extendedUserData: Buffer.alloc(4) }],
+        ['overflow', { extendedUserData: Buffer.alloc(4), dataOverflow: 1 }],
+    ])('rejects oversized %s CONNECT data before indication', (_, cn) => {
+        const state = session(3);
+        state.state = TableA2SessionConnectionState.STA01C;
+        state.Vtca = true;
+        const indication = vi.fn();
+        const abort = vi.fn();
+        state.outgoingEvents.on('SCONind', indication);
+        state.outgoingEvents.on('AB_nr', abort);
+        try {
+            dispatch_CN(state, cn);
+            expect(indication).not.toHaveBeenCalled();
+            expect(abort).toHaveBeenCalledOnce();
+            expect(state.cn).toBeUndefined();
+            expect(state.userDataBuffer).toHaveLength(0);
+        } finally {
+            if (state.TIM) clearTimeout(state.TIM);
+        }
+    });
+
+    it('accepts CONNECT and DATA SSDUs exactly at the limit', () => {
+        const dataState = session(3);
+        dataState.state = TableA2SessionConnectionState.STA713;
+        const dataIndication = vi.fn();
+        dataState.outgoingEvents.on('SDTind', dataIndication);
+        expect(handleSPDU(dataState, segment(SI_DT_SPDU, undefined, Buffer.from('abc')))[1])
+            .toBeUndefined();
+        expect(dataIndication).toHaveBeenCalledWith(Buffer.from('abc'));
+
+        const connectState = session(3);
+        connectState.state = TableA2SessionConnectionState.STA01C;
+        connectState.Vtca = true;
+        const connectIndication = vi.fn();
+        connectState.outgoingEvents.on('SCONind', connectIndication);
+        dispatch_CN(connectState, { userData: Buffer.from('abc') });
+        expect(connectIndication).toHaveBeenCalledOnce();
+    });
+
+    it('reports an oversized unsegmented DATA SSDU through receiveTSDU', () => {
+        const state = session(3);
+        state.state = TableA2SessionConnectionState.STA713;
+        const indication = vi.fn();
+        state.outgoingEvents.on('SDTind', indication);
+        const tsdu = Buffer.concat([
+            Buffer.from([1, 0]), // GIVE TOKENS, followed by DATA TRANSFER.
+            encode_DATA_TRANSFER_SPDU({ userInformation: Buffer.alloc(4) }),
+        ]);
+        expect(receiveTSDU(state, tsdu)).toBe(ERR_SSDU_TOO_LARGE);
+        expect(indication).not.toHaveBeenCalled();
     });
 
     it('honours the SSDU limit for a continuation and clears on disconnect', () => {

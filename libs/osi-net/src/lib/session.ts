@@ -1669,6 +1669,12 @@ export function dispatch_CN(
 
             // If this SPM did not initiate the transport, and there is no problem with the CN SPDU.
             if (!p76) {
+                // Apply the limit before retaining or delivering CONNECT data,
+                // whether or not additional data will arrive in CDO SPDUs.
+                if (((spdu.extendedUserData ?? spdu.userData)?.length ?? 0) > state.max_ssdu_size) {
+                    state.cn = undefined;
+                    return handle_too_large_ssdu(state);
+                }
                 if (p204) {
                     // [50]: Preserve user data for subsequent SCONind
                     state.connectOverflowReassembly = undefined;
@@ -1676,9 +1682,6 @@ export function dispatch_CN(
                         spdu.extendedUserData ??
                         spdu.userData ??
                         Buffer.alloc(0);
-                    if (state.userDataBuffer.length > state.max_ssdu_size) {
-                        return handle_too_large_ssdu(state);
-                    }
                     state.state = TableA2SessionConnectionState.STA01D;
                     state.outgoingEvents.emit('OA', {
                         versionNumber: 0b0000_0010,
@@ -4619,6 +4622,9 @@ export function handleSPDU(
                 }
                 state.in_progress_spdu.ac.userData = data;
             } else {
+                if ((ac.userData?.length ?? 0) > state.max_ssdu_size) {
+                    return [state, ERR_SSDU_TOO_LARGE];
+                }
                 state.in_progress_spdu = { ac };
             }
             if (spdu_is_complete(ac.enclosureItem)) {
@@ -4646,6 +4652,9 @@ export function handleSPDU(
                 }
                 state.in_progress_spdu.rf.reasonData = data;
             } else {
+                if ((rf.reasonData?.length ?? 0) > state.max_ssdu_size) {
+                    return [state, ERR_SSDU_TOO_LARGE];
+                }
                 state.in_progress_spdu = { rf };
             }
             if (spdu_is_complete(rf.enclosureItem)) {
@@ -4679,6 +4688,9 @@ export function handleSPDU(
                 }
                 state.in_progress_spdu.fn.userData = data;
             } else {
+                if ((fn.userData?.length ?? 0) > state.max_ssdu_size) {
+                    return [state, ERR_SSDU_TOO_LARGE];
+                }
                 state.in_progress_spdu = { fn };
             }
             if (spdu_is_complete(fn.enclosureItem)) {
@@ -4716,6 +4728,9 @@ export function handleSPDU(
                 }
                 state.in_progress_spdu.dn.userData = data;
             } else {
+                if ((dn.userData?.length ?? 0) > state.max_ssdu_size) {
+                    return [state, ERR_SSDU_TOO_LARGE];
+                }
                 state.in_progress_spdu = { dn };
             }
             if (spdu_is_complete(dn.enclosureItem)) {
@@ -4747,6 +4762,9 @@ export function handleSPDU(
                 }
                 state.in_progress_spdu.nf.userData = data;
             } else {
+                if ((nf.userData?.length ?? 0) > state.max_ssdu_size) {
+                    return [state, ERR_SSDU_TOO_LARGE];
+                }
                 state.in_progress_spdu = { nf };
             }
             if (spdu_is_complete(nf.enclosureItem)) {
@@ -4778,6 +4796,9 @@ export function handleSPDU(
                 }
                 state.in_progress_spdu.ab.userData = data;
             } else {
+                if ((ab.userData?.length ?? 0) > state.max_ssdu_size) {
+                    return [state, ERR_SSDU_TOO_LARGE];
+                }
                 state.in_progress_spdu = { ab };
             }
             if (spdu_is_complete(ab.enclosureItem)) {
@@ -4825,6 +4846,9 @@ export function handleSPDU(
                 }
                 state.in_progress_spdu.dt.userInformation = data;
             } else {
+                if (dt.userInformation.length > state.max_ssdu_size) {
+                    return [state, ERR_SSDU_TOO_LARGE];
+                }
                 state.in_progress_spdu = { dt };
             }
             if (spdu_is_complete(dt.enclosureItem)) {
