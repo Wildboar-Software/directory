@@ -6,6 +6,10 @@ import {
     dispatch_SRELreq,
     dispatch_SUABreq,
     dispatch_TDISind,
+    dispatch_AA,
+    handleInvalidSequence,
+    handleInvalidSPDU,
+    handle_too_large_ssdu,
     encode_DATA_TRANSFER_SPDU,
     ERR_SSDU_TOO_LARGE,
     handleSPDU,
@@ -22,6 +26,8 @@ import {
     SI_FN_SPDU,
     SI_NF_SPDU,
     SI_RF_SPDU,
+    SessionServiceTokenPossession,
+    SUR_HALF_DUPLEX,
     TableA2SessionConnectionState,
     type SPDU,
 } from './session.js';
@@ -250,4 +256,87 @@ describe('session fragment reassembly', () => {
         expect(indication.mock.calls[0][0].userData).toEqual(Buffer.from('abcde'));
         expect(state.connectOverflowReassembly).toBeUndefined();
     });
+});
+
+describe('session protocol-error abort', () => {
+    it('does not deliver a trailing fragment after an invalid local release', () => {
+        vi.useFakeTimers();
+        try {
+            const state = session();
+            state.state = TableA2SessionConnectionState.STA713;
+            state.FU = SUR_HALF_DUPLEX;
+            state.dataToken = SessionServiceTokenPossession.remote;
+            const received = vi.fn();
+            state.outgoingEvents.on('SDTind', received);
+            handleSPDU(state, segment(SI_DT_SPDU, 1, Buffer.from('a')));
+
+            dispatch_SRELreq(state, {}); // The local user does not own the data token.
+            expect(state.state).toBe(TableA2SessionConnectionState.STA16);
+            handleSPDU(state, segment(SI_DT_SPDU, 2, Buffer.from('b')));
+
+            expect(received).not.toHaveBeenCalled();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it.each([handleInvalidSequence, handleInvalidSPDU, handle_too_large_ssdu])(
+        'notifies once, sends a protocol-error abort, and disconnects on expiry',
+        (handleError) => {
+            vi.useFakeTimers();
+            try {
+                const writes: Buffer[] = [];
+                const state = newSessionConnection({
+                    connected: () => true,
+                    writeTSDU: (tsdu) => writes.push(tsdu),
+                }, false, false, 100);
+                state.state = TableA2SessionConnectionState.STA713;
+                const indications = vi.fn(() => {
+                    expect(state.state).toBe(TableA2SessionConnectionState.STA16);
+                    // An error reported by a synchronous listener must not
+                    // send another AB or replace the original timer.
+                    handleError(state);
+                });
+                const disconnect = vi.fn();
+                state.outgoingEvents.on('SPABind', indications);
+                state.outgoingEvents.on('TDISreq', disconnect);
+
+                handleError(state);
+                handleError(state);
+
+                expect(indications).toHaveBeenCalledOnce();
+                expect(writes).toEqual([Buffer.from([25, 3, 17, 1, 5])]);
+                expect(vi.getTimerCount()).toBe(1);
+                vi.advanceTimersByTime(100);
+                expect(disconnect).toHaveBeenCalledOnce();
+                expect(state.state).toBe(TableA2SessionConnectionState.STA01);
+                expect(state.TIM).toBeUndefined();
+            } finally {
+                vi.useRealTimers();
+            }
+        },
+    );
+
+    it.each(['disconnect', 'abort accept'])(
+        'cancels the error timer on %s',
+        (event) => {
+            vi.useFakeTimers();
+            try {
+                const state = session();
+                state.state = TableA2SessionConnectionState.STA713;
+                const disconnect = vi.fn();
+                state.outgoingEvents.on('TDISreq', disconnect);
+                handleInvalidSPDU(state);
+                if (event === 'disconnect') {
+                    dispatch_TDISind(state);
+                } else {
+                    dispatch_AA(state);
+                }
+                vi.advanceTimersByTime(1000);
+                expect(disconnect).toHaveBeenCalledTimes(event === 'disconnect' ? 0 : 1);
+            } finally {
+                vi.useRealTimers();
+            }
+        },
+    );
 });

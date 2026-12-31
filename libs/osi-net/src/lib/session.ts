@@ -1203,6 +1203,7 @@ export function dispatch_TIM_Timer(
         case TableA2SessionConnectionState.STA01A:
         case TableA2SessionConnectionState.STA15D:
         case TableA2SessionConnectionState.STA16: {
+            state.TIM = undefined;
             state.state = TableA2SessionConnectionState.STA01;
             state.outgoingEvents.emit('TDISreq');
             break;
@@ -4468,49 +4469,44 @@ export function parse_PR_SPDU(spdu: SPDU): PREPARE_SPDU | number {
 export function handleInvalidSequence(
     state: SessionServiceConnectionState
 ): void {
-    discardSessionReassembly(state);
-    if (!state.transport.connected()) {
-        return;
-    }
-    // Section A.4.1.1 is unhandled.
-    const response: ABORT_SPDU = {};
-    state.outgoingEvents.emit('AB_nr', response);
-    state.TIM = setTimeout(
-        () => state.outgoingEvents.emit('TDISreq'),
-        state.timer_timeout
-    );
+    abortSessionForProtocolError(state);
 }
 
 export function handleInvalidSPDU(
     state: SessionServiceConnectionState
 ): void {
-    discardSessionReassembly(state);
-    if (!state.transport.connected()) {
-        return;
-    }
-    // Section A.4.1.1 is unhandled.
-    const response: ABORT_SPDU = {};
-    state.outgoingEvents.emit('AB_nr', response);
-    state.TIM = setTimeout(
-        () => state.outgoingEvents.emit('TDISreq'),
-        state.timer_timeout
-    );
+    abortSessionForProtocolError(state);
 }
 
 export function handle_too_large_ssdu(
     state: SessionServiceConnectionState
 ): void {
+    abortSessionForProtocolError(state);
+}
+
+/**
+ * Abort a session after a protocol error, using X.225 A.4.1.2(a).
+ * State and timer are committed before synchronous listeners run, so
+ * reentrant errors cannot initiate another abort or replace its timer.
+ */
+export function abortSessionForProtocolError(
+    state: SessionServiceConnectionState,
+): void {
     discardSessionReassembly(state);
-    if (!state.transport.connected()) {
+    if (!state.transport.connected() || state.state === TableA2SessionConnectionState.STA16) {
         return;
     }
-    // Section A.4.1.1 is unhandled.
-    const response: ABORT_SPDU = {};
-    state.outgoingEvents.emit('AB_nr', response);
-    state.TIM = setTimeout(
-        () => state.outgoingEvents.emit('TDISreq'),
-        state.timer_timeout
-    );
+    if (state.TIM) {
+        clearTimeout(state.TIM);
+    }
+    state.state = TableA2SessionConnectionState.STA16;
+    state.TIM = setTimeout(() => dispatch_TIM_Timer(state), state.timer_timeout);
+    // X.225 8.3.9.3: bit 1 releases transport; bit 3 signals protocol error.
+    const response: ABORT_SPDU = { transportDisconnect: 0b0000_0101 };
+    state.outgoingEvents.emit('SPABind');
+    if (state.state === TableA2SessionConnectionState.STA16 && state.transport.connected()) {
+        state.outgoingEvents.emit('AB_nr', response);
+    }
 }
 
 function spdu_is_complete (enclosure: ACCEPT_SPDU["enclosureItem"]): boolean {

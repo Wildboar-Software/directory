@@ -40,6 +40,7 @@ import {
     dispatch_SUABreq,
     REFUSE_SPDU,
     dispatch_SCONrsp_reject,
+    abortSessionForProtocolError,
     dispatch_SRELrsp_reject,
     NOT_FINISHED_SPDU,
     TRANSPORT_DISCONNECT_RELEASED,
@@ -584,14 +585,7 @@ export function create_itot_stack(
     stack.transport.outgoingEvents.on('TSDU', (tsdu) => {
         const rc = receiveTSDU(stack.session, tsdu);
         if (rc) {
-            // X.519 implies that it is okay to not transport a PPDU when the
-            // abort was caused by a session-layer problem.
-            const response: ABORT_SPDU = {};
-            stack.session.outgoingEvents.emit('AB_nr', response);
-            stack.session.TIM = setTimeout(
-                () => stack.session.outgoingEvents.emit('TDISreq'),
-                options?.abort_timeout_ms ?? TIMER_TIME_IN_MS
-            );
+            abortSessionForProtocolError(stack.session);
         }
     });
     stack.transport.outgoingEvents.on('NDISreq', () => socket.end());
