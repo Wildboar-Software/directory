@@ -294,7 +294,7 @@ export function create_itot_stack(
     socket: Socket,
     options?: OSINetworkingOptions,
 ): ISOTransportOverTCPStack {
-    const tpkt = new ITOTSocket(socket);
+    const tpkt = new ITOTSocket(socket, options?.max_outbound_queue_size);
     if (options?.max_nsdu_size) {
         tpkt.max_nsdu_size = options.max_nsdu_size;
     }

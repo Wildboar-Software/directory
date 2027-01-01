@@ -15,6 +15,9 @@ function frame(payload: Buffer, version: number = TPKT_VERSION, reserved = 0): B
 function socketStub(): Socket {
     return Object.assign(new EventEmitter(), {
         end: vi.fn(),
+        destroy: vi.fn(),
+        destroyed: false,
+        writableLength: 0,
         cork: vi.fn(),
         write: vi.fn(),
         uncork: vi.fn(),
@@ -152,5 +155,66 @@ describe('ITOTSocket TPKT framing', () => {
 
         expect(() => network.writeNSDU(Buffer.alloc(MAX_TPKT_LENGTH - 3)))
             .toThrow(RangeError);
+    });
+
+    it('bounds queued output and closes only the slow connection before writing a partial frame', () => {
+        const socket = socketStub();
+        let queued = 0;
+        Object.defineProperty(socket, 'writableLength', { get: () => queued });
+        vi.mocked(socket.write).mockImplementation(((data: Buffer) => {
+            queued += data.length;
+            return false;
+        }) as typeof socket.write);
+        const network = new ITOTSocket(socket, 14);
+
+        network.writeNSDU(Buffer.from([1, 2, 3]));
+        network.writeNSDU(Buffer.from([4, 5, 6]));
+        expect(queued).toBe(14);
+        expect(socket.destroy).not.toHaveBeenCalled();
+        network.writeNSDU(Buffer.from([7, 8, 9]));
+        expect(socket.destroy).toHaveBeenCalledOnce();
+        expect(socket.write).toHaveBeenCalledTimes(4);
+        network.writeNSDU(Buffer.from([7, 8, 9]));
+        expect(socket.write).toHaveBeenCalledTimes(4);
+    });
+
+    it('allows more output when the socket queue drains', () => {
+        const socket = socketStub();
+        let queued = 0;
+        Object.defineProperty(socket, 'writableLength', { get: () => queued });
+        vi.mocked(socket.write).mockImplementation(((data: Buffer) => {
+            queued += data.length;
+            return false;
+        }) as typeof socket.write);
+        const network = new ITOTSocket(socket, 7);
+        network.writeNSDU(Buffer.from([1, 2, 3]));
+        queued = 0; // The underlying socket has drained.
+        network.writeNSDU(Buffer.from([4, 5, 6]));
+        expect(socket.destroy).not.toHaveBeenCalled();
+        expect(socket.write).toHaveBeenCalledTimes(4);
+    });
+
+    it('does not retain a larger source buffer in a queued write', () => {
+        const socket = socketStub();
+        const network = new ITOTSocket(socket);
+        const source = Buffer.alloc(1024 * 1024, 0x5a);
+        network.writeNSDU(source.subarray(0, 3));
+        const header = vi.mocked(socket.write).mock.calls[0][0] as Buffer;
+        const payload = vi.mocked(socket.write).mock.calls[1][0] as Buffer;
+        expect(Buffer.concat([header, payload])).toEqual(frame(Buffer.from([0x5a, 0x5a, 0x5a])));
+        expect(payload.buffer.byteLength).toBe(payload.length);
+        source.fill(0);
+        expect(payload).toEqual(Buffer.from([0x5a, 0x5a, 0x5a]));
+    });
+
+    it('writes an exact-sized NSDU without copying it', () => {
+        const socket = socketStub();
+        const network = new ITOTSocket(socket);
+        const nsdu = Buffer.allocUnsafeSlow(3);
+        nsdu.fill(0x5a);
+        network.writeNSDU(nsdu);
+        expect(vi.mocked(socket.write).mock.calls[1][0]).toBe(nsdu);
+        expect(socket.cork).toHaveBeenCalledOnce();
+        expect(socket.uncork).toHaveBeenCalledOnce();
     });
 });

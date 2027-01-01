@@ -8,6 +8,8 @@ export const MAX_UINT32: number = Math.pow(2, 32);
 export const TPKT_HEADER_LENGTH: number = 4;
 export const MIN_TPKT_LENGTH: number = 7; // TPKT header plus a class-0 TPDU.
 export const MAX_TPKT_LENGTH: number = 0xFFFF;
+/** Maximum bytes waiting in the TCP writable queue by default. */
+export const DEFAULT_MAX_OUTBOUND_QUEUE_SIZE: number = 16 * 1024 * 1024;
 
 export interface NetworkLayerOutgoingEvents {
     NSDU: (tsdu: Buffer) => unknown;
@@ -34,8 +36,14 @@ export class ITOTSocket extends NetworkLayerOutgoingEventEmitter {
     /** Bytes of the one TPKT currently being received, including its header. */
     private readonly incomingPacket = new ReassemblyBuffer();
 
-    constructor(readonly socket: Socket) {
+    constructor(
+        readonly socket: Socket,
+        readonly maxOutboundQueueSize: number = DEFAULT_MAX_OUTBOUND_QUEUE_SIZE,
+    ) {
         super();
+        if (!Number.isSafeInteger(maxOutboundQueueSize) || maxOutboundQueueSize < MIN_TPKT_LENGTH) {
+            throw new RangeError('Maximum outbound queue size must be a safe integer of at least 7 bytes.');
+        }
         socket.on('close', () => {
             this.incomingPacket.clear();
             this.framingFailed = true;
@@ -89,7 +97,10 @@ export class ITOTSocket extends NetworkLayerOutgoingEventEmitter {
             }
             nsdus.push(this.incomingPacket.take().subarray(TPKT_HEADER_LENGTH));
         }
-        nsdus.forEach((nsdu) => this.emit('NSDU', nsdu));
+        for (const nsdu of nsdus) {
+            if (this.framingFailed) break;
+            this.emit('NSDU', nsdu);
+        }
     }
 
     private failFraming(): void {
@@ -99,17 +110,44 @@ export class ITOTSocket extends NetworkLayerOutgoingEventEmitter {
     }
 
     public writeNSDU(nsdu: Buffer): void {
+        if (this.framingFailed || this.socket.destroyed) {
+            return;
+        }
         if (
             nsdu.length + TPKT_HEADER_LENGTH > MAX_TPKT_LENGTH ||
             nsdu.length > this.max_nsdu_size
         ) {
             throw new RangeError('NSDU exceeds the configured TPKT size limit.');
         }
-        const tpkt_header = Buffer.from([TPKT_VERSION, 0, 0, 0]);
-        tpkt_header.writeUint16BE(nsdu.length + TPKT_HEADER_LENGTH, 2);
+        // The socket owns the only output queue. If it cannot accommodate the
+        // entire frame, close this connection rather than queue partial frames
+        // or allow a non-reading peer to grow the queue without bound.
+        if (
+            this.socket.writableLength + TPKT_HEADER_LENGTH + nsdu.length
+            > this.maxOutboundQueueSize
+        ) {
+            this.framingFailed = true;
+            this.incomingPacket.clear();
+            this.socket.destroy();
+            return;
+        }
+        // A queued view retains its entire backing allocation, but
+        // writableLength counts only the view. Copy disproportionately small
+        // views so the queue limit also bounds the memory they retain; normal
+        // TPDUs can be written without another copy.
+        let payload = nsdu;
+        if (nsdu.buffer.byteLength > nsdu.length * 2) {
+            payload = Buffer.allocUnsafeSlow(nsdu.length);
+            nsdu.copy(payload);
+        }
+        const header = Buffer.from([TPKT_VERSION, 0, 0, 0]);
+        header.writeUint16BE(TPKT_HEADER_LENGTH + payload.length, 2);
         this.socket.cork();
-        this.socket.write(tpkt_header);
-        this.socket.write(nsdu);
-        this.socket.uncork();
+        try {
+            this.socket.write(header);
+            this.socket.write(payload);
+        } finally {
+            this.socket.uncork();
+        }
     }
 }

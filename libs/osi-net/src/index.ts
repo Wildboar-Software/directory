@@ -29,6 +29,11 @@ interface OSINetworkingOptions {
     max_tsdu_size?: number;
     max_tpdu_size?: number;
     max_ssdu_size?: number;
+    /**
+     * Maximum bytes queued for TCP output, including TPKT headers.
+     * Exceeding this limit destroys the connection. Defaults to 16 MiB.
+     */
+    max_outbound_queue_size?: number;
     abort_timeout_ms?: number;
     max_presentation_contexts?: number;
     /**
