@@ -1,27 +1,13 @@
-import { EventEmitter } from 'node:events';
 import { Buffer } from 'node:buffer';
-import type { Socket } from 'node:net';
 import { BERElement, ObjectIdentifier } from '@wildboar/asn1';
 import { _encode_User_data } from '@wildboar/copp';
 import { BER } from '@wildboar/asn1/functional';
-import { create_itot_stack } from './itot.js';
+import { create_sans_io_stack } from './sans-io.js';
 import { PresentationLayerState } from './presentation.js';
 
-class TestSocket extends EventEmitter {
-    public writable = true;
-    public readable = true;
-    public connecting = false;
-    public end = vi.fn();
-    public destroy = vi.fn();
-    public cork = vi.fn();
-    public uncork = vi.fn();
-    public write = vi.fn(() => true);
-}
-
 function newStack() {
-    const socket = new TestSocket();
-    const stack = create_itot_stack(socket as unknown as Socket);
-    return { stack, socket };
+    const stack = create_sans_io_stack(() => {}, (size) => Buffer.alloc(size, 1));
+    return { stack };
 }
 
 describe('ITOT peer ASN.1 decoding', () => {
@@ -75,9 +61,7 @@ describe('ITOT peer ASN.1 decoding', () => {
 
     it('forwards the configured authenticator into the ACSE state', () => {
         const authenticate = vi.fn(() => true);
-        const socket = new TestSocket();
-
-        const stack = create_itot_stack(socket as unknown as Socket, {
+        const stack = create_sans_io_stack(() => {}, (size) => Buffer.alloc(size, 1), {
             acse_authenticate: authenticate,
         });
 

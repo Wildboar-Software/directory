@@ -15,11 +15,13 @@ does not support routing to (N)-entities via (N)-selectors.
 
 ## Minimal Knowledge Needed to use ITOT
 
-First, call `create_itot_stack()` with a TCP socket, and whatever options you
-want.
+Create a socket adapter with a TCP socket and a random-byte source:
 
 ```typescript
-const itot = create_itot_stack(socket);
+const connection = createSocketITOTConnection(socket, randomBytes);
+const itot = connection.stack;
+// Attach association and presentation event listeners here.
+connection.startReading();
 ```
 
 Then, from your application-specific code, you can make a call like this:

@@ -1,5 +1,6 @@
 import { createConnection, createServer, Server } from 'node:net';
-import { create_itot_stack, ISOTransportOverTCPStack } from './itot.js';
+import { createSocketITOTConnection, type SocketITOTStack } from './socket-itot.js';
+import type { OSINetworkingOptions } from '../index.js';
 import { dispatch_P_DTreq, get_acse_ber_context } from './presentation.js';
 import {
     dispatch_A_ASCreq,
@@ -101,6 +102,12 @@ const id_dap = ObjectIdentifier.fromParts([2, 5, 9, 1]);
 
 const DEFAULT_PORT: number = 44005;
 
+function createTestStack(socket: Socket, options?: OSINetworkingOptions): SocketITOTStack {
+    const connection = createSocketITOTConnection(socket, randomBytes, options);
+    connection.startReading();
+    return connection.stack;
+}
+
 function withSockets(
     test: (
         clientSocket: Socket,
@@ -147,7 +154,7 @@ function withSockets(
     });
 }
 
-function configure_itot_for_directory(stack: ISOTransportOverTCPStack): void {
+function configure_itot_for_directory(stack: SocketITOTStack): void {
     stack.acse.outgoingEvents.on('AARQ', (apdu) => {
         stack.acse.presentation.request_P_CONNECT({
             presentation_context_definition_list: [
@@ -305,12 +312,12 @@ function configure_itot_for_directory(stack: ISOTransportOverTCPStack): void {
     });
 }
 
-describe('The OSI network stack created with create_itot_stack()', () => {
+describe('The OSI network stack with the socket adapter', () => {
     it(
         'can bind, handle a request, and unbind',
         () => withSockets((socket1, socket2, server, done) => {
             const test_str: string = 'Big Chungus';
-            const stack1 = create_itot_stack(socket1, {
+            const stack1 = createTestStack(socket1, {
                 sessionCaller: true,
                 transportCaller: true,
                 remoteAddress: {
@@ -322,7 +329,7 @@ describe('The OSI network stack created with create_itot_stack()', () => {
                     tSelector: undefined,
                 },
             });
-            const stack2 = create_itot_stack(socket2, {
+            const stack2 = createTestStack(socket2, {
                 sessionCaller: false,
                 transportCaller: false,
             });
@@ -633,11 +640,11 @@ describe('The OSI network stack created with create_itot_stack()', () => {
     it(
         'can relay an association-layer abort',
         () => withSockets((socket1, socket2, server, done) => {
-            const stack1 = create_itot_stack(socket1, {
+            const stack1 = createTestStack(socket1, {
                 sessionCaller: true,
                 transportCaller: true,
             });
-            const stack2 = create_itot_stack(socket2, {
+            const stack2 = createTestStack(socket2, {
                 sessionCaller: false,
                 transportCaller: false,
             });
@@ -705,11 +712,11 @@ describe('The OSI network stack created with create_itot_stack()', () => {
     it(
         'can handle a large CONNECT SSDU',
         () => withSockets((socket1, socket2, server, done) => {
-            const stack1 = create_itot_stack(socket1, {
+            const stack1 = createTestStack(socket1, {
                 sessionCaller: true,
                 transportCaller: true,
             });
-            const stack2 = create_itot_stack(socket2, {
+            const stack2 = createTestStack(socket2, {
                 sessionCaller: false,
                 transportCaller: false,
             });
@@ -769,11 +776,11 @@ describe('The OSI network stack created with create_itot_stack()', () => {
     it(
         'can handle a large FINISH SSDU',
         () => withSockets((socket1, socket2, server, done) => {
-            const stack1 = create_itot_stack(socket1, {
+            const stack1 = createTestStack(socket1, {
                 sessionCaller: true,
                 transportCaller: true,
             });
-            const stack2 = create_itot_stack(socket2, {
+            const stack2 = createTestStack(socket2, {
                 sessionCaller: false,
                 transportCaller: false,
             });
@@ -889,11 +896,11 @@ describe('The OSI network stack created with create_itot_stack()', () => {
     it(
         'can handle a large ACCEPT SSDU',
         () => withSockets((socket1, socket2, server, done) => {
-            const stack1 = create_itot_stack(socket1, {
+            const stack1 = createTestStack(socket1, {
                 sessionCaller: true,
                 transportCaller: true,
             });
-            const stack2 = create_itot_stack(socket2, {
+            const stack2 = createTestStack(socket2, {
                 sessionCaller: false,
                 transportCaller : false,
             });
@@ -1009,11 +1016,11 @@ describe('The OSI network stack created with create_itot_stack()', () => {
     it(
         'can handle a large REFUSE SSDU',
         () => withSockets((socket1, socket2, server, done) => {
-            const stack1 = create_itot_stack(socket1, {
+            const stack1 = createTestStack(socket1, {
                 sessionCaller: true,
                 transportCaller: true,
             });
-            const stack2 = create_itot_stack(socket2, {
+            const stack2 = createTestStack(socket2, {
                 sessionCaller: false,
                 transportCaller: false,
             });
@@ -1111,11 +1118,11 @@ describe('The OSI network stack created with create_itot_stack()', () => {
     it(
         'can handle a large DISCONNECT SSDU',
         () => withSockets((socket1, socket2, server, done) => {
-            const stack1 = create_itot_stack(socket1, {
+            const stack1 = createTestStack(socket1, {
                 sessionCaller: true,
                 transportCaller: true,
             });
-            const stack2 = create_itot_stack(socket2, {
+            const stack2 = createTestStack(socket2, {
                 sessionCaller: false,
                 transportCaller: false,
             });
@@ -1231,11 +1238,11 @@ describe('The OSI network stack created with create_itot_stack()', () => {
     it(
         'can handle a large ABORT SSDU',
         () => withSockets((socket1, socket2, server, done) => {
-            const stack1 = create_itot_stack(socket1, {
+            const stack1 = createTestStack(socket1, {
                 sessionCaller: true,
                 transportCaller: true,
             });
-            const stack2 = create_itot_stack(socket2, {
+            const stack2 = createTestStack(socket2, {
                 sessionCaller: false,
                 transportCaller: false,
             });
@@ -1307,11 +1314,11 @@ describe('The OSI network stack created with create_itot_stack()', () => {
     it.skip(
         'can handle a large NOT FINISHED SSDU',
         () => withSockets((socket1, socket2, server, done) => {
-            const stack1 = create_itot_stack(socket1, {
+            const stack1 = createTestStack(socket1, {
                 sessionCaller: true,
                 transportCaller: true,
             });
-            const stack2 = create_itot_stack(socket2, {
+            const stack2 = createTestStack(socket2, {
                 sessionCaller: false,
                 transportCaller: false,
             });
@@ -1429,11 +1436,11 @@ describe('The OSI network stack created with create_itot_stack()', () => {
         'can handle a large DATA TRANSFER SSDU',
         () => withSockets((socket1, socket2, server, done) => {
             const test_str: string = 'Big Chungus';
-            const stack1 = create_itot_stack(socket1, {
+            const stack1 = createTestStack(socket1, {
                 sessionCaller: true,
                 transportCaller: true,
             });
-            const stack2 = create_itot_stack(socket2, {
+            const stack2 = createTestStack(socket2, {
                 sessionCaller: false,
                 transportCaller: false,
             });
@@ -1727,17 +1734,17 @@ describe('The OSI network stack created with create_itot_stack()', () => {
         }),
     );
 
-    // Skipped because `create_itot_stack()` automatically chooses the largest
+    // Skipped because `createTestStack()` automatically chooses the largest
     // TPDU size possible. You'll have to edit that code prior to running this
     // test.
     it.skip('can handle a large DATA TRANSFER SSDU despite small max TPDU size',
         () => withSockets((socket1, socket2, server, done) => {
             const test_str: string = 'Big Chungus';
-            const stack1 = create_itot_stack(socket1, {
+            const stack1 = createTestStack(socket1, {
                 sessionCaller: true,
                 transportCaller: true,
             });
-            const stack2 = create_itot_stack(socket2, {
+            const stack2 = createTestStack(socket2, {
                 sessionCaller: false,
                 transportCaller: false,
             });
@@ -2033,11 +2040,11 @@ describe('The OSI network stack created with create_itot_stack()', () => {
 
     it('can handle a client destroying the socket',
         () => withSockets((socket1, socket2, server, done) => {
-            const stack1 = create_itot_stack(socket1, {
+            const stack1 = createTestStack(socket1, {
                 sessionCaller: true,
                 transportCaller: true,
             });
-            const stack2 = create_itot_stack(socket2, {
+            const stack2 = createTestStack(socket2, {
                 sessionCaller: false,
                 transportCaller: false,
             });
@@ -2124,11 +2131,11 @@ describe('The OSI network stack created with create_itot_stack()', () => {
 
     it('can handle a server destroying the socket',
         () => withSockets((socket1, socket2, server, done) => {
-            const stack1 = create_itot_stack(socket1, {
+            const stack1 = createTestStack(socket1, {
                 sessionCaller: true,
                 transportCaller: true,
             });
-            const stack2 = create_itot_stack(socket2, {
+            const stack2 = createTestStack(socket2, {
                 sessionCaller: false,
                 transportCaller: false,
             });

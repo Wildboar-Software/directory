@@ -1,6 +1,4 @@
 import { Buffer } from "node:buffer";
-import { url as inspectorUrl } from "node:inspector";
-import { ITOTSocket } from './tpkt.js';
 import { OSINetworkingOptions, WithOSINetworkingOptions } from "../index.js";
 import {
     TransportConnection,
@@ -20,7 +18,7 @@ import {
     handle_transport_protocol_error,
     type NetworkLayerService,
 } from './transport.js';
-import { nodeSessionTimers, type SessionTimers } from './SessionTimers.js';
+import type { SessionTimers } from './SessionTimers.js';
 import {
     SessionServiceConnectionState,
     newSessionConnection,
@@ -121,7 +119,6 @@ import { PDV_list } from '@wildboar/copp';
 import { CPA_PPDU_normal_mode_parameters } from '@wildboar/copp';
 import { Result_acceptance as ACSEResult_acceptance } from '@wildboar/acse';
 import { BERElement, ObjectIdentifier, OPTIONAL, ASN1Element } from '@wildboar/asn1';
-import { Socket } from 'node:net';
 import { BER } from '@wildboar/asn1/functional';
 import { ARU_PPDU_normal_mode_parameters } from '@wildboar/copp';
 import { _decode_AARQ_apdu } from '@wildboar/acse';
@@ -137,7 +134,6 @@ import { _decode_RLRQ_apdu } from '@wildboar/acse';
 import { _decode_RLRE_apdu } from '@wildboar/acse';
 import { Context_list_Item } from '@wildboar/copp';
 import { Presentation_context_identifier_list_Item } from '@wildboar/copp';
-import { randomBytes, randomInt } from 'node:crypto';
 
 const id_ber = ObjectIdentifier.fromParts([2, 1, 1]);
 const id_acse = ObjectIdentifier.fromParts([2, 2, 1, 0, 1]);
@@ -197,10 +193,6 @@ export interface OSIProtocolStack extends WithOSINetworkingOptions {
     session: SessionServiceConnectionState;
     presentation: PresentationConnection;
     acse: ACPMState;
-}
-
-export interface ISOTransportOverTCPStack extends OSIProtocolStack {
-    network: ITOTSocket;
 }
 
 /** Effects needed by the protocol state machines. No socket or timer is owned by the core. */
@@ -917,44 +909,4 @@ export function receive_osi_nsdu(stack: OSIProtocolStack, nsdu: Buffer): void {
 /** Notify the stack that its underlying network connection was released. */
 export function disconnect_osi_network(stack: OSIProtocolStack): void {
     dispatch_NDISind(stack.transport);
-}
-
-/** TCP/TPKT adapter for the transport-independent protocol machines. */
-export function create_itot_stack(
-    socket: Socket,
-    options?: OSINetworkingOptions,
-): ISOTransportOverTCPStack {
-    const network = new ITOTSocket(socket, options?.max_outbound_queue_size);
-    if (options?.max_nsdu_size) {
-        network.max_nsdu_size = options.max_nsdu_size;
-    }
-    const core = create_osi_protocol_stack({
-        network: {
-            available: () => socket.writable && socket.readable,
-            max_nsdu_size: () => options?.max_nsdu_size ?? 65531,
-            open: () => socket.writable,
-            openInProgress: () => socket.connecting,
-            transportConnectionsServed: () => 1,
-            write_nsdu: (nsdu) => network.writeNSDU(nsdu),
-        },
-        disconnectNetwork: () => socket.end(),
-        timers: nodeSessionTimers,
-        randomBytes,
-        randomContextIdentifier: () => randomInt(5000, 5247),
-        onDecodeError: inspectorUrl() !== undefined
-            ? (error, decoder) => console.log(`osi-net: ASN.1 decode error in ${decoder}`, error)
-            : undefined,
-    }, options);
-    const stack: ISOTransportOverTCPStack = { ...core, network };
-    network.on('NSDU', (nsdu) => receive_osi_nsdu(stack, nsdu));
-    socket.on('data', (data) => network.receiveData(data));
-    socket.on('error', () => socket.destroy());
-    // Still necessary to explicitly end in some cases.
-    // See: https://nodejs.org/dist/latest-v20.x/docs/api/net.html#event-end
-    socket.on('end', () => socket.end());
-    socket.on('close', () => disconnect_osi_network(stack));
-    socket.on('timeout', () => socket.end());
-    // stack.presentation.outgoingEvents.on("S-UERreq", (ppdu) => {});
-    // stack.presentation.outgoingEvents.on("S-GTreq", (ppdu) => {});
-    return stack;
 }
