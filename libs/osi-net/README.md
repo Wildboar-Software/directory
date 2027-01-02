@@ -81,6 +81,11 @@ produce all outgoing NSDU actions synchronously; this interface does **not**
 yet offer lazy or awaitable output. A stack instance cannot be reused after
 `networkDisconnected()`; create a new one for a new network connection.
 
+`createSocketITOTConnection(socket, randomBytes, options)` is a convenience
+adapter for Node-compatible TCP or TLS sockets. Attach application listeners
+to its returned `stack`, then call `startReading()`. The caller supplies the
+random-byte source; the adapter's socket import is type-only.
+
 ## Architecture
 
 ### Individual Protocols

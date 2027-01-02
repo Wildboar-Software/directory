@@ -1,10 +1,11 @@
 import { Buffer } from 'node:buffer';
 import { EventEmitter } from 'node:events';
 import { createConnection, createServer, type Socket } from 'node:net';
+import { randomBytes } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import {
-    create_itot_stack, dispatch_A_ASCreq, dispatch_A_ASCrsp_accept,
-    PresentationLayerState, TableA2AssociationState,
+    dispatch_A_ASCreq, dispatch_A_ASCrsp_accept,
+    PresentationLayerState, TableA2AssociationState, createSocketITOTConnection,
 } from '@wildboar/osi-net';
 import {
     AARQ_apdu, AARE_apdu, Associate_result_accepted,
@@ -48,7 +49,7 @@ describe('Meerkat sans-I/O ITOT adapter', () => {
         expect(socket.write).toHaveBeenCalledTimes(2);
         const header = socket.write.mock.calls[0][0];
         const tpdu = socket.write.mock.calls[1][0];
-        expect(header).toEqual(Buffer.from([3, 0, 0, tpdu.length + 4]));
+        expect(header).toEqual(new Uint8Array([3, 0, 0, tpdu.length + 4]));
         expect(tpdu[1] & 0xf0).toBe(0xe0);
 
         socket.emit('drain');
@@ -155,13 +156,13 @@ describe('Meerkat sans-I/O ITOT adapter', () => {
         }
     });
 
-    it('establishes an ACSE association with the existing TCP stack', async () => {
+    it('establishes an ACSE association with a sans-I/O client', async () => {
         const ber = ObjectIdentifier.fromParts([2, 1, 1]);
         const acse = ObjectIdentifier.fromParts([2, 2, 1, 0, 1]);
         const context = ObjectIdentifier.fromParts([2, 5, 9, 1]);
         const indication = vi.fn((_aarq: AARQ_apdu) => {});
         let acceptingStack: ReturnType<typeof createMeerkatITOTStack>['stack'] | undefined;
-        let initiatingStack: ReturnType<typeof create_itot_stack> | undefined;
+        let initiatingStack: ReturnType<typeof createSocketITOTConnection>['stack'] | undefined;
         const server = createServer((socket) => {
             socket.pause();
             const { stack, startReading } = createMeerkatITOTStack(socket, {
@@ -195,7 +196,8 @@ describe('Meerkat sans-I/O ITOT adapter', () => {
                 client.on('error', reject);
                 client.once('close', () => reject(new Error('Socket closed before association confirmation')));
                 client.on('connect', () => {
-                    const stack = create_itot_stack(client);
+                    const connection = createSocketITOTConnection(client, randomBytes);
+                    const { stack } = connection;
                     initiatingStack = stack;
                     stack.acse.outgoingEvents.on('A-ASCcnf+', resolve);
                     stack.acse.outgoingEvents.on('A-ASCcnf-', () => reject(new Error('Association rejected')));
@@ -210,6 +212,7 @@ describe('Meerkat sans-I/O ITOT adapter', () => {
                             })] },
                         });
                     });
+                    connection.startReading();
                     dispatch_A_ASCreq(stack.acse, new AARQ_apdu(undefined, context));
                 });
             });

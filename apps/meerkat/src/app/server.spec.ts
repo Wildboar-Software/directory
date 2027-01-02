@@ -1,4 +1,4 @@
-import { create_itot_stack } from "@wildboar/osi-net";
+import { createMeerkatITOTStack } from "./net/createMeerkatITOTStack.js";
 import { rose_transport_from_itot_stack } from "./rose/itot.js";
 import {
     id_ac_directoryAccessAC,
@@ -37,11 +37,13 @@ describe("Meerkat DSA ITOT Transport", () => {
             host: HOST,
             port: PORT,
         }, () => {
-            const stack = create_itot_stack(tcp, {
+            const connection = createMeerkatITOTStack(tcp, {
                 sessionCaller: true,
                 transportCaller: true,
             });
+            const stack = connection.stack;
             const rose = rose_transport_from_itot_stack({} as MeerkatContext, stack);
+            connection.startReading();
             rose.events.on("bind_result", () => {
                 const arg: ListArgument = {
                     unsigned: new ListArgumentData(

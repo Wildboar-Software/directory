@@ -5,6 +5,7 @@ import {
 
 export * from "./lib/itot.js";
 export * from "./lib/sans-io.js";
+export * from "./lib/socket-itot.js";
 export type { SessionTimers } from "./lib/SessionTimers.js";
 export { get_acse_ber_context } from "./lib/presentation.js";
 export * from "./lib/acse.js";

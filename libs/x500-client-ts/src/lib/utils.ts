@@ -105,7 +105,7 @@ import { TLSSocket, TLSSocketOptions, connect as tlsConnect } from "node:tls";
 import { IDMConnection } from "@wildboar/idm";
 import { rose_transport_from_idm_socket } from "./idm.js";
 import { rose_transport_from_itot_stack } from "./itot.js";
-import { create_itot_stack, PresentationAddress } from "@wildboar/osi-net";
+import { createSocketITOTConnection, PresentationAddress } from "@wildboar/osi-net";
 import { naddrToURI } from "@wildboar/x500";
 import { readFileSync } from "node:fs";
 import { PEMObject } from "@wildboar/pem";
@@ -531,12 +531,14 @@ function rose_from_url (
                 port,
                 timeout: socket_timeout,
             });
-            const itot = create_itot_stack(tcpSocket, {
+            const connection = createSocketITOTConnection(tcpSocket, randomBytes, {
                 remoteAddress: address,
                 sessionCaller: true,
                 transportCaller: true,
             });
-            return rose_transport_from_itot_stack(itot);
+            const rose = rose_transport_from_itot_stack(connection.stack);
+            connection.startReading();
+            return rose;
         }
         case ("itots"): {
             const tlsSocket = (!socket || !(socket instanceof TLSSocket))
@@ -548,12 +550,14 @@ function rose_from_url (
                     socket,
                 })
                 : socket;
-            const itot = create_itot_stack(tlsSocket, {
+            const connection = createSocketITOTConnection(tlsSocket, randomBytes, {
                 remoteAddress: address,
                 sessionCaller: true,
                 transportCaller: true,
             });
-            return rose_transport_from_itot_stack(itot);
+            const rose = rose_transport_from_itot_stack(connection.stack);
+            connection.startReading();
+            return rose;
         }
         default: return null;
     }

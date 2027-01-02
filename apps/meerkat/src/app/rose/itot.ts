@@ -6,7 +6,6 @@ import {
     AbortReason,
 } from "@wildboar/rose-transport";
 import {
-    ISOTransportOverTCPStack,
     get_acse_ber_context,
     PresentationConnection,
     dispatch_A_ASCrsp_reject,
@@ -14,6 +13,7 @@ import {
     dispatch_A_RLSrsp_accept,
     dispatch_A_RLSrsp_reject,
 } from "@wildboar/osi-net";
+import type { SocketITOTStack } from '@wildboar/osi-net';
 import { BER } from "@wildboar/asn1/functional";
 import {
     INTEGER,
@@ -304,7 +304,7 @@ const app_context_to_abstract_syntax: Map<IndexableOID, OBJECT_IDENTIFIER> = new
 ]);
 
 function get_pc (
-    itot: ISOTransportOverTCPStack,
+    itot: SocketITOTStack,
     rose: ROSETransport,
     from_bind: boolean = false
 ): Context_list_Item | undefined {
@@ -583,7 +583,7 @@ function handle_osi_operation (rose: ROSETransport, op: OsiDirectoryOperation): 
     }
 }
 
-function abort (itot: ISOTransportOverTCPStack) {
+function abort (itot: SocketITOTStack) {
     const abrt = new ABRT_apdu(
         ABRT_source_acse_service_provider,
         _enum_for_ABRT_diagnostic.protocol_error,
@@ -596,7 +596,7 @@ function abort (itot: ISOTransportOverTCPStack) {
 }
 
 function asn1_value_from_external (
-    itot: ISOTransportOverTCPStack,
+    itot: SocketITOTStack,
     ext: External,
     from_bind: boolean = false, // Before P-CONNECT response, there are no established contexts.
 ): ASN1Element | null {
@@ -644,7 +644,7 @@ function asn1_value_from_external (
 export
 function rose_transport_from_itot_stack (
     ctx: MeerkatContext,
-    itot: ISOTransportOverTCPStack,
+    itot: SocketITOTStack,
 ): ROSETransport {
     const peer: string = `itot://${itot.network.socket.remoteAddress}:${itot.network.socket.remotePort}`;
     const rose = new_rose_transport(itot.network.socket);

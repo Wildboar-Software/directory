@@ -1,8 +1,8 @@
-import { ISOTransportOverTCPStack } from "@wildboar/osi-net";
+import type { SocketITOTStack } from "@wildboar/osi-net";
 import { getLogInfoFromSocket } from "./getLogInfoFromSocket.js";
 
 export
-function getLogInfoFromITOTStack (itot: ISOTransportOverTCPStack) {
+function getLogInfoFromITOTStack (itot: SocketITOTStack) {
     return {
         ...getLogInfoFromSocket(itot.network.socket),
         rose_transport: "itot",

@@ -3,7 +3,8 @@ import { create_dap_client } from "./dap.js";
 import { createConnection } from "node:net";
 import { rose_transport_from_idm_socket } from "./idm.js";
 import { rose_transport_from_itot_stack } from "./itot.js";
-import { create_itot_stack } from "@wildboar/osi-net";
+import { createSocketITOTConnection } from "@wildboar/osi-net";
+import { randomBytes } from "node:crypto";
 import { getOptionallyProtectedValue } from "@wildboar/x500";
 import { strict as assert } from "node:assert";
 import {
@@ -122,11 +123,12 @@ describe("DAP Client", () => {
             port: 17003,
         });
         await new Promise((resolve) => socket.on("connect", resolve));
-        const itot = create_itot_stack(socket, {
+        const connection = createSocketITOTConnection(socket, randomBytes, {
             sessionCaller: true,
             transportCaller: true,
         });
-        const rose = rose_transport_from_itot_stack(itot);
+        const rose = rose_transport_from_itot_stack(connection.stack);
+        connection.startReading();
         const dap = create_dap_client(rose);
         const bind_response = await dap.bind({
             protocol_id: id_idm_dap,
@@ -170,11 +172,12 @@ describe("DAP Client", () => {
             port: 17003,
         });
         await new Promise((resolve) => socket.on("connect", resolve));
-        const itot = create_itot_stack(socket, {
+        const connection = createSocketITOTConnection(socket, randomBytes, {
             sessionCaller: true,
             transportCaller: true,
         });
-        const rose = rose_transport_from_itot_stack(itot);
+        const rose = rose_transport_from_itot_stack(connection.stack);
+        connection.startReading();
         const dap = create_dap_client(rose);
         const bind_response = await dap.bind({
             protocol_id: id_idm_dap,

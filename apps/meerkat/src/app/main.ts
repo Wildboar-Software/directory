@@ -9,9 +9,7 @@ import process from "node:process";
 import { IdmBind } from "@wildboar/x500/IDMProtocolSpecification";
 import { rose_transport_from_idm_socket } from "./rose/idm.js";
 import { rose_transport_from_itot_stack } from "./rose/itot.js";
-import {
-    ISOTransportOverTCPStack,
-} from "@wildboar/osi-net";
+import type { SocketITOTStack } from "@wildboar/osi-net";
 import { createMeerkatITOTStack } from "./net/createMeerkatITOTStack.js";
 import {
     Abort_reasonNotSpecified,
@@ -830,7 +828,7 @@ function attachUnboundEventListenersToITOTConnection (
     ctx: MeerkatContext,
     originalSocket: net.Socket | tls.TLSSocket, // Even if STARTTLS is used, you must use the original socket for "bookkeeping" in the associations index.
     source: string, // Just to avoid recalculating this.
-    itot: ISOTransportOverTCPStack,
+    itot: SocketITOTStack,
     startTimes: Map<net.Socket, Date>,
 ): void {
     const rose = rose_transport_from_itot_stack(ctx, itot);
