@@ -227,12 +227,15 @@ export interface TransportConnection {
     remote_t_selector?: Buffer;
     max_tpdu_size: number;
     max_tsdu_size: number;
+    /** Allocate the local transport reference for an incoming connection. */
+    allocateReference: () => number;
 }
 
 export function createTransportConnection(
     network: NetworkLayerService,
     max_tsdu_size: number = DEFAULT_MAX_TSDU_SIZE,
     max_tpdu_size: number = DEFAULT_MAX_TPDU_SIZE,
+    allocateReference: () => number = () => randomBytes(2).readUint16BE(),
 ): TransportConnection {
     if (!Number.isSafeInteger(max_tsdu_size) || max_tsdu_size < 1) {
         throw new RangeError('Maximum TSDU size must be a positive safe integer.');
@@ -264,6 +267,7 @@ export function createTransportConnection(
         local_ref: 0,
         max_tpdu_size,
         max_tsdu_size,
+        allocateReference,
     };
 }
 
@@ -1607,7 +1611,7 @@ export function dispatch_CR(
             } else {
                 c.state = TransportConnectionState.WFTRESP;
                 c.remote_ref = tpdu.srcRef;
-                c.local_ref = randomBytes(2).readUint16BE();
+                c.local_ref = c.allocateReference();
                 // These are already decoded to proper values in decode_CR().
                 c.max_tpdu_size = tpdu.preferred_max_tpdu_size ?? tpdu.tpdu_size ?? DEFAULT_MAX_TPDU_SIZE;
                 if (tpdu.calling_transport_selector) {

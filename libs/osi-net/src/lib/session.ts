@@ -1,6 +1,7 @@
 import { Buffer } from "node:buffer";
 import { TypedEmitter } from 'tiny-typed-emitter';
 import { ReassemblyBuffer } from './ReassemblyBuffer.js';
+import { nodeSessionTimers, type SessionTimers } from './SessionTimers.js';
 
 type SerialNumber = number;
 
@@ -676,7 +677,7 @@ export function dispatch_SCONrsp_reject(
             const p02: boolean = p02_local_choice && !state.TEXP;
             if (p02) {
                 state.state = TableA2SessionConnectionState.STA16;
-                state.TIM = setTimeout(() => {
+                state.TIM = state.timers.start(() => {
                     state.outgoingEvents.emit('TDISreq');
                 }, state.timer_timeout);
                 state.outgoingEvents.emit('RF_r', {
@@ -693,7 +694,7 @@ export function dispatch_SCONrsp_reject(
             return;
         }
         case TableA2SessionConnectionState.STA15D: {
-            state.TIM = setTimeout(() => {
+            state.TIM = state.timers.start(() => {
                 state.outgoingEvents.emit('TDISreq');
             }, state.timer_timeout);
             state.state = TableA2SessionConnectionState.STA16;
@@ -891,7 +892,7 @@ export function dispatch_SRELrsp_accept(
                 state.state = TableA2SessionConnectionState.STA01C;
                 state.outgoingEvents.emit('DN', dn);
             } else if (!p66 && p75) {
-                state.TIM = setTimeout(() => {
+                state.TIM = state.timers.start(() => {
                     state.outgoingEvents.emit('TDISreq');
                 }, state.timer_timeout);
                 state.state = TableA2SessionConnectionState.STA16;
@@ -905,7 +906,7 @@ export function dispatch_SRELrsp_accept(
             break;
         }
         case TableA2SessionConnectionState.STA15D: {
-            state.TIM = setTimeout(() => {
+            state.TIM = state.timers.start(() => {
                 state.outgoingEvents.emit('TDISreq');
             }, state.timer_timeout);
             state.state = TableA2SessionConnectionState.STA16;
@@ -1013,7 +1014,7 @@ export function dispatch_SUABreq(
                 //     prepareType: PREPARE_TYPE_ABORT,
                 // };
                 // const pr_tsdu = encode_PREPARE_SPDU(pr);
-                state.TIM = setTimeout(() => {
+                state.TIM = state.timers.start(() => {
                     state.outgoingEvents.emit('TDISreq');
                 }, state.timer_timeout);
                 state.state = TableA2SessionConnectionState.STA16;
@@ -1032,7 +1033,7 @@ export function dispatch_SUABreq(
         }
         case TableA2SessionConnectionState.STA15D: {
             state.state = TableA2SessionConnectionState.STA16;
-            state.TIM = setTimeout(() => {
+            state.TIM = state.timers.start(() => {
                 state.outgoingEvents.emit('TDISreq');
             }, state.timer_timeout);
             break;
@@ -1064,7 +1065,7 @@ export function dispatch_SUABreq(
         case TableA2SessionConnectionState.STA22:
         case TableA2SessionConnectionState.STA713: {
             if (p02) {
-                state.TIM = setTimeout(() => {
+                state.TIM = state.timers.start(() => {
                     state.outgoingEvents.emit('TDISreq');
                 }, state.timer_timeout);
                 state.state = TableA2SessionConnectionState.STA01A;
@@ -1077,7 +1078,7 @@ export function dispatch_SUABreq(
                 //     prepareType: PREPARE_TYPE_ABORT,
                 // };
                 // const pr_tsdu = encode_PREPARE_SPDU(pr);
-                state.TIM = setTimeout(() => {
+                state.TIM = state.timers.start(() => {
                     state.outgoingEvents.emit('TDISreq');
                 }, state.timer_timeout);
                 state.state = TableA2SessionConnectionState.STA16;
@@ -1139,9 +1140,9 @@ export function dispatch_TDISind(
     switch (state.state) {
         case TableA2SessionConnectionState.STA01A:
         case TableA2SessionConnectionState.STA16: {
-            if (state.TIM) {
+            if (state.TIM !== undefined) {
                 // [3]
-                clearTimeout(state.TIM);
+                state.timers.cancel(state.TIM);
             }
             state.cn = undefined;
             state.state = TableA2SessionConnectionState.STA01;
@@ -1219,8 +1220,8 @@ export function dispatch_AA(
 ): void {
     switch (state.state) {
         case TableA2SessionConnectionState.STA01A: {
-            if (state.TIM) {
-                clearTimeout(state.TIM);
+            if (state.TIM !== undefined) {
+                state.timers.cancel(state.TIM);
             }
             state.state = TableA2SessionConnectionState.STA01C;
             break;
@@ -1232,8 +1233,8 @@ export function dispatch_AA(
             break;
         }
         case TableA2SessionConnectionState.STA16: {
-            if (state.TIM) {
-                clearTimeout(state.TIM);
+            if (state.TIM !== undefined) {
+                state.timers.cancel(state.TIM);
             }
             state.state = TableA2SessionConnectionState.STA01;
             state.outgoingEvents.emit('TDISreq');
@@ -1256,8 +1257,8 @@ export function dispatch_AB_nr(
     switch (state.state) {
         case TableA2SessionConnectionState.STA01A:
         case TableA2SessionConnectionState.STA16: {
-            if (state.TIM) {
-                clearTimeout(state.TIM);
+            if (state.TIM !== undefined) {
+                state.timers.cancel(state.TIM);
             }
             state.state = TableA2SessionConnectionState.STA01;
             state.outgoingEvents.emit('TDISreq');
@@ -1301,7 +1302,7 @@ export function dispatch_AB_nr(
                 state.outgoingEvents.emit('SPABind', spdu);
             }
             if (p02) {
-                state.TIM = setTimeout(() => {
+                state.TIM = state.timers.start(() => {
                     state.outgoingEvents.emit('TDISreq');
                 }, state.timer_timeout);
                 state.outgoingEvents.emit('AA');
@@ -1344,8 +1345,8 @@ export function dispatch_AB_r(
     const p02: boolean = p02_local_choice && !state.TEXP;
     switch (state.state) {
         case TableA2SessionConnectionState.STA01A: {
-            if (state.TIM) {
-                clearTimeout(state.TIM);
+            if (state.TIM !== undefined) {
+                state.timers.cancel(state.TIM);
             }
             state.state = TableA2SessionConnectionState.STA01C;
             break;
@@ -1401,8 +1402,8 @@ export function dispatch_AB_r(
             break;
         }
         case TableA2SessionConnectionState.STA16: {
-            if (state.TIM) {
-                clearTimeout(state.TIM);
+            if (state.TIM !== undefined) {
+                state.timers.cancel(state.TIM);
             }
             state.state = TableA2SessionConnectionState.STA01;
             state.outgoingEvents.emit('TDISreq');
@@ -1640,8 +1641,8 @@ export function dispatch_CN(
     state.cn = spdu;
     switch (state.state) {
         case TableA2SessionConnectionState.STA01A: {
-            if (state.TIM) {
-                clearTimeout(state.TIM);
+            if (state.TIM !== undefined) {
+                state.timers.cancel(state.TIM);
             }
             state.state = TableA2SessionConnectionState.STA01;
             state.outgoingEvents.emit('TDISreq');
@@ -1717,7 +1718,7 @@ export function dispatch_CN(
                         ...rf,
                         transportDisconnect: TRANSPORT_DISCONNECT_RELEASED,
                     });
-                    state.TIM = setTimeout(() => {
+                    state.TIM = state.timers.start(() => {
                         // [4]
                         state.outgoingEvents.emit('TDISreq');
                     }, state.timer_timeout);
@@ -1733,8 +1734,8 @@ export function dispatch_CN(
             break;
         }
         case TableA2SessionConnectionState.STA16: {
-            if (state.TIM) {
-                clearTimeout(state.TIM);
+            if (state.TIM !== undefined) {
+                state.timers.cancel(state.TIM);
             }
             state.outgoingEvents.emit('TDISreq');
             state.state = TableA2SessionConnectionState.STA01;
@@ -2396,8 +2397,8 @@ export function dispatch_PR_AB(
             break;
         }
         case TableA2SessionConnectionState.STA16: {
-            if (state.TIM) {
-                clearTimeout(state.TIM);
+            if (state.TIM !== undefined) {
+                state.timers.cancel(state.TIM);
             }
             state.state = TableA2SessionConnectionState.STA01;
             state.outgoingEvents.emit('TDISreq');
@@ -2885,7 +2886,9 @@ export interface SessionServiceConnectionState
      * Section 7.9.2. This timeout is used to control when the SPM "gives up"
      * waiting for an ABORT ACCEPT or a T-DISCONNECT.
      */
-    TIM?: NodeJS.Timeout;
+    TIM?: unknown;
+    /** The environment responsible for starting and cancelling TIM. */
+    timers: SessionTimers;
 
     /**
      * Used for buffering connect data both inbound and outbound.
@@ -2928,6 +2931,7 @@ export function newSessionConnection(
     transportCaller: boolean = false,
     timer_timeout_in_ms: number = 3000,
     max_ssdu_size: number = DEFAULT_MAX_SSDU_SIZE,
+    timers: SessionTimers = nodeSessionTimers,
 ): SessionServiceConnectionState {
     const outgoingEvents = new SessionLayerOutgoingEventEmitter();
     const ret: SessionServiceConnectionState = {
@@ -2972,6 +2976,7 @@ export function newSessionConnection(
         userDataBuffer: Buffer.alloc(0),
         outgoingEvents,
         timer_timeout: timer_timeout_in_ms,
+        timers,
         max_ssdu_size,
         inbound_max_tsdu_size: DEFAULT_MAX_TSDU_SIZE,
         outbound_max_tsdu_size: DEFAULT_MAX_TSDU_SIZE,
@@ -4496,11 +4501,11 @@ export function abortSessionForProtocolError(
     if (!state.transport.connected() || state.state === TableA2SessionConnectionState.STA16) {
         return;
     }
-    if (state.TIM) {
-        clearTimeout(state.TIM);
+    if (state.TIM !== undefined) {
+        state.timers.cancel(state.TIM);
     }
     state.state = TableA2SessionConnectionState.STA16;
-    state.TIM = setTimeout(() => dispatch_TIM_Timer(state), state.timer_timeout);
+    state.TIM = state.timers.start(() => dispatch_TIM_Timer(state), state.timer_timeout);
     // X.225 8.3.9.3: bit 1 releases transport; bit 3 signals protocol error.
     const response: ABORT_SPDU = { transportDisconnect: 0b0000_0101 };
     state.outgoingEvents.emit('SPABind');

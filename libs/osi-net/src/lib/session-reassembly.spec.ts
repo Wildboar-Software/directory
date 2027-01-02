@@ -147,7 +147,7 @@ describe('session fragment reassembly', () => {
             expect(state.cn).toBeUndefined();
             expect(state.userDataBuffer).toHaveLength(0);
         } finally {
-            if (state.TIM) clearTimeout(state.TIM);
+            if (state.TIM) state.timers.cancel(state.TIM);
         }
     });
 

@@ -306,14 +306,15 @@ export function createPresentationConnection(
     session: SessionLayer,
     is_context_acceptable: PresentationConnection['is_context_acceptable'],
     get_preferred_context: PresentationConnection['get_preferred_context'],
-    max_contexts: number = 10
+    max_contexts: number = 10,
+    random: (size: number) => Buffer = randomBytes,
 ): PresentationConnection {
     const outgoingEvents = new PresentationLayerOutgoingEventEmitter();
     outgoingEvents.on('CP', (ppdu) => {
         const ssdu = Buffer.from(_encode_CP_type(ppdu, BER).toBytes());
         session.request_S_CONNECT({
-            called_session_address: randomBytes(16),
-            calling_session_address: randomBytes(16),
+            called_session_address: random(16),
+            calling_session_address: random(16),
             quality_of_service: 0,
             session_requirements: 0,
             user_data: ssdu,
@@ -323,7 +324,7 @@ export function createPresentationConnection(
         const ssdu = Buffer.from(_encode_CPA_PPDU(ppdu, BER).toBytes());
         session.respond_S_CONNECT({
             quality_of_service: 0,
-            responding_session_address: randomBytes(16),
+            responding_session_address: random(16),
             refuse_reason: undefined,
             session_requirements: 0,
             user_data: ssdu,
@@ -333,7 +334,7 @@ export function createPresentationConnection(
         const ssdu = Buffer.from(_encode_CPR_PPDU(ppdu, BER).toBytes());
         session.respond_S_CONNECT({
             quality_of_service: 0,
-            responding_session_address: randomBytes(16),
+            responding_session_address: random(16),
             refuse_reason: 0,
             session_requirements: 0,
             user_data: ssdu,
@@ -2270,7 +2271,10 @@ export function dispatch_TD(c: PresentationConnection, ppdu: User_data): void {
 const id_ber = ObjectIdentifier.fromParts([2, 1, 1]);
 const id_acse = ObjectIdentifier.fromParts([2, 2, 1, 0, 1]);
 
-export function get_acse_ber_context(c: PresentationConnection): Context_list_Item {
+export function get_acse_ber_context(
+    c: PresentationConnection,
+    fallbackIdentifier: () => number = () => randomInt(5000, 5247),
+): Context_list_Item {
     const acse_ber_context: Context_list_Item =
         [
             ...Array.from(
@@ -2296,6 +2300,6 @@ export function get_acse_ber_context(c: PresentationConnection): Context_list_It
             implementation that hosts will not allocate PCIs in the range
             of 5000-5247, so these can be used for this ad-hoc contexts.
         */
-        new Context_list_Item(randomInt(5000, 5247), id_acse, [id_ber]);
+        new Context_list_Item(fallbackIdentifier(), id_acse, [id_ber]);
     return acse_ber_context;
 }

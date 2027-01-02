@@ -4,6 +4,8 @@ import {
 } from "@wildboar/acse";
 
 export * from "./lib/itot.js";
+export * from "./lib/sans-io.js";
+export type { SessionTimers } from "./lib/SessionTimers.js";
 export { get_acse_ber_context } from "./lib/presentation.js";
 export * from "./lib/acse.js";
 export * from "./lib/presentation.js";

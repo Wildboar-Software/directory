@@ -10,9 +10,9 @@ import { IdmBind } from "@wildboar/x500/IDMProtocolSpecification";
 import { rose_transport_from_idm_socket } from "./rose/idm.js";
 import { rose_transport_from_itot_stack } from "./rose/itot.js";
 import {
-    create_itot_stack,
     ISOTransportOverTCPStack,
 } from "@wildboar/osi-net";
+import { createMeerkatITOTStack } from "./net/createMeerkatITOTStack.js";
 import {
     Abort_reasonNotSpecified,
     Abort_unboundRequest,
@@ -1069,7 +1069,7 @@ function attachUnboundEventListenersToITOTConnection (
         });
 
         try {
-            const itot = create_itot_stack(
+            const connection = createMeerkatITOTStack(
                 c,
                 {
                     sessionCaller: false,
@@ -1083,7 +1083,8 @@ function attachUnboundEventListenersToITOTConnection (
                     // acse_authenticate
                 },
             );
-            attachUnboundEventListenersToITOTConnection(ctx, c, source, itot, startTimes);
+            attachUnboundEventListenersToITOTConnection(ctx, c, source, connection.stack, startTimes);
+            connection.startReading();
         } catch (e: any) {
             if (process.env.MEERKAT_LOG_JSON !== "1") {
                 ctx.log.error(util.inspect(e));
@@ -1101,7 +1102,6 @@ function attachUnboundEventListenersToITOTConnection (
             ctx.associations.delete(c);
             return;
         }
-        c.resume();
     };
 }
 

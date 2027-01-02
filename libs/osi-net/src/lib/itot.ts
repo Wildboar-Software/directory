@@ -18,7 +18,9 @@ import {
     DEFAULT_MAX_TSDU_SIZE_FOR_ITOT,
     RETURN_OK,
     handle_transport_protocol_error,
+    type NetworkLayerService,
 } from './transport.js';
+import { nodeSessionTimers, type SessionTimers } from './SessionTimers.js';
 import {
     SessionServiceConnectionState,
     newSessionConnection,
@@ -140,11 +142,10 @@ import { randomBytes, randomInt } from 'node:crypto';
 const id_ber = ObjectIdentifier.fromParts([2, 1, 1]);
 const id_acse = ObjectIdentifier.fromParts([2, 2, 1, 0, 1]);
 
-const isDebugging = inspectorUrl() !== undefined;
-
-function decode_peer_asn1<T>(
+function decodePeerASN1<T>(
     input: Buffer | ASN1Element,
     decoder: (element: BERElement) => T,
+    onDecodeError?: (error: unknown, decoderName: string) => void,
 ): T | undefined {
     try {
         const bytes = Buffer.isBuffer(input)
@@ -152,16 +153,12 @@ function decode_peer_asn1<T>(
             : Buffer.from(input.toBytes());
         const element = new BERElement();
         if (element.fromBytes(bytes, true) !== bytes.length) {
-            if (isDebugging) {
-                console.log(`osi-net: trailing asn.1 ber data after ${decoder.name}`);
-            }
+            onDecodeError?.(new Error('Trailing data after ASN.1 element.'), decoder.name);
             return undefined;
         }
         return decoder(element);
     } catch (e) {
-        if (isDebugging) {
-            console.log("osi-net:", e);
-        }
+        onDecodeError?.(e, decoder.name);
         // ASN.1 decoding errors are handled by the caller as a connection-local
         // protocol abort. Do not include event dispatch in this try/catch:
         // application listener exceptions must not be mistaken for bad input.
@@ -170,7 +167,7 @@ function decode_peer_asn1<T>(
 }
 
 function abort_invalid_acse_apdu(
-    stack: ISOTransportOverTCPStack,
+    stack: OSIProtocolStack,
     send_abort: boolean = true,
 ): void {
     const was_associated =
@@ -195,12 +192,26 @@ function abort_invalid_acse_apdu(
 export const TIMER_TIME_IN_MS: number = 3000;
 export const UUID_LENGTH_BYTES: number = 16;
 
-export interface ISOTransportOverTCPStack extends WithOSINetworkingOptions {
-    network: ITOTSocket;
+export interface OSIProtocolStack extends WithOSINetworkingOptions {
     transport: TransportConnection;
     session: SessionServiceConnectionState;
     presentation: PresentationConnection;
     acse: ACPMState;
+}
+
+export interface ISOTransportOverTCPStack extends OSIProtocolStack {
+    network: ITOTSocket;
+}
+
+/** Effects needed by the protocol state machines. No socket or timer is owned by the core. */
+export interface OSIProtocolEnvironment {
+    network: NetworkLayerService;
+    disconnectNetwork(): void;
+    timers: SessionTimers;
+    randomBytes(size: number): Buffer;
+    randomContextIdentifier(): number;
+    /** Optional diagnostic hook; the protocol core never logs by itself. */
+    onDecodeError?(error: unknown, decoderName: string): void;
 }
 
 function require_acse_user_data(
@@ -230,7 +241,7 @@ function require_acse_user_data(
     return [pdv, pdv.presentation_data_values.single_ASN1_type];
 }
 
-function get_aru(c: PresentationConnection): ARU_PPDU {
+function get_aru(c: PresentationConnection, fallbackIdentifier: () => number): ARU_PPDU {
     const acse_ber_context: Context_list_Item =
         [
             ...Array.from(
@@ -256,7 +267,8 @@ function get_aru(c: PresentationConnection): ARU_PPDU {
             implementation that hosts will not allocate PCIs in the range
             of 5000-5247, so these can be used for this ad-hoc contexts.
         */
-        new Context_list_Item(randomInt(5000, 5247), id_acse, [id_ber]);
+        // TODO: Check if this is congruous with the above comment still. I think not.
+        new Context_list_Item(fallbackIdentifier(), id_acse, [id_ber]);
     return {
         normal_mode_parameters: new ARU_PPDU_normal_mode_parameters(
             [
@@ -290,28 +302,22 @@ function get_aru(c: PresentationConnection): ARU_PPDU {
     };
 }
 
-export function create_itot_stack(
-    socket: Socket,
+/** Wire the protocol machines to an externally supplied network service. */
+export function create_osi_protocol_stack(
+    environment: OSIProtocolEnvironment,
     options?: OSINetworkingOptions,
-): ISOTransportOverTCPStack {
-    const tpkt = new ITOTSocket(socket, options?.max_outbound_queue_size);
-    if (options?.max_nsdu_size) {
-        tpkt.max_nsdu_size = options.max_nsdu_size;
-    }
-    socket.on('data', (data) => tpkt.receiveData(data));
+): OSIProtocolStack {
+    const decode_peer_asn1 = <T>(
+        input: Buffer | ASN1Element,
+        decoder: (element: BERElement) => T,
+    ): T | undefined => decodePeerASN1(input, decoder, environment.onDecodeError);
     const transport = createTransportConnection(
-        {
-            available: () => socket.writable && socket.readable,
-            max_nsdu_size: () => options?.max_nsdu_size ?? 65531, // See IETF RFC 1006, Section 6.
-            open: () => socket.writable,
-            openInProgress: () => socket.connecting,
-            transportConnectionsServed: () => 1,
-            write_nsdu: (nsdu: Buffer) => tpkt.writeNSDU(nsdu),
-        },
+        environment.network,
         options?.max_tsdu_size ?? DEFAULT_MAX_TSDU_SIZE_FOR_ITOT,
         options?.max_tpdu_size
             ? Math.min(options.max_tpdu_size, 65531)
             : 65530,
+        () => environment.randomBytes(2).readUint16BE(),
     );
     const session = newSessionConnection(
         {
@@ -327,6 +333,7 @@ export function create_itot_stack(
         options?.transportCaller ?? true,
         options?.abort_timeout_ms,
         options?.max_ssdu_size,
+        environment.timers,
     );
     const presentation = createPresentationConnection(
         {
@@ -430,6 +437,7 @@ export function create_itot_stack(
         () => true,
         (a) => a[0],
         options?.max_presentation_contexts,
+        environment.randomBytes,
     );
     const acse = createAssociationControlState({
         request_P_CONNECT: (args: P_CONNECT_Request) => {
@@ -514,7 +522,7 @@ export function create_itot_stack(
             }
         },
         request_P_U_ABORT: (args: P_U_ABORT_Request) => {
-            const acse_ber_context = get_acse_ber_context(stack.presentation);
+            const acse_ber_context = get_acse_ber_context(stack.presentation, environment.randomContextIdentifier);
             const ppdu: ARU_PPDU = {
                 normal_mode_parameters: new ARU_PPDU_normal_mode_parameters(
                     [
@@ -529,27 +537,20 @@ export function create_itot_stack(
             dispatch_P_UABreq(stack.presentation, ppdu);
         },
     }, options?.acse_authenticate);
-    const stack: ISOTransportOverTCPStack = {
+    const stack: OSIProtocolStack = {
         options,
-        network: tpkt,
         transport,
         session,
         presentation,
         acse,
     };
-    stack.network.on('NSDU', (nsdu) => {
-        const rc = dispatch_NSDU(stack.transport, nsdu);
-        if (rc !== RETURN_OK) {
-            handle_transport_protocol_error(stack.transport);
-        }
-    });
     stack.transport.outgoingEvents.on('TCONind', () => dispatch_TCONind(stack.session));
     stack.session.outgoingEvents.on('TCONreq', () => {
         const tpdu: CR_TPDU = {
             cdt: 0,
             class_option: 0,
             dstRef: 0,
-            srcRef: randomBytes(2).readUint16BE(),
+            srcRef: environment.randomBytes(2).readUint16BE(),
             user_data: Buffer.alloc(0),
             calling_transport_selector: options?.localAddress?.tSelector
                 ? Buffer.from(options.localAddress.tSelector)
@@ -588,7 +589,7 @@ export function create_itot_stack(
             abortSessionForProtocolError(stack.session);
         }
     });
-    stack.transport.outgoingEvents.on('NDISreq', () => socket.end());
+    stack.transport.outgoingEvents.on('NDISreq', () => environment.disconnectNetwork());
     stack.session.outgoingEvents.on('TDISreq', () => {
         dispatch_TDISreq(stack.transport, {
             dstRef: stack.transport.remote_ref,
@@ -760,16 +761,16 @@ export function create_itot_stack(
                 // You cannot reject an ACSE association with a P-CONNECT accept.
                 dispatch_P_UABreq(
                     stack.presentation,
-                    get_aru(stack.presentation)
+                    get_aru(stack.presentation, environment.randomContextIdentifier)
                 );
             }
         } else {
-            dispatch_P_UABreq(stack.presentation, get_aru(stack.presentation));
+            dispatch_P_UABreq(stack.presentation, get_aru(stack.presentation, environment.randomContextIdentifier));
         }
     });
     stack.presentation.outgoingEvents.on('P-CONcnf-', (ppdu) => {
         if (!('normal_mode_parameters' in ppdu)) {
-            dispatch_P_UABreq(stack.presentation, get_aru(stack.presentation));
+            dispatch_P_UABreq(stack.presentation, get_aru(stack.presentation, environment.randomContextIdentifier));
             return;
         }
         const pdv = require_acse_user_data(
@@ -804,7 +805,7 @@ export function create_itot_stack(
             }
             dispatch_AARQ(stack.acse, aarq);
         } else {
-            dispatch_P_UABreq(stack.presentation, get_aru(stack.presentation));
+            dispatch_P_UABreq(stack.presentation, get_aru(stack.presentation, environment.randomContextIdentifier));
         }
     });
     // stack.presentation.outgoingEvents.on("P-EXind", () => {});
@@ -847,7 +848,7 @@ export function create_itot_stack(
             }
             dispatch_RLRE_accept(stack.acse, rlre);
         } else {
-            dispatch_P_UABreq(stack.presentation, get_aru(stack.presentation));
+            dispatch_P_UABreq(stack.presentation, get_aru(stack.presentation, environment.randomContextIdentifier));
         }
     });
     stack.presentation.outgoingEvents.on('P-RELcnf-', (ppdu) => {
@@ -861,7 +862,7 @@ export function create_itot_stack(
             }
             dispatch_RLRE_reject(stack.acse, rlre);
         } else {
-            dispatch_P_UABreq(stack.presentation, get_aru(stack.presentation));
+            dispatch_P_UABreq(stack.presentation, get_aru(stack.presentation, environment.randomContextIdentifier));
         }
     });
     stack.presentation.outgoingEvents.on('P-RELind', (ppdu) => {
@@ -875,7 +876,7 @@ export function create_itot_stack(
             }
             dispatch_RLRQ(stack.acse, rlrq);
         } else {
-            dispatch_P_UABreq(stack.presentation, get_aru(stack.presentation));
+            dispatch_P_UABreq(stack.presentation, get_aru(stack.presentation, environment.randomContextIdentifier));
         }
     });
     stack.presentation.outgoingEvents.on('S-RELreq', (ppdu) => {
@@ -900,11 +901,58 @@ export function create_itot_stack(
         };
         dispatch_SRELrsp_reject(stack.session, spdu);
     });
+    // stack.presentation.outgoingEvents.on("S-UERreq", (ppdu) => {});
+    // stack.presentation.outgoingEvents.on("S-GTreq", (ppdu) => {});
+    return stack;
+}
+
+/** Deliver one complete network service data unit to the transport machine. */
+export function receive_osi_nsdu(stack: OSIProtocolStack, nsdu: Buffer): void {
+    const rc = dispatch_NSDU(stack.transport, nsdu);
+    if (rc !== RETURN_OK) {
+        handle_transport_protocol_error(stack.transport);
+    }
+}
+
+/** Notify the stack that its underlying network connection was released. */
+export function disconnect_osi_network(stack: OSIProtocolStack): void {
+    dispatch_NDISind(stack.transport);
+}
+
+/** TCP/TPKT adapter for the transport-independent protocol machines. */
+export function create_itot_stack(
+    socket: Socket,
+    options?: OSINetworkingOptions,
+): ISOTransportOverTCPStack {
+    const network = new ITOTSocket(socket, options?.max_outbound_queue_size);
+    if (options?.max_nsdu_size) {
+        network.max_nsdu_size = options.max_nsdu_size;
+    }
+    const core = create_osi_protocol_stack({
+        network: {
+            available: () => socket.writable && socket.readable,
+            max_nsdu_size: () => options?.max_nsdu_size ?? 65531,
+            open: () => socket.writable,
+            openInProgress: () => socket.connecting,
+            transportConnectionsServed: () => 1,
+            write_nsdu: (nsdu) => network.writeNSDU(nsdu),
+        },
+        disconnectNetwork: () => socket.end(),
+        timers: nodeSessionTimers,
+        randomBytes,
+        randomContextIdentifier: () => randomInt(5000, 5247),
+        onDecodeError: inspectorUrl() !== undefined
+            ? (error, decoder) => console.log(`osi-net: ASN.1 decode error in ${decoder}`, error)
+            : undefined,
+    }, options);
+    const stack: ISOTransportOverTCPStack = { ...core, network };
+    network.on('NSDU', (nsdu) => receive_osi_nsdu(stack, nsdu));
+    socket.on('data', (data) => network.receiveData(data));
     socket.on('error', () => socket.destroy());
     // Still necessary to explicitly end in some cases.
     // See: https://nodejs.org/dist/latest-v20.x/docs/api/net.html#event-end
     socket.on('end', () => socket.end());
-    socket.on('close', () => dispatch_NDISind(stack.transport));
+    socket.on('close', () => disconnect_osi_network(stack));
     socket.on('timeout', () => socket.end());
     // stack.presentation.outgoingEvents.on("S-UERreq", (ppdu) => {});
     // stack.presentation.outgoingEvents.on("S-GTreq", (ppdu) => {});

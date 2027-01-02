@@ -50,6 +50,37 @@ dispatch_P_DTreq(itot.presentation, user_data);
 
 To send a ROSE operation request using the presentation-layer P-DATA service.
 
+## Sans-I/O protocol stack
+
+`create_sans_io_stack()` wires the same transport, session, presentation and
+ACSE machines without creating sockets or scheduling timers. Supply an action
+handler and a random-byte source. The network connection must already exist:
+
+```typescript
+const stack = create_sans_io_stack(
+    action => actions.push(action),
+    size => randomBytes(size),
+    { sessionCaller: false, transportCaller: false },
+);
+
+// Deliver one complete NSDU, excluding any TPKT framing:
+stack.receiveNSDU(nsdu);
+
+// Process sendNSDU, disconnectNetwork, startTimer and cancelTimer actions.
+// When a requested timer expires, call stack.timerExpired(action.id).
+// On network closure, call stack.networkDisconnected().
+```
+
+Actions are delivered synchronously and in protocol order. Do not dispatch
+another inbound event or expire a timer from inside the action callback;
+process the actions after the current dispatch returns. Presentation and ACSE
+indications are available on the same layer event emitters as the TCP adapter.
+The caller is responsible for NSDU framing, output buffering, limits and
+backpressure. In particular, the current session and transport segmenters
+produce all outgoing NSDU actions synchronously; this interface does **not**
+yet offer lazy or awaitable output. A stack instance cannot be reused after
+`networkDisconnected()`; create a new one for a new network connection.
+
 ## Architecture
 
 ### Individual Protocols
